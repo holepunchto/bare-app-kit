@@ -3323,6 +3323,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
 
   V("textFieldInit", bare_app_kit_text_field_init)
   V("textFieldPlaceholderString", bare_app_kit_text_field_placeholder_string)
+  V("textFieldPlaceholderAttributedString", bare_app_kit_text_field_placeholder_attributed_string)
   V("textFieldTextColor", bare_app_kit_text_field_text_color)
   V("textFieldBackgroundColor", bare_app_kit_text_field_background_color)
   T(

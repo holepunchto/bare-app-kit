@@ -1,7 +1,9 @@
 const { test } = require('bare-tap')
 const Pointer = require('bare-pointer')
 const {
+  AttributedString,
   Button,
+  Color,
   Control,
   PopUpButton,
   SegmentedControl,
@@ -171,6 +173,21 @@ test('sets the placeholder of a text field', (t) => {
   field.placeholderString = 'Name'
 
   t.equal(field.placeholderString, 'Name', 'set')
+})
+
+test('sets an attributed placeholder of a text field', (t) => {
+  const field = new TextField()
+  const color = Color.systemRedColor
+
+  field.placeholderAttributedString = new AttributedString({
+    string: 'Name',
+    attributes: { foregroundColor: color }
+  })
+
+  const placeholder = field.placeholderAttributedString
+
+  t.equal(placeholder.string, 'Name', 'string')
+  t.ok(placeholder.attributesAt(0).foregroundColor === color, 'colour')
 })
 
 test('focuses a text field with the pointer', async (t) => {

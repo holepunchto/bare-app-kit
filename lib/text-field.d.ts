@@ -1,4 +1,5 @@
 import { Wrapper } from 'bare-foundation-registry'
+import AppKitAttributedString = require('./attributed-string')
 import AppKitColor = require('./color')
 import AppKitControl = require('./control')
 
@@ -7,6 +8,9 @@ interface AppKitTextField<
   M extends Record<keyof M, unknown[]> = AppKitTextField.Events
 > extends AppKitControl<M> {
   placeholderString: string | null
+
+  get placeholderAttributedString(): AppKitAttributedString | null
+  set placeholderAttributedString(value: Wrapper | null)
 
   get textColor(): AppKitColor | null
   set textColor(value: Wrapper)
