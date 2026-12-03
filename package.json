@@ -46,7 +46,12 @@
     "require-asset": "^1.1.0"
   },
   "peerDependencies": {
-    "bare-build": "^1.0.0"
+    "bare-build": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "bare-build": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "bare-animation-frame": "^0.1.0",

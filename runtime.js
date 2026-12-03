@@ -1,7 +1,3 @@
-const { type } = require('bare-build/constants')
-
-const { EXECUTABLE } = type
-
 require.asset = require('require-asset')
 
 const prebuilds = {}
@@ -10,7 +6,7 @@ exports.prebuilds = prebuilds
 
 prebuilds['darwin-x64'] = () => {
   return {
-    type: EXECUTABLE,
+    type: 'executable',
     path: require.asset('./prebuilds/darwin-x64/bare', __filename),
     dependencies: []
   }
@@ -18,7 +14,7 @@ prebuilds['darwin-x64'] = () => {
 
 prebuilds['darwin-arm64'] = () => {
   return {
-    type: EXECUTABLE,
+    type: 'executable',
     path: require.asset('./prebuilds/darwin-arm64/bare', __filename),
     dependencies: []
   }
