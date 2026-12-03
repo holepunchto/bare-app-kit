@@ -21,7 +21,6 @@ static bare_t *bare;
 
 static dispatch_source_t bare__poll;
 static dispatch_source_t bare__timer;
-static CFRunLoopObserverRef bare__observer;
 
 static bool bare__exited;
 static bool bare__running;
@@ -152,20 +151,6 @@ bare__launch(void) {
   dispatch_resume(bare__poll);
   dispatch_resume(bare__timer);
 
-  bare__observer = CFRunLoopObserverCreateWithHandler(
-    NULL,
-    kCFRunLoopBeforeWaiting,
-    true,
-    0,
-    ^(CFRunLoopObserverRef observer, CFRunLoopActivity activity) {
-      if (bare__exited) return;
-
-      bare__run();
-    }
-  );
-
-  CFRunLoopAddObserver(CFRunLoopGetMain(), bare__observer, kCFRunLoopCommonModes);
-
   bare__run();
 }
 
@@ -174,10 +159,6 @@ bare__terminate(void) {
   int err;
 
   [[NSApp windows] makeObjectsPerformSelector:@selector(close)];
-
-  CFRunLoopRemoveObserver(CFRunLoopGetMain(), bare__observer, kCFRunLoopCommonModes);
-
-  CFRelease(bare__observer);
 
   dispatch_source_cancel(bare__poll);
   dispatch_source_cancel(bare__timer);

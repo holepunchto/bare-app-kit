@@ -1,4 +1,5 @@
 const { test } = require('bare-tap')
+const { afterAnimationFrame } = require('bare-animation-frame')
 const { View, Window } = require('..')
 const { open } = require('./helpers')
 
@@ -122,4 +123,15 @@ test('holds child windows', (t) => {
 
   t.deepStrictEqual(parent.childWindows, [], 'no children')
   t.equal(child.parentWindow, null, 'no parent')
+})
+
+test('a timer set from a display link callback fires on time', async (t) => {
+  // The frame resolves from a display link, outside the loop of the runtime.
+  await afterAnimationFrame()
+
+  const start = Date.now()
+
+  await new Promise((resolve) => setTimeout(resolve, 100))
+
+  t.ok(Date.now() - start < 1000, `fired after ${Date.now() - start} ms`)
 })
