@@ -54,12 +54,9 @@
     }
   },
   "devDependencies": {
-    "bare-animation-frame": "^0.1.0",
-    "bare-app-kit": "file:.",
     "bare-core-animation": "^0.1.0",
-    "bare-foundation": "^0.1.0",
+    "bare-foundation": "^0.1.1",
     "bare-native-test": "^0.1.0",
-    "bare-pointer": "^0.1.1",
     "bare-tap": "^1.1.0",
     "cmake-bare": "^1.17.0",
     "cmake-fetch": "^1.6.0",

@@ -1,7 +1,6 @@
 const { test } = require('bare-tap')
-const Pointer = require('bare-pointer')
 const { Button, View } = require('..')
-const { open } = require('./helpers')
+const { open, Pointer } = require('./helpers')
 
 test('sets the frame and bounds', (t) => {
   const view = new View({ x: 10, y: 20, width: 30, height: 40 })

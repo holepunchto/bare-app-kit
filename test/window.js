@@ -1,7 +1,6 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
 const { View, Window } = require('..')
-const { open } = require('./helpers')
+const { open, afterAnimationFrame } = require('./helpers')
 
 const { STYLE_MASK } = Window
 

@@ -1,5 +1,4 @@
 const { test } = require('bare-tap')
-const Pointer = require('bare-pointer')
 const {
   AttributedString,
   Button,
@@ -12,7 +11,7 @@ const {
   Switch,
   TextField
 } = require('..')
-const { open, shown } = require('./helpers')
+const { open, shown, Pointer } = require('./helpers')
 
 test('cannot create a bare control', (t) => {
   t.throws(() => new Control())

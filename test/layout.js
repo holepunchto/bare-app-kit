@@ -1,9 +1,8 @@
 const { test } = require('bare-tap')
 const DisplayLink = require('bare-core-animation/display-link')
 const RunLoop = require('bare-foundation/run-loop')
-const { afterAnimationFrame } = require('bare-animation-frame')
 const { LayoutConstraint, View } = require('..')
-const { open } = require('./helpers')
+const { open, afterAnimationFrame } = require('./helpers')
 
 function constrain(content) {
   const child = new View()

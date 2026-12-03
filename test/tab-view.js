@@ -1,7 +1,6 @@
 const { test } = require('bare-tap')
-const Pointer = require('bare-pointer')
 const { TabView, TabViewItem, View } = require('..')
-const { open, shown } = require('./helpers')
+const { open, shown, Pointer } = require('./helpers')
 
 function tabs(t, ...labels) {
   const window = open(t, 300, 200)
