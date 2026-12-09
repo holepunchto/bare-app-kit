@@ -8,12 +8,12 @@ interface AppKitSegmentedControl<
 
   selectedSegment: number
 
-  /** A `SEGMENT_STYLE` constant. */
+  /** A `SegmentStyle` constant. */
   segmentStyle: number
 
   trackingMode: number
 
-  /** A `SEGMENT_DISTRIBUTION` constant. */
+  /** A `SegmentDistribution` constant. */
   segmentDistribution: number
 
   setLabel(label: string, segment: number): this
@@ -48,27 +48,27 @@ declare class AppKitSegmentedControl<
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly SEGMENT_STYLE: {
-    readonly AUTOMATIC: number
-    readonly ROUNDED: number
-    readonly ROUND_RECT: number
-    readonly TEXTURED_SQUARE: number
-    readonly SMALL_SQUARE: number
-    readonly SEPARATED: number
+  static readonly SegmentStyle: {
+    readonly Automatic: number
+    readonly Rounded: number
+    readonly RoundRect: number
+    readonly TexturedSquare: number
+    readonly SmallSquare: number
+    readonly Separated: number
   }
 
-  static readonly SEGMENT_SWITCH_TRACKING: {
-    readonly SELECT_ONE: number
-    readonly SELECT_ANY: number
-    readonly MOMENTARY: number
-    readonly MOMENTARY_ACCELERATOR: number
+  static readonly SegmentSwitchTracking: {
+    readonly SelectOne: number
+    readonly SelectAny: number
+    readonly Momentary: number
+    readonly MomentaryAccelerator: number
   }
 
-  static readonly SEGMENT_DISTRIBUTION: {
-    readonly FIT: number
-    readonly FILL: number
-    readonly FILL_EQUALLY: number
-    readonly FILL_PROPORTIONALLY: number
+  static readonly SegmentDistribution: {
+    readonly Fit: number
+    readonly Fill: number
+    readonly FillEqually: number
+    readonly FillProportionally: number
   }
 }
 

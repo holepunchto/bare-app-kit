@@ -17,7 +17,7 @@ interface AppKitGridView extends AppKitView<AppKitView.Events> {
 
   yPlacement: number
 
-  /** A `GridRow.ALIGNMENT` constant. */
+  /** A `GridRow.Alignment` constant. */
   rowAlignment: number
 
   addRowWithViews(views: AppKitView[]): AppKitGridRow | null

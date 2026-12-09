@@ -10,13 +10,13 @@ interface AppKitImageView<
   get image(): AppKitImage | null
   set image(value: Wrapper | null)
 
-  /** An `IMAGE_SCALING` constant. */
+  /** An `ImageScaling` constant. */
   imageScaling: number
 
-  /** An `IMAGE_ALIGNMENT` constant. */
+  /** An `ImageAlignment` constant. */
   imageAlignment: number
 
-  /** An `IMAGE_FRAME_STYLE` constant. */
+  /** An `ImageFrameStyle` constant. */
   imageFrameStyle: number
 
   editable: boolean
@@ -32,12 +32,12 @@ declare class AppKitImageView<M extends Record<keyof M, unknown[]> = AppKitImage
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly IMAGE_FRAME_STYLE: {
-    readonly NONE: number
-    readonly PHOTO: number
-    readonly GRAY_BEZEL: number
-    readonly GROOVE: number
-    readonly BUTTON: number
+  static readonly ImageFrameStyle: {
+    readonly None: number
+    readonly Photo: number
+    readonly GrayBezel: number
+    readonly Groove: number
+    readonly Button: number
   }
 }
 

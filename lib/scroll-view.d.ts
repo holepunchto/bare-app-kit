@@ -21,10 +21,10 @@ interface AppKitScrollView<
 
   autohidesScrollers: boolean
 
-  /** A `BORDER_TYPE` constant. */
+  /** A `BorderType` constant. */
   borderType: number
 
-  /** A `Scroller.STYLE` constant. */
+  /** A `Scroller.Style` constant. */
   scrollerStyle: number
 
   drawsBackground: boolean
@@ -36,10 +36,10 @@ interface AppKitScrollView<
 
   magnification: number
 
-  /** A `SCROLL_ELASTICITY` constant. */
+  /** A `ScrollElasticity` constant. */
   horizontalScrollElasticity: number
 
-  /** A `SCROLL_ELASTICITY` constant. */
+  /** A `ScrollElasticity` constant. */
   verticalScrollElasticity: number
 
   readonly contentSize: { width: number; height: number }
@@ -88,10 +88,10 @@ declare class AppKitScrollView<M extends Record<keyof M, unknown[]> = AppKitScro
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly SCROLL_ELASTICITY: {
-    readonly AUTOMATIC: number
-    readonly NONE: number
-    readonly ALLOWED: number
+  static readonly ScrollElasticity: {
+    readonly Automatic: number
+    readonly None: number
+    readonly Allowed: number
   }
 }
 

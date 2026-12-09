@@ -27,7 +27,7 @@ interface AppKitParagraphStyle extends EventEmitter<{}> {
 
   hyphenationFactor: number
 
-  /** A `LINE_BREAK_MODE` constant. */
+  /** A `LineBreakMode` constant. */
   lineBreakMode: number
 
   baseWritingDirection: number

@@ -948,169 +948,28 @@ bare_app_kit_event_mask(js_env_t *env, js_callback_info_t *info) {
   return result;
 }
 
-// The attributes that cross, by the name of their constant, the kind of their
-// value and its class.
-#define BARE_APP_KIT_ATTRIBUTES(V) \
-  V(FONT, NSFontAttributeName, object, NSFont) \
-  V(PARAGRAPH_STYLE, NSParagraphStyleAttributeName, object, NSParagraphStyle) \
-  V(FOREGROUND_COLOR, NSForegroundColorAttributeName, object, NSColor) \
-  V(BACKGROUND_COLOR, NSBackgroundColorAttributeName, object, NSColor) \
-  V(UNDERLINE_COLOR, NSUnderlineColorAttributeName, object, NSColor) \
-  V(STRIKETHROUGH_COLOR, NSStrikethroughColorAttributeName, object, NSColor) \
-  V(STROKE_COLOR, NSStrokeColorAttributeName, object, NSColor) \
-  V(CURSOR, NSCursorAttributeName, object, NSCursor) \
-  V(LIGATURE, NSLigatureAttributeName, number, NSNumber) \
-  V(KERN, NSKernAttributeName, number, NSNumber) \
-  V(STRIKETHROUGH_STYLE, NSStrikethroughStyleAttributeName, number, NSNumber) \
-  V(UNDERLINE_STYLE, NSUnderlineStyleAttributeName, number, NSNumber) \
-  V(STROKE_WIDTH, NSStrokeWidthAttributeName, number, NSNumber) \
-  V(BASELINE_OFFSET, NSBaselineOffsetAttributeName, number, NSNumber) \
-  V(OBLIQUENESS, NSObliquenessAttributeName, number, NSNumber) \
-  V(EXPANSION, NSExpansionAttributeName, number, NSNumber) \
-  V(SUPERSCRIPT, NSSuperscriptAttributeName, number, NSNumber) \
-  V(TOOL_TIP, NSToolTipAttributeName, string, NSString) \
-  V(TEXT_EFFECT, NSTextEffectAttributeName, string, NSString) \
-  V(LINK, NSLinkAttributeName, url, NSURL)
-
-typedef enum {
-  bare_app_kit_attribute_none,
-  bare_app_kit_attribute_object,
-  bare_app_kit_attribute_number,
-  bare_app_kit_attribute_string,
-  bare_app_kit_attribute_url,
-} bare_app_kit_attribute_kind_t;
-
-static bare_app_kit_attribute_kind_t
-bare_app_kit__attribute_kind(NSAttributedStringKey key) {
-#define V(name, constant, kind, type) \
-  if ([key isEqualToString:constant]) return bare_app_kit_attribute_##kind;
-  BARE_APP_KIT_ATTRIBUTES(V)
-#undef V
-
-  return bare_app_kit_attribute_none;
-}
-
-static Class
-bare_app_kit__attribute_type(NSAttributedStringKey key) {
-#define V(name, constant, kind, type) \
-  if ([key isEqualToString:constant]) return [type class];
-  BARE_APP_KIT_ATTRIBUTES(V)
-#undef V
-
-  return nil;
-}
-
-// Attributes of a kind that does not cross are left out.
-static js_value_t *
-bare_app_kit__from_attributes(js_env_t *env, bare_foundation_registry_t *registry, NSDictionary<NSAttributedStringKey, id> *attributes) {
-  int err;
-
-  js_value_t *result;
-  err = js_create_object(env, &result);
-  assert(err == 0);
-
-  for (NSAttributedStringKey key in attributes) {
-    id value = attributes[key];
-
-    js_value_t *converted;
-
-    switch (bare_app_kit__attribute_kind(key)) {
-    case bare_app_kit_attribute_none:
-      continue;
-
-    case bare_app_kit_attribute_object:
-      converted = bare_foundation_bridge(env, registry, value);
-      break;
-
-    case bare_app_kit_attribute_number:
-      err = js_create_double(env, [value doubleValue], &converted);
-      assert(err == 0);
-      break;
-
-    case bare_app_kit_attribute_string:
-      converted = bare_app_kit__from_string(env, value);
-      break;
-
-    case bare_app_kit_attribute_url:
-      // A link may be an `NSURL` or an `NSString`.
-      converted = bare_app_kit__from_string(env, [value isKindOfClass:[NSURL class]] ? [value absoluteString] : value);
-      break;
-    }
-
-    err = js_set_named_property(env, result, key.UTF8String, converted);
-    assert(err == 0);
-  }
-
-  return result;
-}
-
-static bool
-bare_app_kit__read_attributes(js_env_t *env, bare_foundation_registry_t *registry, js_value_t *value, NSDictionary<NSAttributedStringKey, id> **result) {
-  int err;
-
-  NSMutableDictionary<NSAttributedStringKey, id> *attributes = [NSMutableDictionary dictionary];
-
-  js_value_t *keys;
-  err = js_get_property_names(env, value, &keys);
-  assert(err == 0);
-
-  uint32_t len;
-  err = js_get_array_length(env, keys, &len);
-  assert(err == 0);
-
-  for (uint32_t i = 0; i < len; i++) {
-    js_value_t *name = bare_app_kit__element(env, keys, i);
-
-    js_value_t *val;
-    err = js_get_property(env, value, name, &val);
-    assert(err == 0);
-
-    NSAttributedStringKey key = bare_app_kit__to_string(env, name);
-
-    const char *label = key.UTF8String;
-
-    id converted = nil;
-
-    switch (bare_app_kit__attribute_kind(key)) {
-    case bare_app_kit_attribute_none:
-      continue;
-
-    case bare_app_kit_attribute_object:
-      if (!bare_app_kit__read_object(env, registry, val, label, bare_app_kit__attribute_type(key), &converted)) return false;
-      break;
-
-    case bare_app_kit_attribute_number: {
-      double number;
-      if (!bare_app_kit__read_double(env, val, label, &number)) return false;
-
-      converted = @(number);
-      break;
-    }
-
-    case bare_app_kit_attribute_string: {
-      NSString *string;
-      if (!bare_app_kit__read_string(env, val, label, &string)) return false;
-
-      converted = string;
-      break;
-    }
-
-    case bare_app_kit_attribute_url: {
-      NSURL *url;
-      if (!bare_app_kit__read_url(env, val, label, &url)) return false;
-
-      converted = url;
-      break;
-    }
-    }
-
-    attributes[key] = converted;
-  }
-
-  *result = attributes;
-
-  return true;
-}
+// The attribute keys that AppKit declares, by the name of their constant.
+#define BARE_APP_KIT_ATTRIBUTE_KEYS(V) \
+  V(FONT, NSFontAttributeName) \
+  V(PARAGRAPH_STYLE, NSParagraphStyleAttributeName) \
+  V(FOREGROUND_COLOR, NSForegroundColorAttributeName) \
+  V(BACKGROUND_COLOR, NSBackgroundColorAttributeName) \
+  V(UNDERLINE_COLOR, NSUnderlineColorAttributeName) \
+  V(STRIKETHROUGH_COLOR, NSStrikethroughColorAttributeName) \
+  V(STROKE_COLOR, NSStrokeColorAttributeName) \
+  V(CURSOR, NSCursorAttributeName) \
+  V(LIGATURE, NSLigatureAttributeName) \
+  V(KERN, NSKernAttributeName) \
+  V(STRIKETHROUGH_STYLE, NSStrikethroughStyleAttributeName) \
+  V(UNDERLINE_STYLE, NSUnderlineStyleAttributeName) \
+  V(STROKE_WIDTH, NSStrokeWidthAttributeName) \
+  V(BASELINE_OFFSET, NSBaselineOffsetAttributeName) \
+  V(OBLIQUENESS, NSObliquenessAttributeName) \
+  V(EXPANSION, NSExpansionAttributeName) \
+  V(SUPERSCRIPT, NSSuperscriptAttributeName) \
+  V(TOOL_TIP, NSToolTipAttributeName) \
+  V(TEXT_EFFECT, NSTextEffectAttributeName) \
+  V(LINK, NSLinkAttributeName)
 
 static js_value_t *
 bare_app_kit__from_types(js_env_t *env, bare_foundation_registry_t *registry, NSArray<UTType *> *types) {

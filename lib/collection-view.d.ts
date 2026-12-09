@@ -51,19 +51,19 @@ declare class AppKitCollectionView<
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly SCROLL_POSITION: {
-    readonly NONE: number
-    readonly TOP: number
-    readonly CENTERED_VERTICALLY: number
-    readonly BOTTOM: number
-    readonly LEFT: number
-    readonly CENTERED_HORIZONTALLY: number
-    readonly RIGHT: number
+  static readonly ScrollPosition: {
+    readonly None: number
+    readonly Top: number
+    readonly CenteredVertically: number
+    readonly Bottom: number
+    readonly Left: number
+    readonly CenteredHorizontally: number
+    readonly Right: number
   }
 
-  static readonly SCROLL_DIRECTION: {
-    readonly VERTICAL: number
-    readonly HORIZONTAL: number
+  static readonly ScrollDirection: {
+    readonly Vertical: number
+    readonly Horizontal: number
   }
 }
 

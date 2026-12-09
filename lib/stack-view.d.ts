@@ -3,13 +3,13 @@ import AppKitView = require('./view')
 
 /** A stack view, as an `NSStackView`. */
 interface AppKitStackView extends AppKitView<AppKitView.Events> {
-  /** A `USER_INTERFACE_LAYOUT_ORIENTATION` constant. */
+  /** A `UserInterfaceLayoutOrientation` constant. */
   orientation: number
 
-  /** A `LayoutConstraint.LAYOUT_ATTRIBUTE` constant. */
+  /** A `LayoutConstraint.LayoutAttribute` constant. */
   alignment: number
 
-  /** A `DISTRIBUTION` constant. */
+  /** A `Distribution` constant. */
   distribution: number
 
   spacing: number
@@ -39,19 +39,19 @@ declare class AppKitStackView {
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly DISTRIBUTION: {
-    readonly GRAVITY_AREAS: number
-    readonly FILL: number
-    readonly FILL_EQUALLY: number
-    readonly FILL_PROPORTIONALLY: number
-    readonly EQUAL_SPACING: number
-    readonly EQUAL_CENTERING: number
+  static readonly Distribution: {
+    readonly GravityAreas: number
+    readonly Fill: number
+    readonly FillEqually: number
+    readonly FillProportionally: number
+    readonly EqualSpacing: number
+    readonly EqualCentering: number
   }
 
-  static readonly VISIBILITY_PRIORITY: {
-    readonly MUST_HOLD: number
-    readonly DETACH_ONLY_IF_NECESSARY: number
-    readonly NOT_VISIBLE: number
+  static readonly VisibilityPriority: {
+    readonly MustHold: number
+    readonly DetachOnlyIfNecessary: number
+    readonly NotVisible: number
   }
 }
 

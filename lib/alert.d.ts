@@ -10,7 +10,7 @@ interface AppKitAlert {
 
   informativeText: string
 
-  /** A `STYLE` constant. */
+  /** A `Style` constant. */
   alertStyle: number
 
   showsHelp: boolean
@@ -48,10 +48,10 @@ interface AppKitAlert {
 declare class AppKitAlert {
   constructor()
 
-  static readonly STYLE: {
-    readonly WARNING: number
-    readonly INFORMATIONAL: number
-    readonly CRITICAL: number
+  static readonly Style: {
+    readonly Warning: number
+    readonly Informational: number
+    readonly Critical: number
   }
 }
 

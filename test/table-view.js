@@ -36,7 +36,7 @@ test('selects a row with the pointer', async (t) => {
   const column = new TableColumn('name')
   column.width = 280
 
-  table.style = TableView.STYLE.PLAIN
+  table.style = TableView.Style.Plain
   table.headerView = null
   table.rowHeight = 24
   table.intercellSpacing = { width: 0, height: 0 }

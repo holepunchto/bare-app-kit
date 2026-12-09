@@ -35,7 +35,7 @@ test('waits for a frame to be displayed', async (t) => {
   let ticks = 0
 
   link.on('tick', () => ticks++)
-  link.addToRunLoop(RunLoop.mainRunLoop, RunLoop.MODE.COMMON)
+  link.addToRunLoop(RunLoop.mainRunLoop, RunLoop.Mode.Common)
 
   await afterAnimationFrame()
 
@@ -102,8 +102,8 @@ test('describes a constraint', (t) => {
 
   t.equal(constraint.multiplier, 0.5, 'multiplier')
   t.equal(constraint.constant, 10, 'constant')
-  t.equal(constraint.relation, LayoutConstraint.LAYOUT_RELATION.EQUAL, 'relation')
-  t.equal(constraint.priority, LayoutConstraint.LAYOUT_PRIORITY.REQUIRED, 'priority')
+  t.equal(constraint.relation, LayoutConstraint.LayoutRelation.Equal, 'relation')
+  t.equal(constraint.priority, LayoutConstraint.LayoutPriority.Required, 'priority')
   t.equal(constraint.active, false, 'inactive')
 
   constraint.identifier = 'half'
@@ -112,12 +112,12 @@ test('describes a constraint', (t) => {
 
   t.equal(
     a.widthAnchor.constraintGreaterThanOrEqualToConstant(10).relation,
-    LayoutConstraint.LAYOUT_RELATION.GREATER_THAN_OR_EQUAL,
+    LayoutConstraint.LayoutRelation.GreaterThanOrEqual,
     'greater than or equal'
   )
   t.equal(
     a.widthAnchor.constraintLessThanOrEqualToConstant(10).relation,
-    LayoutConstraint.LAYOUT_RELATION.LESS_THAN_OR_EQUAL,
+    LayoutConstraint.LayoutRelation.LessThanOrEqual,
     'less than or equal'
   )
 })
@@ -161,7 +161,7 @@ test('yields to a higher priority', async (t) => {
   const child = constrain(content)
 
   const weak = child.widthAnchor.constraintEqualToConstant(250)
-  weak.priority = LayoutConstraint.LAYOUT_PRIORITY.DEFAULT_LOW
+  weak.priority = LayoutConstraint.LayoutPriority.DefaultLow
 
   LayoutConstraint.activateConstraints([
     weak,

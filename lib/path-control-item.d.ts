@@ -1,5 +1,5 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
-import AppKitAttributedString = require('./attributed-string')
+import FoundationAttributedString = require('bare-foundation/attributed-string')
 import AppKitImage = require('./image')
 
 /** A path control item, as an `NSPathControlItem`. */
@@ -11,7 +11,7 @@ interface AppKitPathControlItem {
 
   readonly URL: URL | null
 
-  get attributedTitle(): AppKitAttributedString
+  get attributedTitle(): FoundationAttributedString
   set attributedTitle(value: Wrapper)
 
   readonly [tag]: number

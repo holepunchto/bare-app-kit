@@ -2,10 +2,10 @@ const { test } = require('bare-tap')
 const { Toolbar, ToolbarItem, View, Window } = require('..')
 const { open, afterAnimationFrame } = require('./helpers')
 
-const { STYLE_MASK } = Window
+const { StyleMask } = Window
 
 test('orders in and out', (t) => {
-  const window = new Window(0, 0, 300, 200, 0, Window.BACKING_STORE_TYPE.BUFFERED, false)
+  const window = new Window(0, 0, 300, 200, 0, Window.BackingStoreType.Buffered, false)
   t.teardown(() => window.close())
 
   t.equal(window.visible, false, 'not before')
@@ -20,9 +20,9 @@ test('orders in and out', (t) => {
 })
 
 test('sizes the content view', (t) => {
-  const window = open(t, 300, 200, STYLE_MASK.TITLED | STYLE_MASK.CLOSABLE | STYLE_MASK.RESIZABLE)
+  const window = open(t, 300, 200, StyleMask.Titled | StyleMask.Closable | StyleMask.Resizable)
 
-  t.equal(window.styleMask, STYLE_MASK.TITLED | STYLE_MASK.CLOSABLE | STYLE_MASK.RESIZABLE)
+  t.equal(window.styleMask, StyleMask.Titled | StyleMask.Closable | StyleMask.Resizable)
 
   const { width, height } = window.contentView.frame
 
@@ -44,7 +44,7 @@ test('keeps the content view wrapper', (t) => {
 })
 
 test('sets the title', (t) => {
-  const window = open(t, 300, 200, STYLE_MASK.TITLED)
+  const window = open(t, 300, 200, StyleMask.Titled)
 
   window.title = 'Hello'
 
@@ -83,7 +83,7 @@ test('emits when moved', (t) => {
 })
 
 test('emits when closing', (t) => {
-  const window = new Window(0, 0, 300, 200, 0, Window.BACKING_STORE_TYPE.BUFFERED, false)
+  const window = new Window(0, 0, 300, 200, 0, Window.BackingStoreType.Buffered, false)
 
   window.makeKeyAndOrderFront()
 
@@ -97,7 +97,7 @@ test('emits when closing', (t) => {
 })
 
 test('limits the content size', (t) => {
-  const window = open(t, 300, 200, STYLE_MASK.TITLED | STYLE_MASK.RESIZABLE)
+  const window = open(t, 300, 200, StyleMask.Titled | StyleMask.Resizable)
 
   window.contentMinSize = { width: 200, height: 100 }
   window.contentMaxSize = { width: 500, height: 400 }
@@ -110,7 +110,7 @@ test('holds child windows', (t) => {
   const parent = open(t, 300, 200)
   const child = open(t, 100, 100)
 
-  parent.addChildWindow(child, Window.ORDERING_MODE.ABOVE)
+  parent.addChildWindow(child, Window.OrderingMode.Above)
 
   t.equal(parent.childWindows.length, 1, 'one child')
   t.ok(parent.childWindows[0] === child, 'the child')
@@ -134,7 +134,7 @@ test('a timer set from a display link callback fires on time', async (t) => {
 })
 
 test('a toolbar is built from its answers', (t) => {
-  const window = open(t, 300, 200, STYLE_MASK.TITLED | STYLE_MASK.CLOSABLE)
+  const window = open(t, 300, 200, StyleMask.Titled | StyleMask.Closable)
 
   const toolbar = new Toolbar('test')
 

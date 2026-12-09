@@ -1,4 +1,4 @@
-import AppKitAttributedString = require('./attributed-string')
+import FoundationAttributedString = require('bare-foundation/attributed-string')
 import AppKitCell = require('./cell')
 import AppKitFont = require('./font')
 import AppKitText = require('./text')
@@ -25,13 +25,13 @@ interface AppKitControl<
 
   tag: number
 
-  /** A `SIZE` constant. */
+  /** A `Size` constant. */
   controlSize: number
 
   stringValue: string
 
-  get attributedStringValue(): AppKitAttributedString
-  set attributedStringValue(value: AppKitAttributedString)
+  get attributedStringValue(): FoundationAttributedString
+  set attributedStringValue(value: FoundationAttributedString)
 
   intValue: number
 
@@ -49,10 +49,10 @@ interface AppKitControl<
 
   font: AppKitFont | null
 
-  /** A `TEXT_ALIGNMENT` constant. */
+  /** A `TextAlignment` constant. */
   alignment: number
 
-  /** A `LINE_BREAK_MODE` constant. */
+  /** A `LineBreakMode` constant. */
   lineBreakMode: number
 
   usesSingleLineMode: boolean
@@ -61,29 +61,29 @@ interface AppKitControl<
 declare class AppKitControl<M extends Record<keyof M, unknown[]> = AppKitView.Events> {
   protected constructor()
 
-  static readonly SIZE: {
-    readonly REGULAR: number
-    readonly SMALL: number
-    readonly MINI: number
-    readonly LARGE: number
+  static readonly Size: {
+    readonly Regular: number
+    readonly Small: number
+    readonly Mini: number
+    readonly Large: number
   }
 
-  static readonly STATE_VALUE: {
-    readonly MIXED: number
-    readonly OFF: number
-    readonly ON: number
+  static readonly StateValue: {
+    readonly Mixed: number
+    readonly Off: number
+    readonly On: number
   }
 
-  static readonly CELL_IMAGE_POSITION: {
-    readonly NO_IMAGE: number
-    readonly IMAGE_ONLY: number
-    readonly IMAGE_LEFT: number
-    readonly IMAGE_RIGHT: number
-    readonly IMAGE_BELOW: number
-    readonly IMAGE_ABOVE: number
-    readonly IMAGE_OVERLAPS: number
-    readonly IMAGE_LEADING: number
-    readonly IMAGE_TRAILING: number
+  static readonly CellImagePosition: {
+    readonly NoImage: number
+    readonly ImageOnly: number
+    readonly ImageLeft: number
+    readonly ImageRight: number
+    readonly ImageBelow: number
+    readonly ImageAbove: number
+    readonly ImageOverlaps: number
+    readonly ImageLeading: number
+    readonly ImageTrailing: number
   }
 }
 

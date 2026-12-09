@@ -120,7 +120,7 @@ test('sets the properties of an item', (t) => {
 
   t.equal(item.title, 'Save', 'title')
   t.equal(item.keyEquivalent, 's', 'key equivalent')
-  t.equal(item.keyEquivalentModifierMask, Event.MODIFIER_FLAGS.COMMAND, 'modifiers')
+  t.equal(item.keyEquivalentModifierMask, Event.ModifierFlags.Command, 'modifiers')
 
   item.state = 1
   item.indentationLevel = 2

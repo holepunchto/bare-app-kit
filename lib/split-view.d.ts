@@ -5,7 +5,7 @@ import AppKitView = require('./view')
 interface AppKitSplitView extends AppKitView<AppKitView.Events> {
   vertical: boolean
 
-  /** A `DIVIDER_STYLE` constant. */
+  /** A `DividerStyle` constant. */
   dividerStyle: number
 
   arrangesAllSubviews: boolean
@@ -34,10 +34,10 @@ declare class AppKitSplitView {
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly DIVIDER_STYLE: {
-    readonly THICK: number
-    readonly THIN: number
-    readonly PANE_SPLITTER: number
+  static readonly DividerStyle: {
+    readonly Thick: number
+    readonly Thin: number
+    readonly PaneSplitter: number
   }
 }
 

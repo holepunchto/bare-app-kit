@@ -1,26 +1,24 @@
 import Alert = require('./lib/alert')
 import {
-  BORDER_TYPE,
-  COMBO_BUTTON_STYLE,
-  COMPOSITING_OPERATION,
-  FOCUS_RING_TYPE,
-  IMAGE_ALIGNMENT,
-  IMAGE_INTERPOLATION,
-  IMAGE_SCALING,
-  LINE_BREAK_MODE,
-  RECT_EDGE,
-  SQUARE_STATUS_ITEM_LENGTH,
-  STRING_DRAWING_OPTIONS,
-  TEXT_ALIGNMENT,
-  TITLEBAR_SEPARATOR_STYLE,
-  UNDERLINE_STYLE,
-  USER_INTERFACE_LAYOUT_ORIENTATION,
-  VARIABLE_STATUS_ITEM_LENGTH,
-  WRITING_DIRECTION
+  AttributedStringKey,
+  BorderType,
+  ComboButtonStyle,
+  CompositingOperation,
+  FocusRingType,
+  ImageAlignment,
+  ImageInterpolation,
+  ImageScaling,
+  LineBreakMode,
+  SquareStatusItemLength,
+  TextAlignment,
+  TitlebarSeparatorStyle,
+  UnderlineStyle,
+  UserInterfaceLayoutOrientation,
+  VariableStatusItemLength,
+  WritingDirection
 } from './lib/graphics'
 import Appearance = require('./lib/appearance')
 import Application = require('./lib/application')
-import AttributedString = require('./lib/attributed-string')
 import BezierPath = require('./lib/bezier-path')
 import Box = require('./lib/box')
 import Button = require('./lib/button')
@@ -56,7 +54,6 @@ import LayoutConstraint = require('./lib/layout-constraint')
 import LevelIndicator = require('./lib/level-indicator')
 import Menu = require('./lib/menu')
 import MenuItem = require('./lib/menu-item')
-import MutableAttributedString = require('./lib/mutable-attributed-string')
 import OpenPanel = require('./lib/open-panel')
 import OutlineView = require('./lib/outline-view')
 import Panel = require('./lib/panel')
@@ -97,7 +94,6 @@ import ToolbarItem = require('./lib/toolbar-item')
 import ToolbarItemGroup = require('./lib/toolbar-item-group')
 import TrackingArea = require('./lib/tracking-area')
 import TrackingSeparatorToolbarItem = require('./lib/tracking-separator-toolbar-item')
-import UndoManager = require('./lib/undo-manager')
 import View = require('./lib/view')
 import VisualEffectView = require('./lib/visual-effect-view')
 import Window = require('./lib/window')
@@ -108,7 +104,6 @@ export {
   Alert,
   Appearance,
   Application,
-  AttributedString,
   BezierPath,
   Box,
   Button,
@@ -144,7 +139,6 @@ export {
   LevelIndicator,
   Menu,
   MenuItem,
-  MutableAttributedString,
   OpenPanel,
   OutlineView,
   Panel,
@@ -185,27 +179,25 @@ export {
   ToolbarItemGroup,
   TrackingArea,
   TrackingSeparatorToolbarItem,
-  UndoManager,
   View,
   VisualEffectView,
   Window,
   Workspace,
   WorkspaceOpenConfiguration,
-  BORDER_TYPE,
-  COMBO_BUTTON_STYLE,
-  COMPOSITING_OPERATION,
-  FOCUS_RING_TYPE,
-  IMAGE_ALIGNMENT,
-  IMAGE_INTERPOLATION,
-  IMAGE_SCALING,
-  LINE_BREAK_MODE,
-  RECT_EDGE,
-  SQUARE_STATUS_ITEM_LENGTH,
-  STRING_DRAWING_OPTIONS,
-  TEXT_ALIGNMENT,
-  TITLEBAR_SEPARATOR_STYLE,
-  UNDERLINE_STYLE,
-  USER_INTERFACE_LAYOUT_ORIENTATION,
-  VARIABLE_STATUS_ITEM_LENGTH,
-  WRITING_DIRECTION
+  AttributedStringKey,
+  BorderType,
+  ComboButtonStyle,
+  CompositingOperation,
+  FocusRingType,
+  ImageAlignment,
+  ImageInterpolation,
+  ImageScaling,
+  LineBreakMode,
+  SquareStatusItemLength,
+  TextAlignment,
+  TitlebarSeparatorStyle,
+  UnderlineStyle,
+  UserInterfaceLayoutOrientation,
+  VariableStatusItemLength,
+  WritingDirection
 }

@@ -7,10 +7,10 @@ import AppKitView = require('./view')
 interface AppKitBox extends AppKitView<AppKitView.Events> {
   title: string
 
-  /** A `TITLE_POSITION` constant. */
+  /** A `TitlePosition` constant. */
   titlePosition: number
 
-  /** A `TYPE` constant. */
+  /** A `Type` constant. */
   boxType: number
 
   borderWidth: number
@@ -44,20 +44,20 @@ declare class AppKitBox {
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly TYPE: {
-    readonly PRIMARY: number
-    readonly SEPARATOR: number
-    readonly CUSTOM: number
+  static readonly Type: {
+    readonly Primary: number
+    readonly Separator: number
+    readonly Custom: number
   }
 
-  static readonly TITLE_POSITION: {
-    readonly NONE: number
-    readonly ABOVE_TOP: number
-    readonly AT_TOP: number
-    readonly BELOW_TOP: number
-    readonly ABOVE_BOTTOM: number
-    readonly AT_BOTTOM: number
-    readonly BELOW_BOTTOM: number
+  static readonly TitlePosition: {
+    readonly NoTitle: number
+    readonly AboveTop: number
+    readonly AtTop: number
+    readonly BelowTop: number
+    readonly AboveBottom: number
+    readonly AtBottom: number
+    readonly BelowBottom: number
   }
 }
 

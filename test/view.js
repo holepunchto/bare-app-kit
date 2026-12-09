@@ -48,8 +48,8 @@ test('orders subviews', (t) => {
   const c = new View()
 
   parent.addSubview(a)
-  parent.addSubview(b, Window.ORDERING_MODE.BELOW, a)
-  parent.addSubview(c, Window.ORDERING_MODE.ABOVE, b)
+  parent.addSubview(b, Window.OrderingMode.Below, a)
+  parent.addSubview(c, Window.OrderingMode.Above, b)
 
   const subviews = parent.subviews
 
@@ -164,7 +164,7 @@ test('a view that overrides hit testing takes clicks and hit tests alike', (t) =
 
   window.sendEvent(
     Event.mouseEventWithType(
-      Event.TYPE.LEFT_MOUSE_DOWN,
+      Event.Type.LeftMouseDown,
       x,
       y,
       0,

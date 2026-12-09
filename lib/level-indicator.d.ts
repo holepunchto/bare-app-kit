@@ -12,7 +12,7 @@ interface AppKitLevelIndicator<
 
   criticalValue: number
 
-  /** A `STYLE` constant. */
+  /** A `Style` constant. */
   levelIndicatorStyle: number
 
   numberOfTickMarks: number
@@ -33,11 +33,11 @@ declare class AppKitLevelIndicator<
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly STYLE: {
-    readonly RELEVANCY: number
-    readonly CONTINUOUS_CAPACITY: number
-    readonly DISCRETE_CAPACITY: number
-    readonly RATING: number
+  static readonly Style: {
+    readonly Relevancy: number
+    readonly ContinuousCapacity: number
+    readonly DiscreteCapacity: number
+    readonly Rating: number
   }
 }
 

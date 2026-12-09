@@ -1,6 +1,5 @@
 const { test } = require('bare-tap')
 const {
-  AttributedString,
   Button,
   Color,
   ColorSpace,
@@ -9,7 +8,6 @@ const {
   Image,
   Menu,
   MenuItem,
-  MutableAttributedString,
   Screen,
   TextContainer,
   TextField,
@@ -79,7 +77,7 @@ test('creates a font', (t) => {
   t.ok(font.descender < 0, 'descender')
 
   t.equal(Font.boldSystemFontOfSize(20).pointSize, 20, 'bold')
-  t.equal(Font.monospacedSystemFontOfSize(12, Font.WEIGHT.REGULAR).fixedPitch, true, 'monospaced')
+  t.equal(Font.monospacedSystemFontOfSize(12, Font.Weight.Regular).fixedPitch, true, 'monospaced')
 })
 
 test('finds a font by name', (t) => {
@@ -136,8 +134,6 @@ test('describes the main screen', (t) => {
 
 test('a value of the wrong type throws', (t) => {
   const field = new TextField()
-  const string = new MutableAttributedString('Hello')
-
   t.throws(
     () => {
       field.stringValue = 5
@@ -153,22 +149,11 @@ test('a value of the wrong type throws', (t) => {
     'a missing string'
   )
   t.throws(() => new View('a', 0, 0, 0), TypeError, 'a number')
-  t.throws(
-    () => string.addAttribute(AttributedString.KEY.KERN, 'a', 0, 1),
-    TypeError,
-    'an attribute'
-  )
-  t.throws(
-    () => string.addAttribute(AttributedString.KEY.FOREGROUND_COLOR, undefined, 0, 1),
-    TypeError,
-    'a missing attribute'
-  )
 })
 
 test('an object of the wrong class throws', (t) => {
   const field = new TextField()
   const menu = new Menu()
-  const string = new MutableAttributedString('Hello')
 
   t.throws(
     () => {
@@ -186,11 +171,6 @@ test('an object of the wrong class throws', (t) => {
     TypeError,
     'an array element'
   )
-  t.throws(
-    () => string.addAttribute(AttributedString.KEY.FONT, Color.systemRedColor, 0, 1),
-    TypeError,
-    'an attribute'
-  )
 
   field.font = null
 
@@ -203,42 +183,4 @@ test('a struct needs every field', (t) => {
   t.throws(() => {
     view.frame = { x: 0, y: 0, width: 10 }
   })
-})
-
-test('an attributed string keeps its attributes by AppKit name', (t) => {
-  const { KEY } = AttributedString
-  const color = Color.systemBlueColor
-
-  const string = new MutableAttributedString('hello world', { [KEY.KERN]: 2 })
-
-  string.addAttribute(KEY.FOREGROUND_COLOR, color, 0, 5)
-  string.addAttribute(KEY.LINK, 'https://example.com/', 6, 5)
-
-  const { result: hello, effectiveRange } = string.attributesAtIndexEffectiveRange(0)
-
-  t.equal(hello.NSKern, 2, 'from the initializer')
-  t.ok(hello.NSColor === color, 'an object')
-  t.deepStrictEqual(effectiveRange, { location: 0, length: 5 }, 'the range they cover')
-
-  const { result: world } = string.attributesAtIndexEffectiveRange(6)
-
-  t.ok(world.NSLink instanceof URL, 'a link is a URL')
-  t.equal(world.NSLink.href, 'https://example.com/')
-  t.equal(world.NSColor, undefined, 'only on its range')
-
-  string.removeAttribute(KEY.KERN, 0, string.length)
-
-  t.equal(string.attributesAtIndexEffectiveRange(0).result.NSKern, undefined, 'removed')
-
-  t.throws(() => string.addAttribute('NSMadeUp', 1, 0, 1), TypeError, 'an unknown key')
-})
-
-test('a mutable copy of an attributed string changes on its own', (t) => {
-  const string = new AttributedString('hello world')
-  const world = string.attributedSubstringFromRange(6, 5).mutableCopy()
-
-  world.appendAttributedString(new AttributedString('!'))
-
-  t.equal(world.string, 'world!')
-  t.equal(string.string, 'hello world', 'without changing the original')
 })

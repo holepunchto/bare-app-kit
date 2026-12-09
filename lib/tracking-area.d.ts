@@ -5,7 +5,7 @@ import AppKitView = require('./view')
 interface AppKitTrackingArea {
   readonly rect: AppKitView.Rect
 
-  /** `OPTIONS` flags combined with `|`. */
+  /** `Options` flags combined with `|`. */
   readonly options: number
 
   readonly owner: AppKitView | null
@@ -26,17 +26,17 @@ declare class AppKitTrackingArea {
     owner: AppKitView | null
   )
 
-  static readonly OPTIONS: {
-    readonly MOUSE_ENTERED_AND_EXITED: number
-    readonly MOUSE_MOVED: number
-    readonly CURSOR_UPDATE: number
-    readonly ACTIVE_WHEN_FIRST_RESPONDER: number
-    readonly ACTIVE_IN_KEY_WINDOW: number
-    readonly ACTIVE_IN_ACTIVE_APP: number
-    readonly ACTIVE_ALWAYS: number
-    readonly ASSUME_INSIDE: number
-    readonly IN_VISIBLE_RECT: number
-    readonly ENABLED_DURING_MOUSE_DRAG: number
+  static readonly Options: {
+    readonly MouseEnteredAndExited: number
+    readonly MouseMoved: number
+    readonly CursorUpdate: number
+    readonly ActiveWhenFirstResponder: number
+    readonly ActiveInKeyWindow: number
+    readonly ActiveInActiveApp: number
+    readonly ActiveAlways: number
+    readonly AssumeInside: number
+    readonly InVisibleRect: number
+    readonly EnabledDuringMouseDrag: number
   }
 }
 

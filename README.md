@@ -14,7 +14,7 @@ const { Window, Button, TextField } = require('bare-app-kit')
 const window = new Window({
   width: 400,
   height: 200,
-  styleMask: Window.STYLE_MASK.TITLED | Window.STYLE_MASK.CLOSABLE
+  styleMask: Window.StyleMask.Titled | Window.StyleMask.Closable
 })
 
 window.title = 'Hello'

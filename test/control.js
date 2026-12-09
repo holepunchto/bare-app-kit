@@ -1,6 +1,7 @@
 const { test } = require('bare-tap')
+const { AttributedString } = require('bare-foundation')
 const {
-  AttributedString,
+  AttributedStringKey,
   Button,
   Color,
   Control,
@@ -11,7 +12,7 @@ const {
   Switch,
   TextField,
   TextView,
-  LINE_BREAK_MODE
+  LineBreakMode
 } = require('..')
 const { open, shown, Pointer } = require('./helpers')
 
@@ -91,22 +92,22 @@ test('does not click a disabled button with the pointer', async (t) => {
 
 test('toggles a check box', (t) => {
   const button = new Button()
-  button.setButtonType(Button.TYPE.SWITCH)
+  button.setButtonType(Button.Type.Switch)
 
-  t.equal(button.state, Control.STATE_VALUE.OFF, 'off')
+  t.equal(button.state, Control.StateValue.Off, 'off')
 
   button.performClick()
 
-  t.equal(button.state, Control.STATE_VALUE.ON, 'on after a click')
+  t.equal(button.state, Control.StateValue.On, 'on after a click')
 
   button.setNextState()
 
-  t.equal(button.state, Control.STATE_VALUE.OFF, 'off after the next state')
+  t.equal(button.state, Control.StateValue.Off, 'off after the next state')
 
   button.allowsMixedState = true
-  button.state = Control.STATE_VALUE.MIXED
+  button.state = Control.StateValue.Mixed
 
-  t.equal(button.state, Control.STATE_VALUE.MIXED, 'mixed')
+  t.equal(button.state, Control.StateValue.Mixed, 'mixed')
 })
 
 test('checks a check box with the pointer', async (t) => {
@@ -117,7 +118,7 @@ test('checks a check box with the pointer', async (t) => {
 
   const button = new Button(30, 40, 100, 30)
 
-  button.setButtonType(Button.TYPE.SWITCH)
+  button.setButtonType(Button.Type.Switch)
   button.title = 'Check'
 
   window.contentView.addSubview(button)
@@ -126,11 +127,11 @@ test('checks a check box with the pointer', async (t) => {
 
   await pointer.tap(button)
 
-  t.equal(button.state, Control.STATE_VALUE.ON, 'on')
+  t.equal(button.state, Control.StateValue.On, 'on')
 
   await pointer.tap(button)
 
-  t.equal(button.state, Control.STATE_VALUE.OFF, 'off again')
+  t.equal(button.state, Control.StateValue.Off, 'off again')
 })
 
 test('sets the title of a button', (t) => {
@@ -181,14 +182,14 @@ test('sets an attributed placeholder of a text field', (t) => {
   const color = Color.systemRedColor
 
   field.placeholderAttributedString = new AttributedString('Name', {
-    [AttributedString.KEY.FOREGROUND_COLOR]: color
+    [AttributedStringKey.ForegroundColor]: color
   })
 
   const placeholder = field.placeholderAttributedString
 
   t.equal(placeholder.string, 'Name', 'string')
   t.ok(
-    placeholder.attributesAtIndexEffectiveRange(0).result[AttributedString.KEY.FOREGROUND_COLOR] ===
+    placeholder.attributesAtIndexEffectiveRange(0).result[AttributedStringKey.ForegroundColor] ===
       color,
     'colour'
   )
@@ -233,7 +234,7 @@ test('fits a wrapping label to a width', (t) => {
   const field = new TextField()
   field.bezeled = false
   field.editable = false
-  field.lineBreakMode = LINE_BREAK_MODE.WORD_WRAPPING
+  field.lineBreakMode = LineBreakMode.ByWordWrapping
   field.maximumNumberOfLines = 0
   field.stringValue = 'A label long enough to wrap onto more than one line'
 
@@ -363,11 +364,11 @@ test('steps a stepper with the pointer', async (t) => {
 test('toggles a switch', (t) => {
   const control = new Switch()
 
-  t.equal(control.state, Control.STATE_VALUE.OFF, 'off')
+  t.equal(control.state, Control.StateValue.Off, 'off')
 
-  control.state = Control.STATE_VALUE.ON
+  control.state = Control.StateValue.On
 
-  t.equal(control.state, Control.STATE_VALUE.ON, 'on')
+  t.equal(control.state, Control.StateValue.On, 'on')
 })
 
 test('toggles a switch with the pointer', async (t) => {
@@ -391,7 +392,7 @@ test('toggles a switch with the pointer', async (t) => {
   await pointer.tap(control)
 
   t.equal(changes, 1, 'changed')
-  t.equal(control.state, Control.STATE_VALUE.ON, 'on')
+  t.equal(control.state, Control.StateValue.On, 'on')
 })
 
 test('labels and selects segments', (t) => {

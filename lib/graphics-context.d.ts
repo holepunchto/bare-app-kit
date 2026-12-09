@@ -4,10 +4,10 @@ import { tag, handle, Handle } from 'bare-foundation-registry'
 interface AppKitGraphicsContext {
   shouldAntialias: boolean
 
-  /** An `IMAGE_INTERPOLATION` constant. */
+  /** An `ImageInterpolation` constant. */
   imageInterpolation: number
 
-  /** A `COMPOSITING_OPERATION` constant. */
+  /** A `CompositingOperation` constant. */
   compositingOperation: number
 
   readonly flipped: boolean

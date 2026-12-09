@@ -2,14 +2,14 @@ const { test } = require('bare-tap')
 const { Application, Button, Event, View } = require('..')
 const { open, at } = require('./helpers')
 
-const { TYPE } = Event
+const { Type } = Event
 
 function mouse(window, type, x, y) {
   return Event.mouseEventWithType(type, x, y, 0, 0, window.windowNumber, null, 0, 1, 1)
 }
 
 test('creates a mouse event', (t) => {
-  const event = Event.mouseEventWithType(TYPE.LEFT_MOUSE_DOWN, 12.5, 34, 0, 56, 78, null, 0, 2, 0.5)
+  const event = Event.mouseEventWithType(Type.LeftMouseDown, 12.5, 34, 0, 56, 78, null, 0, 2, 0.5)
 
   t.deepStrictEqual(
     {
@@ -21,7 +21,7 @@ test('creates a mouse event', (t) => {
       pressure: event.pressure
     },
     {
-      type: TYPE.LEFT_MOUSE_DOWN,
+      type: Type.LeftMouseDown,
       locationInWindow: { x: 12.5, y: 34 },
       timestamp: 56,
       windowNumber: 78,
@@ -32,7 +32,7 @@ test('creates a mouse event', (t) => {
 })
 
 test('only an event of a tracking area has one', (t) => {
-  const event = Event.mouseEventWithType(TYPE.LEFT_MOUSE_DOWN, 0, 0, 0, 0, 0, null, 0, 1, 1)
+  const event = Event.mouseEventWithType(Type.LeftMouseDown, 0, 0, 0, 0, 0, null, 0, 1, 1)
 
   t.throws(() => event.trackingArea)
 })
@@ -50,8 +50,8 @@ test('sends a mouse event to the view under it', (t) => {
 
   const { x, y } = view.convertPointToView(10, 20, null)
 
-  window.sendEvent(mouse(window, TYPE.LEFT_MOUSE_DOWN, x, y))
-  window.sendEvent(mouse(window, TYPE.LEFT_MOUSE_UP, x, y))
+  window.sendEvent(mouse(window, Type.LeftMouseDown, x, y))
+  window.sendEvent(mouse(window, Type.LeftMouseUp, x, y))
 
   t.deepStrictEqual(events, [
     ['down', 10, 20],
@@ -75,36 +75,40 @@ test('clicks a button', (t) => {
 
   // A button tracks the mouse by reading the event queue until it is released,
   // so the release has to be waiting there before the press is sent.
-  Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, x, y))
-  window.sendEvent(mouse(window, TYPE.LEFT_MOUSE_DOWN, x, y))
+  Application.sharedApplication.postEvent(mouse(window, Type.LeftMouseUp, x, y))
+  window.sendEvent(mouse(window, Type.LeftMouseDown, x, y))
 
   t.equal(clicks, 1)
 })
 
 test('peeks at the event queue', (t) => {
   const window = open(t, 300, 200)
-  const { LEFT_MOUSE_UP } = Event.MASK
 
   // A mode of its own, so that nothing else runs while the queue is read.
   const mode = 'to.holepunch.bare.app.kit.test'
 
-  Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, 10, 20))
+  Application.sharedApplication.postEvent(mouse(window, Type.LeftMouseUp, 10, 20))
 
   const peeked = Application.sharedApplication.nextEventMatchingMask(
-    LEFT_MOUSE_UP,
+    Event.Mask.LeftMouseUp,
     null,
     mode,
     false
   )
 
-  t.equal(peeked && peeked.type, TYPE.LEFT_MOUSE_UP, 'peeked')
+  t.equal(peeked && peeked.type, Type.LeftMouseUp, 'peeked')
   t.equal(peeked && peeked.windowNumber, window.windowNumber, 'for the window')
 
-  const taken = Application.sharedApplication.nextEventMatchingMask(LEFT_MOUSE_UP, null, mode, true)
+  const taken = Application.sharedApplication.nextEventMatchingMask(
+    Event.Mask.LeftMouseUp,
+    null,
+    mode,
+    true
+  )
 
-  t.equal(taken && taken.type, TYPE.LEFT_MOUSE_UP, 'taken')
+  t.equal(taken && taken.type, Type.LeftMouseUp, 'taken')
   t.equal(
-    Application.sharedApplication.nextEventMatchingMask(LEFT_MOUSE_UP, null, mode, false),
+    Application.sharedApplication.nextEventMatchingMask(Event.Mask.LeftMouseUp, null, mode, false),
     null,
     'none left'
   )
@@ -114,21 +118,18 @@ test('monitors the events the application dispatches', async (t) => {
   const window = open(t, 300, 200)
 
   const seen = await new Promise((resolve) => {
-    const monitor = Event.addLocalMonitorForEventsMatchingMask(
-      Event.MASK.LEFT_MOUSE_UP,
-      (event) => {
-        Event.removeMonitor(monitor)
+    const monitor = Event.addLocalMonitorForEventsMatchingMask(Event.Mask.LeftMouseUp, (event) => {
+      Event.removeMonitor(monitor)
 
-        resolve(event)
+      resolve(event)
 
-        return event
-      }
-    )
+      return event
+    })
 
-    Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, 10, 20))
+    Application.sharedApplication.postEvent(mouse(window, Type.LeftMouseUp, 10, 20))
   })
 
-  t.equal(seen.type, TYPE.LEFT_MOUSE_UP)
+  t.equal(seen.type, Type.LeftMouseUp)
   t.equal(seen.windowNumber, window.windowNumber)
 })
 
@@ -143,15 +144,14 @@ test('a monitor drops an event by returning null', async (t) => {
   view.on('mouseDown', () => events.push('down'))
 
   const { x, y } = view.convertPointToView(10, 20, null)
-  const { LEFT_MOUSE_DOWN, LEFT_MOUSE_UP } = Event.MASK
 
   // The release is dispatched after the press, so the press has been dropped
   // by the time the monitor sees the release.
   await new Promise((resolve) => {
     const monitor = Event.addLocalMonitorForEventsMatchingMask(
-      LEFT_MOUSE_DOWN | LEFT_MOUSE_UP,
+      Event.Mask.LeftMouseDown | Event.Mask.LeftMouseUp,
       (event) => {
-        if (event.type === TYPE.LEFT_MOUSE_DOWN) return null
+        if (event.type === Type.LeftMouseDown) return null
 
         Event.removeMonitor(monitor)
 
@@ -161,8 +161,8 @@ test('a monitor drops an event by returning null', async (t) => {
       }
     )
 
-    Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_DOWN, x, y))
-    Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, x, y))
+    Application.sharedApplication.postEvent(mouse(window, Type.LeftMouseDown, x, y))
+    Application.sharedApplication.postEvent(mouse(window, Type.LeftMouseUp, x, y))
   })
 
   t.deepStrictEqual(events, [])

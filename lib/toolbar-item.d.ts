@@ -30,7 +30,7 @@ interface AppKitToolbarItem<
 
   readonly visible: boolean
 
-  /** A `VISIBILITY_PRIORITY` constant. */
+  /** A `VisibilityPriority` constant. */
   visibilityPriority: number
 
   get image(): AppKitImage | null
@@ -51,22 +51,22 @@ declare class AppKitToolbarItem<M extends Record<keyof M, unknown[]> = AppKitToo
   /** `initWithItemIdentifier:`. */
   constructor(identifier: string)
 
-  static readonly VISIBILITY_PRIORITY: {
-    readonly STANDARD: number
-    readonly LOW: number
-    readonly HIGH: number
-    readonly USER: number
+  static readonly VisibilityPriority: {
+    readonly Standard: number
+    readonly Low: number
+    readonly High: number
+    readonly User: number
   }
 
-  static readonly IDENTIFIER: {
-    readonly SPACE: string
-    readonly FLEXIBLE_SPACE: string
-    readonly TOGGLE_SIDEBAR: string
-    readonly SIDEBAR_TRACKING_SEPARATOR: string
-    readonly PRINT: string
-    readonly SHOW_COLORS: string
-    readonly SHOW_FONTS: string
-    readonly CLOUD_SHARING: string
+  static readonly Identifier: {
+    readonly Space: string
+    readonly FlexibleSpace: string
+    readonly ToggleSidebar: string
+    readonly SidebarTrackingSeparator: string
+    readonly Print: string
+    readonly ShowColors: string
+    readonly ShowFonts: string
+    readonly CloudSharing: string
   }
 }
 

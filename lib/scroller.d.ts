@@ -8,12 +8,12 @@ declare class AppKitScroller {
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  /** A `STYLE` constant. */
+  /** A `Style` constant. */
   static readonly preferredScrollerStyle: number
 
-  static readonly STYLE: {
-    readonly LEGACY: number
-    readonly OVERLAY: number
+  static readonly Style: {
+    readonly Legacy: number
+    readonly Overlay: number
   }
 }
 

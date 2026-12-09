@@ -6,7 +6,7 @@ import AppKitLayoutAnchor = require('./layout-anchor')
 import AppKitLayoutDimension = require('./layout-dimension')
 import AppKitMenu = require('./menu')
 import AppKitScrollView = require('./scroll-view')
-import AppKitUndoManager = require('./undo-manager')
+import FoundationUndoManager = require('bare-foundation/undo-manager')
 import AppKitWindow = require('./window')
 
 /** The base of every view, as an `NSView`. A view added to another view is kept alive by it, so its listeners keep working. */
@@ -101,7 +101,7 @@ interface AppKitView<
 
   setContentCompressionResistancePriority(priority: number, orientation: number): this
 
-  readonly undoManager: AppKitUndoManager | null
+  readonly undoManager: FoundationUndoManager | null
 
   layoutSubtreeIfNeeded(): this
 
@@ -120,7 +120,7 @@ interface AppKitView<
 
   layerContentsRedrawPolicy: number
 
-  /** A `FOCUS_RING_TYPE` constant. */
+  /** A `FocusRingType` constant. */
   focusRingType: number
 
   readonly opaque: boolean
@@ -159,14 +159,14 @@ declare class AppKitView<M extends Record<keyof M, unknown[]> = AppKitView.Event
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly AUTORESIZING_MASK_OPTIONS: {
-    readonly NONE: number
-    readonly MIN_X_MARGIN: number
-    readonly WIDTH_SIZABLE: number
-    readonly MAX_X_MARGIN: number
-    readonly MIN_Y_MARGIN: number
-    readonly HEIGHT_SIZABLE: number
-    readonly MAX_Y_MARGIN: number
+  static readonly AutoresizingMaskOptions: {
+    readonly None: number
+    readonly MinXMargin: number
+    readonly Width: number
+    readonly MaxXMargin: number
+    readonly MinYMargin: number
+    readonly Height: number
+    readonly MaxYMargin: number
   }
 }
 

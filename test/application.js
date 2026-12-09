@@ -10,7 +10,7 @@ test('whether to terminate is up to the answer of the application', async (t) =>
     Application.sharedApplication.shouldTerminate = () => {
       resolve()
 
-      return Application.TERMINATE_REPLY.CANCEL
+      return Application.TerminateReply.TerminateCancel
     }
   })
 

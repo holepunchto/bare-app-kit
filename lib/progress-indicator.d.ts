@@ -12,7 +12,7 @@ interface AppKitProgressIndicator<
 
   indeterminate: boolean
 
-  /** A `STYLE` constant. */
+  /** A `Style` constant. */
   style: number
 
   controlSize: number
@@ -37,9 +37,9 @@ declare class AppKitProgressIndicator<
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly STYLE: {
-    readonly BAR: number
-    readonly SPINNING: number
+  static readonly Style: {
+    readonly Bar: number
+    readonly Spinning: number
   }
 }
 

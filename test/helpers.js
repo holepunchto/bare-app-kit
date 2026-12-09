@@ -3,18 +3,10 @@ const RunLoop = require('bare-foundation/run-loop')
 const ProcessInfo = require('bare-foundation/process-info')
 const { Application, Event, Screen, Window } = require('..')
 
-const { TYPE, MASK } = Event
+const { Type, Mask } = Event
 
 exports.open = function open(t, width, height, styleMask = 0) {
-  const window = new Window(
-    0,
-    0,
-    width,
-    height,
-    styleMask,
-    Window.BACKING_STORE_TYPE.BUFFERED,
-    false
-  )
+  const window = new Window(0, 0, width, height, styleMask, Window.BackingStoreType.Buffered, false)
 
   t.teardown(() => window.close())
 
@@ -61,7 +53,7 @@ function tick(target, ontick) {
     if (ontick()) stop()
   })
 
-  link.addToRunLoop(RunLoop.mainRunLoop, RunLoop.MODE.COMMON)
+  link.addToRunLoop(RunLoop.mainRunLoop, RunLoop.Mode.Common)
 
   return stop
 
@@ -72,7 +64,7 @@ function tick(target, ontick) {
 
 // A run loop mode of its own, so that nothing else runs while the event queue
 // is read.
-const MODE = 'to.holepunch.bare.app.kit.test'
+const Mode = 'to.holepunch.bare.app.kit.test'
 
 // One simulated mouse. Points are in the coordinates of the view they are given
 // for, and default to its middle.
@@ -92,7 +84,7 @@ exports.Pointer = class Pointer {
     await this._reach(view)
 
     this._press++
-    this._send(TYPE.LEFT_MOUSE_DOWN, view, x, y)
+    this._send(Type.LeftMouseDown, view, x, y)
 
     await this._frame(view)
   }
@@ -100,7 +92,7 @@ exports.Pointer = class Pointer {
   async move(view, x, y) {
     if (this._window === null) throw new Error('Pointer is not down')
 
-    this._send(TYPE.LEFT_MOUSE_DRAGGED, view, x, y)
+    this._send(Type.LeftMouseDragged, view, x, y)
 
     await this._frame(view)
   }
@@ -131,7 +123,7 @@ exports.Pointer = class Pointer {
 
     if (this._monitor === null) {
       this._monitor = Event.addLocalMonitorForEventsMatchingMask(
-        MASK.LEFT_MOUSE_DOWN | MASK.LEFT_MOUSE_UP,
+        Mask.LeftMouseDown | Mask.LeftMouseUp,
         this._onevent.bind(this)
       )
     }
@@ -185,7 +177,7 @@ exports.Pointer = class Pointer {
   }
 
   _release() {
-    this._window.sendEvent(this._event(TYPE.LEFT_MOUSE_UP, this._window, this._point))
+    this._window.sendEvent(this._event(Type.LeftMouseUp, this._window, this._point))
     this._view = null
     this._window = null
   }
@@ -196,9 +188,9 @@ exports.Pointer = class Pointer {
     if (window === null || this._tap === null) return this._unmonitor()
 
     const event = Application.sharedApplication.nextEventMatchingMask(
-      MASK.LEFT_MOUSE_DOWN | MASK.LEFT_MOUSE_UP,
+      Mask.LeftMouseDown | Mask.LeftMouseUp,
       null,
-      MODE,
+      Mode,
       false
     )
 
@@ -219,8 +211,8 @@ exports.Pointer = class Pointer {
     this._tap.missed = false
     this._press++
 
-    Application.sharedApplication.postEvent(this._event(TYPE.LEFT_MOUSE_UP, window, point), true)
-    Application.sharedApplication.postEvent(this._event(TYPE.LEFT_MOUSE_DOWN, window, point), true)
+    Application.sharedApplication.postEvent(this._event(Type.LeftMouseUp, window, point), true)
+    Application.sharedApplication.postEvent(this._event(Type.LeftMouseDown, window, point), true)
   }
 
   _unmonitor() {
@@ -271,7 +263,7 @@ exports.Pointer = class Pointer {
 
     if (tap === null || event.windowNumber !== tap.window.windowNumber) return event
 
-    if (event.type === TYPE.LEFT_MOUSE_UP) {
+    if (event.type === Type.LeftMouseUp) {
       if (!tap.dropping) return event
 
       tap.dropping = false

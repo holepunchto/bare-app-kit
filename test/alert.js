@@ -15,5 +15,5 @@ test('a sheet calls its handler with the button that ends it', async (t) => {
 
   alert.buttons[1].performClick()
 
-  t.equal(await returnCode, Application.MODAL_RESPONSE.ALERT_SECOND_BUTTON_RETURN)
+  t.equal(await returnCode, Application.ModalResponse.AlertSecondButtonReturn)
 })

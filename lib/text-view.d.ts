@@ -1,5 +1,5 @@
 import { Wrapper } from 'bare-foundation-registry'
-import AppKitMutableAttributedString = require('./mutable-attributed-string')
+import FoundationMutableAttributedString = require('bare-foundation/mutable-attributed-string')
 import AppKitColor = require('./color')
 import AppKitText = require('./text')
 import AppKitTextContainer = require('./text-container')
@@ -61,7 +61,7 @@ interface AppKitTextView<
   insertText(string: string, location: number, length: number): this
 
   /** Changes to it show in the view. */
-  readonly textStorage: AppKitMutableAttributedString
+  readonly textStorage: FoundationMutableAttributedString
 
   scrollRangeToVisible(location: number, length: number): this
 

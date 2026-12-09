@@ -8,7 +8,7 @@ import AppKitWindow = require('./window')
 /** An application, as an `NSApplication`. */
 interface AppKitApplication {
   /**
-   * The answer to `applicationShouldTerminate:`, a `TERMINATE_REPLY` constant. `null` terminates
+   * The answer to `applicationShouldTerminate:`, a `TerminateReply` constant. `null` terminates
    * at once.
    */
   shouldTerminate: (() => number) | null
@@ -16,7 +16,7 @@ interface AppKitApplication {
   /** The answer to `applicationShouldTerminateAfterLastWindowClosed:`. `null` answers `false`. */
   shouldTerminateAfterLastWindowClosed: (() => boolean) | null
 
-  /** Answer a `TERMINATE_REPLY.LATER`. */
+  /** Answer a `TerminateReply.TerminateLater`. */
   replyToApplicationShouldTerminate(shouldTerminate: boolean): this
 
   mainMenu: AppKitMenu | null
@@ -71,7 +71,7 @@ interface AppKitApplication {
   postEvent(event: Wrapper, atStart?: boolean): this
 
   /**
-   * The next event matching `mask`, a combination of `MASK` flags, waiting until `untilDate` for
+   * The next event matching `mask`, a combination of `Mask` flags, waiting until `untilDate` for
    * one. A `null` date does not wait, and with `dequeue` false the event is left in the queue.
    * `mode` is a run loop mode and defaults to the default mode.
    */
@@ -96,21 +96,21 @@ declare class AppKitApplication {
   /** The running application, which AppKit makes once. */
   static readonly sharedApplication: AppKitApplication
 
-  static readonly TERMINATE_REPLY: {
-    readonly CANCEL: number
-    readonly NOW: number
-    readonly LATER: number
+  static readonly TerminateReply: {
+    readonly TerminateCancel: number
+    readonly TerminateNow: number
+    readonly TerminateLater: number
   }
 
-  static readonly MODAL_RESPONSE: {
+  static readonly ModalResponse: {
     readonly OK: number
-    readonly CANCEL: number
-    readonly STOP: number
-    readonly ABORT: number
-    readonly CONTINUE: number
-    readonly ALERT_FIRST_BUTTON_RETURN: number
-    readonly ALERT_SECOND_BUTTON_RETURN: number
-    readonly ALERT_THIRD_BUTTON_RETURN: number
+    readonly Cancel: number
+    readonly Stop: number
+    readonly Abort: number
+    readonly Continue: number
+    readonly AlertFirstButtonReturn: number
+    readonly AlertSecondButtonReturn: number
+    readonly AlertThirdButtonReturn: number
   }
 }
 

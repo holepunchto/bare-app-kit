@@ -15,7 +15,7 @@ interface AppKitCollectionViewFlowLayout extends AppKitCollectionViewLayout {
   get sectionInset(): { top: number; left: number; bottom: number; right: number }
   set sectionInset(value: { top: number; left: number; bottom: number; right: number })
 
-  /** A `CollectionView.SCROLL_DIRECTION` constant. */
+  /** A `CollectionView.ScrollDirection` constant. */
   scrollDirection: number
 
   get headerReferenceSize(): { width: number; height: number }

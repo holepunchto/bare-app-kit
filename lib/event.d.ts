@@ -5,10 +5,10 @@ import AppKitTrackingArea = require('./tracking-area')
 
 /** An event, as an `NSEvent`. */
 interface AppKitEvent {
-  /** A `TYPE` constant. */
+  /** A `Type` constant. */
   readonly type: number
 
-  /** An `MODIFIER_FLAGS` constant. */
+  /** An `ModifierFlags` constant. */
   readonly modifierFlags: number
 
   readonly timestamp: number
@@ -73,7 +73,7 @@ declare class AppKitEvent {
   ): AppKitEvent | null
 
   /**
-   * Call `handler` with every event matching the `MASK` bits in `mask` that the
+   * Call `handler` with every event matching the `Mask` bits in `mask` that the
    * application dispatches, before it is sent on. The handler returns the event
    * to send, or `null` to drop it.
    */
@@ -92,57 +92,57 @@ declare class AppKitEvent {
 
   static readonly doubleClickInterval: number
 
-  static readonly TYPE: {
-    readonly LEFT_MOUSE_DOWN: number
-    readonly LEFT_MOUSE_UP: number
-    readonly RIGHT_MOUSE_DOWN: number
-    readonly RIGHT_MOUSE_UP: number
-    readonly MOUSE_MOVED: number
-    readonly LEFT_MOUSE_DRAGGED: number
-    readonly RIGHT_MOUSE_DRAGGED: number
-    readonly MOUSE_ENTERED: number
-    readonly MOUSE_EXITED: number
-    readonly KEY_DOWN: number
-    readonly KEY_UP: number
-    readonly FLAGS_CHANGED: number
-    readonly SCROLL_WHEEL: number
-    readonly OTHER_MOUSE_DOWN: number
-    readonly OTHER_MOUSE_UP: number
-    readonly MAGNIFY: number
-    readonly SWIPE: number
-    readonly ROTATE: number
+  static readonly Type: {
+    readonly LeftMouseDown: number
+    readonly LeftMouseUp: number
+    readonly RightMouseDown: number
+    readonly RightMouseUp: number
+    readonly MouseMoved: number
+    readonly LeftMouseDragged: number
+    readonly RightMouseDragged: number
+    readonly MouseEntered: number
+    readonly MouseExited: number
+    readonly KeyDown: number
+    readonly KeyUp: number
+    readonly FlagsChanged: number
+    readonly ScrollWheel: number
+    readonly OtherMouseDown: number
+    readonly OtherMouseUp: number
+    readonly Magnify: number
+    readonly Swipe: number
+    readonly Rotate: number
   }
 
-  /** `MASK` flags combined with `|`, except for `ANY`. */
-  static readonly MASK: {
-    readonly LEFT_MOUSE_DOWN: number
-    readonly LEFT_MOUSE_UP: number
-    readonly RIGHT_MOUSE_DOWN: number
-    readonly RIGHT_MOUSE_UP: number
-    readonly MOUSE_MOVED: number
-    readonly LEFT_MOUSE_DRAGGED: number
-    readonly RIGHT_MOUSE_DRAGGED: number
-    readonly MOUSE_ENTERED: number
-    readonly MOUSE_EXITED: number
-    readonly KEY_DOWN: number
-    readonly KEY_UP: number
-    readonly FLAGS_CHANGED: number
-    readonly SCROLL_WHEEL: number
-    readonly OTHER_MOUSE_DOWN: number
-    readonly OTHER_MOUSE_UP: number
-    readonly MAGNIFY: number
-    readonly SWIPE: number
-    readonly ROTATE: number
-    readonly ANY: number
+  /** `Mask` flags combined with `|`, except for `ANY`. */
+  static readonly Mask: {
+    readonly LeftMouseDown: number
+    readonly LeftMouseUp: number
+    readonly RightMouseDown: number
+    readonly RightMouseUp: number
+    readonly MouseMoved: number
+    readonly LeftMouseDragged: number
+    readonly RightMouseDragged: number
+    readonly MouseEntered: number
+    readonly MouseExited: number
+    readonly KeyDown: number
+    readonly KeyUp: number
+    readonly FlagsChanged: number
+    readonly ScrollWheel: number
+    readonly OtherMouseDown: number
+    readonly OtherMouseUp: number
+    readonly Magnify: number
+    readonly Swipe: number
+    readonly Rotate: number
+    readonly Any: number
   }
 
-  static readonly MODIFIER_FLAGS: {
-    readonly CAPS_LOCK: number
-    readonly SHIFT: number
-    readonly CONTROL: number
-    readonly OPTION: number
-    readonly COMMAND: number
-    readonly FUNCTION: number
+  static readonly ModifierFlags: {
+    readonly CapsLock: number
+    readonly Shift: number
+    readonly Control: number
+    readonly Option: number
+    readonly Command: number
+    readonly Function: number
   }
 }
 

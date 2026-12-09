@@ -7,10 +7,10 @@ import AppKitView = require('./view')
 interface AppKitTabView<
   M extends Record<keyof M, unknown[]> = AppKitTabView.Events
 > extends AppKitView<M> {
-  /** A `TYPE` constant. */
+  /** A `Type` constant. */
   tabViewType: number
 
-  /** A `TAB_POSITION` constant. */
+  /** A `TabPosition` constant. */
   tabPosition: number
 
   get font(): AppKitFont
@@ -24,7 +24,7 @@ interface AppKitTabView<
 
   controlSize: number
 
-  /** A `TYPE` constant. */
+  /** A `Type` constant. */
   tabViewBorderType: number
 
   readonly contentRect: AppKitView.Rect
@@ -51,22 +51,22 @@ declare class AppKitTabView<M extends Record<keyof M, unknown[]> = AppKitTabView
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly TYPE: {
-    readonly TOP_TABS_BEZEL_BORDER: number
-    readonly LEFT_TABS_BEZEL_BORDER: number
-    readonly BOTTOM_TABS_BEZEL_BORDER: number
-    readonly RIGHT_TABS_BEZEL_BORDER: number
-    readonly NO_TABS_BEZEL_BORDER: number
-    readonly NO_TABS_LINE_BORDER: number
-    readonly NO_TABS_NO_BORDER: number
+  static readonly Type: {
+    readonly TopTabsBezelBorder: number
+    readonly LeftTabsBezelBorder: number
+    readonly BottomTabsBezelBorder: number
+    readonly RightTabsBezelBorder: number
+    readonly NoTabsBezelBorder: number
+    readonly NoTabsLineBorder: number
+    readonly NoTabsNoBorder: number
   }
 
-  static readonly TAB_POSITION: {
-    readonly NONE: number
-    readonly TOP: number
-    readonly LEFT: number
-    readonly BOTTOM: number
-    readonly RIGHT: number
+  static readonly TabPosition: {
+    readonly None: number
+    readonly Top: number
+    readonly Left: number
+    readonly Bottom: number
+    readonly Right: number
   }
 }
 

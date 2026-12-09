@@ -20,13 +20,13 @@ interface AppKitToolbar<
   /** The answer to `toolbarDefaultItemIdentifiers:`. `null` answers `[]`. */
   defaultItemIdentifiers: (() => string[]) | null
 
-  /** A `ToolbarItem.IDENTIFIER` constant. */
+  /** A `ToolbarItem.Identifier` constant. */
   readonly identifier: string | null
 
-  /** A `DISPLAY_MODE` constant. */
+  /** A `DisplayMode` constant. */
   displayMode: number
 
-  /** A `ToolbarItem.IDENTIFIER` constant. */
+  /** A `ToolbarItem.Identifier` constant. */
   selectedItemIdentifier: string | null
 
   centeredItemIdentifiers: string[]
@@ -58,11 +58,11 @@ declare class AppKitToolbar<M extends Record<keyof M, unknown[]> = AppKitToolbar
   /** `initWithIdentifier:`. */
   constructor(identifier: string)
 
-  static readonly DISPLAY_MODE: {
-    readonly DEFAULT: number
-    readonly ICON_AND_LABEL: number
-    readonly ICON_ONLY: number
-    readonly LABEL_ONLY: number
+  static readonly DisplayMode: {
+    readonly Default: number
+    readonly IconAndLabel: number
+    readonly IconOnly: number
+    readonly LabelOnly: number
   }
 }
 

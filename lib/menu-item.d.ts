@@ -1,6 +1,6 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
 import EventEmitter from 'bare-events'
-import AppKitAttributedString = require('./attributed-string')
+import FoundationAttributedString = require('bare-foundation/attributed-string')
 import AppKitImage = require('./image')
 import AppKitMenu = require('./menu')
 
@@ -32,7 +32,7 @@ interface AppKitMenuItem<
   get submenu(): AppKitMenu | null
   set submenu(value: Wrapper | null)
 
-  get attributedTitle(): AppKitAttributedString | null
+  get attributedTitle(): FoundationAttributedString | null
   set attributedTitle(value: Wrapper | null)
 
   readonly separatorItem: boolean

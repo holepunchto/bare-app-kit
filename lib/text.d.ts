@@ -24,10 +24,10 @@ interface AppKitText<
 
   readonly rulerVisible: boolean
 
-  /** A `TEXT_ALIGNMENT` constant. */
+  /** A `TextAlignment` constant. */
   alignment: number
 
-  /** A `WRITING_DIRECTION` constant. */
+  /** A `WritingDirection` constant. */
   baseWritingDirection: number
 
   sizeToFit(): this

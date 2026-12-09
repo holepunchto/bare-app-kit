@@ -8,7 +8,6 @@
 #import "lib/alert.h"
 #import "lib/appearance.h"
 #import "lib/application.h"
-#import "lib/attributed-string.h"
 #import "lib/bezier-path.h"
 #import "lib/box.h"
 #import "lib/button.h"
@@ -84,7 +83,6 @@
 #import "lib/toolbar.h"
 #import "lib/tracking-area.h"
 #import "lib/tracking-separator-toolbar-item.h"
-#import "lib/undo-manager.h"
 #import "lib/view.h"
 #import "lib/visual-effect-view.h"
 #import "lib/window.h"
@@ -206,20 +204,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("applicationNextEventMatchingMask", bare_app_kit_application_next_event_matching_mask)
   V("applicationSetActivationPolicy", bare_app_kit_application_set_activation_policy)
 
-  V("attributedStringInit", bare_app_kit_attributed_string_init)
-  V("attributedStringString", bare_app_kit_attributed_string_string)
-  V("attributedStringLength", bare_app_kit_attributed_string_length)
-  V("attributedStringAttributesAtIndex", bare_app_kit_attributed_string_attributes_at_index)
-  V("attributedStringSetAttributes", bare_app_kit_attributed_string_set_attributes)
-  V("attributedStringAddAttributes", bare_app_kit_attributed_string_add_attributes)
-  V("attributedStringRemoveAttribute", bare_app_kit_attributed_string_remove_attribute)
-  V("attributedStringAddAttribute", bare_app_kit_attributed_string_add_attribute)
-  V("attributedStringSetAttributedString", bare_app_kit_attributed_string_set_attributed_string)
-  V("attributedStringAppendAttributedString", bare_app_kit_attributed_string_append_attributed_string)
-  V("attributedStringReplaceCharactersInRange", bare_app_kit_attributed_string_replace_characters_in_range)
-  V("attributedStringAttributedSubstringFromRange", bare_app_kit_attributed_string_attributed_substring_from_range)
-  V("attributedStringMutableCopy", bare_app_kit_attributed_string_mutable_copy)
-  V("attributedStringBoundingRectWithSize", bare_app_kit_attributed_string_bounding_rect_with_size)
 
   V("bezierPathInit", bare_app_kit_bezier_path_init)
   T(
@@ -3851,48 +3835,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("trackingSeparatorToolbarItemSplitView", bare_app_kit_tracking_separator_toolbar_item_split_view)
   V("trackingSeparatorToolbarItemDividerIndex", bare_app_kit_tracking_separator_toolbar_item_divider_index)
 
-  V("undoManagerInit", bare_app_kit_undo_manager_init)
-  V("undoManagerCanUndo", bare_app_kit_undo_manager_can_undo)
-  V("undoManagerCanRedo", bare_app_kit_undo_manager_can_redo)
-  V("undoManagerUndoing", bare_app_kit_undo_manager_undoing)
-  V("undoManagerRedoing", bare_app_kit_undo_manager_redoing)
-  V("undoManagerUndoRegistrationEnabled", bare_app_kit_undo_manager_undo_registration_enabled)
-  T(
-    "undoManagerGroupsByEvent",
-    bare_app_kit_undo_manager_groups_by_event,
-    &((js_callback_signature_t) {
-      .version = 0,
-      .result = js_undefined,
-      .args_len = 3,
-      .args = (int[]) {js_object, js_int32, js_boolean},
-    }),
-    bare_app_kit_undo_manager_groups_by_event_typed
-  )
-  T(
-    "undoManagerLevelsOfUndo",
-    bare_app_kit_undo_manager_levels_of_undo,
-    &((js_callback_signature_t) {
-      .version = 0,
-      .result = js_undefined,
-      .args_len = 3,
-      .args = (int[]) {js_object, js_int32, js_int32},
-    }),
-    bare_app_kit_undo_manager_levels_of_undo_typed
-  )
-  V("undoManagerUndoActionName", bare_app_kit_undo_manager_undo_action_name)
-  V("undoManagerRedoActionName", bare_app_kit_undo_manager_redo_action_name)
-  V("undoManagerUndoMenuItemTitle", bare_app_kit_undo_manager_undo_menu_item_title)
-  V("undoManagerRedoMenuItemTitle", bare_app_kit_undo_manager_redo_menu_item_title)
-  V("undoManagerGroupingLevel", bare_app_kit_undo_manager_grouping_level)
-  V("undoManagerUndo", bare_app_kit_undo_manager_undo)
-  V("undoManagerRedo", bare_app_kit_undo_manager_redo)
-  V("undoManagerUndoNestedGroup", bare_app_kit_undo_manager_undo_nested_group)
-  V("undoManagerBeginUndoGrouping", bare_app_kit_undo_manager_begin_undo_grouping)
-  V("undoManagerEndUndoGrouping", bare_app_kit_undo_manager_end_undo_grouping)
-  V("undoManagerRemoveAllActions", bare_app_kit_undo_manager_remove_all_actions)
-  V("undoManagerDisableUndoRegistration", bare_app_kit_undo_manager_disable_undo_registration)
-  V("undoManagerEnableUndoRegistration", bare_app_kit_undo_manager_enable_undo_registration)
-  V("undoManagerSetActionName", bare_app_kit_undo_manager_set_action_name)
 
   V("viewInit", bare_app_kit_view_init)
   T(
@@ -4608,10 +4550,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("PATH_CONTROL_STYLE_STANDARD", NSPathStyleStandard)
   V("PATH_CONTROL_STYLE_POP_UP", NSPathStylePopUp)
 
-  V("POP_UP_BUTTON_EDGE_MIN_X", NSRectEdgeMinX)
-  V("POP_UP_BUTTON_EDGE_MIN_Y", NSRectEdgeMinY)
-  V("POP_UP_BUTTON_EDGE_MAX_X", NSRectEdgeMaxX)
-  V("POP_UP_BUTTON_EDGE_MAX_Y", NSRectEdgeMaxY)
 
   V("PROGRESS_INDICATOR_STYLE_BAR", NSProgressIndicatorStyleBar)
   V("PROGRESS_INDICATOR_STYLE_SPINNING", NSProgressIndicatorStyleSpinning)
@@ -4675,10 +4613,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("STATUS_ITEM_LENGTH_VARIABLE", (int32_t) NSVariableStatusItemLength)
   V("STATUS_ITEM_LENGTH_SQUARE", (int32_t) NSSquareStatusItemLength)
 
-  V("STRING_DRAWING_USES_LINE_FRAGMENT_ORIGIN", NSStringDrawingUsesLineFragmentOrigin)
-  V("STRING_DRAWING_USES_FONT_LEADING", NSStringDrawingUsesFontLeading)
-  V("STRING_DRAWING_USES_DEVICE_METRICS", NSStringDrawingUsesDeviceMetrics)
-  V("STRING_DRAWING_TRUNCATES_LAST_VISIBLE_LINE", NSStringDrawingTruncatesLastVisibleLine)
 
   V("TABLE_COLUMN_RESIZING_NONE", NSTableColumnNoResizing)
   V("TABLE_COLUMN_RESIZING_AUTORESIZING", NSTableColumnAutoresizingMask)
@@ -5096,8 +5030,8 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
     assert(err == 0); \
   }
 
-#define W(name, constant, kind, type) S("ATTRIBUTED_STRING_KEY_" #name, constant)
-  BARE_APP_KIT_ATTRIBUTES(W)
+#define W(name, constant) S("ATTRIBUTED_STRING_KEY_" #name, constant)
+  BARE_APP_KIT_ATTRIBUTE_KEYS(W)
 #undef W
 
   S("TOOLBAR_ITEM_SPACE", NSToolbarSpaceItemIdentifier)

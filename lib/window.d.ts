@@ -43,28 +43,28 @@ interface AppKitWindow<
 
   readonly attachedSheet: AppKitWindow | null
 
-  /** `STYLE_MASK` flags combined with `|`. */
+  /** `StyleMask` flags combined with `|`. */
   styleMask: number
 
-  /** A `LEVEL` constant. */
+  /** A `Level` constant. */
   level: number
 
-  /** A `COLLECTION_BEHAVIOR` constant. */
+  /** A `CollectionBehavior` constant. */
   collectionBehavior: number
 
-  /** An `ANIMATION_BEHAVIOR` constant. */
+  /** An `AnimationBehavior` constant. */
   animationBehavior: number
 
-  /** A `TITLE_VISIBILITY` constant. */
+  /** A `TitleVisibility` constant. */
   titleVisibility: number
 
-  /** A `TOOLBAR_STYLE` constant. */
+  /** A `ToolbarStyle` constant. */
   toolbarStyle: number
 
-  /** A `TITLEBAR_SEPARATOR_STYLE` constant. */
+  /** A `TitlebarSeparatorStyle` constant. */
   titlebarSeparatorStyle: number
 
-  /** A `TABBING_MODE` constant. */
+  /** A `TabbingMode` constant. */
   tabbingMode: number
 
   readonly windowNumber: number
@@ -237,83 +237,83 @@ declare class AppKitWindow<M extends Record<keyof M, unknown[]> = AppKitWindow.E
     defer: boolean
   )
 
-  static readonly STYLE_MASK: {
-    readonly BORDERLESS: number
-    readonly TITLED: number
-    readonly CLOSABLE: number
-    readonly MINIATURIZABLE: number
-    readonly RESIZABLE: number
-    readonly UTILITY_WINDOW: number
-    readonly DOC_MODAL_WINDOW: number
-    readonly NONACTIVATING_PANEL: number
-    readonly HUD_WINDOW: number
-    readonly FULL_SCREEN: number
-    readonly FULL_SIZE_CONTENT_VIEW: number
+  static readonly StyleMask: {
+    readonly Borderless: number
+    readonly Titled: number
+    readonly Closable: number
+    readonly Miniaturizable: number
+    readonly Resizable: number
+    readonly UtilityWindow: number
+    readonly DocModalWindow: number
+    readonly NonactivatingPanel: number
+    readonly HUDWindow: number
+    readonly FullScreen: number
+    readonly FullSizeContentView: number
   }
 
-  static readonly LEVEL: {
-    readonly NORMAL: number
-    readonly FLOATING: number
-    readonly SUBMENU: number
-    readonly TORN_OFF_MENU: number
-    readonly MODAL_PANEL: number
-    readonly MAIN_MENU: number
-    readonly STATUS: number
-    readonly POP_UP_MENU: number
-    readonly SCREEN_SAVER: number
+  static readonly Level: {
+    readonly Normal: number
+    readonly Floating: number
+    readonly Submenu: number
+    readonly TornOffMenu: number
+    readonly ModalPanel: number
+    readonly MainMenu: number
+    readonly StatusBar: number
+    readonly PopUpMenu: number
+    readonly ScreenSaver: number
   }
 
-  static readonly TITLE_VISIBILITY: {
-    readonly VISIBLE: number
-    readonly HIDDEN: number
+  static readonly TitleVisibility: {
+    readonly Visible: number
+    readonly Hidden: number
   }
 
-  static readonly TOOLBAR_STYLE: {
-    readonly AUTOMATIC: number
-    readonly EXPANDED: number
-    readonly PREFERENCE: number
-    readonly UNIFIED: number
-    readonly UNIFIED_COMPACT: number
+  static readonly ToolbarStyle: {
+    readonly Automatic: number
+    readonly Expanded: number
+    readonly Preference: number
+    readonly Unified: number
+    readonly UnifiedCompact: number
   }
 
-  static readonly COLLECTION_BEHAVIOR: {
-    readonly DEFAULT: number
-    readonly CAN_JOIN_ALL_SPACES: number
-    readonly MOVE_TO_ACTIVE_SPACE: number
-    readonly MANAGED: number
-    readonly TRANSIENT: number
-    readonly STATIONARY: number
-    readonly PARTICIPATES_IN_CYCLE: number
-    readonly IGNORES_CYCLE: number
-    readonly FULL_SCREEN_PRIMARY: number
-    readonly FULL_SCREEN_AUXILIARY: number
-    readonly FULL_SCREEN_NONE: number
-    readonly ALLOWS_TILING: number
-    readonly DISALLOWS_TILING: number
+  static readonly CollectionBehavior: {
+    readonly Default: number
+    readonly CanJoinAllSpaces: number
+    readonly MoveToActiveSpace: number
+    readonly Managed: number
+    readonly Transient: number
+    readonly Stationary: number
+    readonly ParticipatesInCycle: number
+    readonly IgnoresCycle: number
+    readonly FullScreenPrimary: number
+    readonly FullScreenAuxiliary: number
+    readonly FullScreenNone: number
+    readonly FullScreenAllowsTiling: number
+    readonly FullScreenDisallowsTiling: number
   }
 
-  static readonly ANIMATION_BEHAVIOR: {
-    readonly DEFAULT: number
-    readonly NONE: number
-    readonly DOCUMENT_WINDOW: number
-    readonly UTILITY_WINDOW: number
-    readonly ALERT_PANEL: number
+  static readonly AnimationBehavior: {
+    readonly Default: number
+    readonly None: number
+    readonly DocumentWindow: number
+    readonly UtilityWindow: number
+    readonly AlertPanel: number
   }
 
-  static readonly TABBING_MODE: {
-    readonly AUTOMATIC: number
-    readonly PREFERRED: number
-    readonly DISALLOWED: number
+  static readonly TabbingMode: {
+    readonly Automatic: number
+    readonly Preferred: number
+    readonly Disallowed: number
   }
 
-  static readonly BACKING_STORE_TYPE: {
-    readonly BUFFERED: number
+  static readonly BackingStoreType: {
+    readonly Buffered: number
   }
 
-  static readonly ORDERING_MODE: {
-    readonly ABOVE: number
-    readonly BELOW: number
-    readonly OUT: number
+  static readonly OrderingMode: {
+    readonly Above: number
+    readonly Below: number
+    readonly Out: number
   }
 }
 

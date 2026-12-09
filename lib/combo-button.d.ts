@@ -14,7 +14,7 @@ interface AppKitComboButton<
 
   imageScaling: number
 
-  /** A `COMBO_BUTTON_STYLE` constant. */
+  /** A `ComboButtonStyle` constant. */
   style: number
 
   get menu(): AppKitMenu

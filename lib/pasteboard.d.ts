@@ -10,16 +10,16 @@ interface AppKitPasteboard {
 
   clearContents(): number
 
-  /** `type` is a `TYPE` constant. */
+  /** `type` is a `Type` constant. */
   setString(string: string, type: string): boolean
 
-  /** `type` is a `TYPE` constant. */
+  /** `type` is a `Type` constant. */
   stringForType(type: string): string | null
 
-  /** `type` is a `TYPE` constant. */
+  /** `type` is a `Type` constant. */
   setData(data: ArrayBuffer | null, type: string): boolean
 
-  /** `type` is a `TYPE` constant. */
+  /** `type` is a `Type` constant. */
   dataForType(type: string): ArrayBuffer | null
 
   availableTypeFromArray(types: string[]): string | null
@@ -40,17 +40,17 @@ declare class AppKitPasteboard {
 
   static pasteboardWithUniqueName(): AppKitPasteboard
 
-  static readonly TYPE: {
-    readonly STRING: string
+  static readonly Type: {
+    readonly String: string
     readonly URL: string
-    readonly FILE_URL: string
+    readonly FileURL: string
     readonly PNG: string
     readonly TIFF: string
     readonly PDF: string
     readonly RTF: string
     readonly HTML: string
-    readonly COLOR: string
-    readonly SOUND: string
+    readonly Color: string
+    readonly Sound: string
   }
 }
 

@@ -5,7 +5,7 @@ import AppKitMenu = require('./menu')
 
 /** A status item, as an `NSStatusItem`. */
 interface AppKitStatusItem extends EventEmitter<{}> {
-  /** A number of points, `VARIABLE_STATUS_ITEM_LENGTH` or `SQUARE_STATUS_ITEM_LENGTH`. */
+  /** A number of points, `VariableStatusItemLength` or `SquareStatusItemLength`. */
   length: number
 
   visible: boolean

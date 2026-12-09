@@ -5,13 +5,13 @@ import EventEmitter from 'bare-events'
 interface AppKitBezierPath extends EventEmitter<{}> {
   lineWidth: number
 
-  /** A `LINE_CAP_STYLE` constant. */
+  /** A `LineCapStyle` constant. */
   lineCapStyle: number
 
-  /** A `LINE_JOIN_STYLE` constant. */
+  /** A `LineJoinStyle` constant. */
   lineJoinStyle: number
 
-  /** A `WINDING_RULE` constant. */
+  /** A `WindingRule` constant. */
   windingRule: number
 
   miterLimit: number
@@ -92,21 +92,21 @@ declare class AppKitBezierPath {
     ry: number
   ): AppKitBezierPath | null
 
-  static readonly LINE_CAP_STYLE: {
-    readonly BUTT: number
-    readonly ROUND: number
-    readonly SQUARE: number
+  static readonly LineCapStyle: {
+    readonly Butt: number
+    readonly Round: number
+    readonly Square: number
   }
 
-  static readonly LINE_JOIN_STYLE: {
-    readonly MITER: number
-    readonly ROUND: number
-    readonly BEVEL: number
+  static readonly LineJoinStyle: {
+    readonly Miter: number
+    readonly Round: number
+    readonly Bevel: number
   }
 
-  static readonly WINDING_RULE: {
-    readonly NON_ZERO: number
-    readonly EVEN_ODD: number
+  static readonly WindingRule: {
+    readonly NonZero: number
+    readonly EvenOdd: number
   }
 }
 

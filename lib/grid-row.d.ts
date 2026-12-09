@@ -29,11 +29,11 @@ interface AppKitGridRow {
 declare class AppKitGridRow {
   protected constructor()
 
-  static readonly ALIGNMENT: {
-    readonly INHERITED: number
-    readonly NONE: number
-    readonly FIRST_BASELINE: number
-    readonly LAST_BASELINE: number
+  static readonly Alignment: {
+    readonly Inherited: number
+    readonly None: number
+    readonly FirstBaseline: number
+    readonly LastBaseline: number
   }
 }
 

@@ -39,8 +39,8 @@ const window = new Window(
   0,
   400,
   300,
-  Window.STYLE_MASK.TITLED,
-  Window.BACKING_STORE_TYPE.BUFFERED,
+  Window.StyleMask.Titled,
+  Window.BackingStoreType.Buffered,
   false
 )
 ```
@@ -127,14 +127,14 @@ An argument can be left out only where AppKit has a method without it, as above.
 
 ```js
 view.addSubview(child)
-view.addSubview(child, Window.ORDERING_MODE.ABOVE, null)
+view.addSubview(child, Window.OrderingMode.Above, null)
 ```
 
-A method with out parameters returns an object keyed by their names, with what the method returns as `result`. Where the return value only says whether the out parameters were filled, the object holds the out parameters alone, and the method returns `null` instead when it fails.
+A method with out parameters returns an object keyed by their names, with what the method returns, if anything, as `result`. Where the return value only says whether the out parameters were filled, the object holds the out parameters alone, and the method returns `null` instead when it fails.
 
 ```js
-// attributesAtIndex:effectiveRange:
-const { result, effectiveRange } = string.attributesAtIndexEffectiveRange(0)
+// getPeriodicDelay:interval:
+const { delay, interval } = button.getPeriodicDelay()
 ```
 
 A completion block is a function argument in the same place.
@@ -211,7 +211,7 @@ A delegate method whose return value is an answer, such as whether to terminate 
 
 ```js
 // applicationShouldTerminate:
-Application.sharedApplication.shouldTerminate = () => Application.TERMINATE_REPLY.CANCEL
+Application.sharedApplication.shouldTerminate = () => Application.TerminateReply.TerminateCancel
 
 // tableView:viewForTableColumn:row:
 table.viewForTableColumn = (column, row) => view
@@ -259,7 +259,7 @@ collection.dataSource = {
 }
 
 // pasteboard:provideDataForType:
-pasteboard.declareTypes([Pasteboard.TYPE.STRING], {
+pasteboard.declareTypes([Pasteboard.Type.String], {
   provideDataForType(type) {
     pasteboard.setString('Hello', type)
   }
@@ -292,12 +292,14 @@ Other values cross like this:
 table.selectRowIndexes([1, 2], false)
 ```
 
-The attributes of an attributed string are keyed by AppKit's attribute names, which `AttributedString.KEY` offers, and a key AppKit does not know throws.
+An attributed string and an undo manager are the wrappers of `bare-foundation`, which binds `NSAttributedString` and `NSUndoManager`, both ways. The attribute keys that AppKit declares are `AttributedStringKey`, and an AppKit object crosses as an attribute value like any other.
 
 ```js
+const { MutableAttributedString } = require('bare-foundation')
+
 const string = new MutableAttributedString('Hello')
 
-string.addAttribute(AttributedString.KEY.FOREGROUND_COLOR, Color.systemRedColor, 0, 5)
+string.addAttribute(AttributedStringKey.ForegroundColor, Color.systemRedColor, 0, 5)
 ```
 
 An `NSError` is a JavaScript `Error` with the message, `code` and `domain` of the error. A completion block that gets an error gets `null` instead when there is none.
@@ -313,17 +315,17 @@ A name keeps AppKit's casing, acronyms included: `URL`, `TIFFRepresentation` and
 
 ## Constants
 
-The values of an enum or a set of flags are grouped under the class that Swift nests it in, as `AppKit.apinotes` and `Foundation.apinotes` give it. The group is named after the enum without the class name, in upper case, and so are its values. So `NSWindowOrderingMode`, which Swift nests in `NSWindow`, is `Window.ORDERING_MODE`. An enum whose name does not start with the class name keeps all of it, so `NSTokenStyle`, which Swift nests in `NSTokenField`, is `TokenField.TOKEN_STYLE`.
+The values of an enum or a set of flags are grouped under the class that Swift nests it in, as `AppKit.apinotes` and `Foundation.apinotes` give it. The group is named after the enum without its prefix and the class name, cased as AppKit cases it. A value is named as Swift imports it, with its first letter in upper case. For most enums, that is the Objective-C name of the value without the name of the enum. So `NSWindowOrderingMode`, which Swift nests in `NSWindow`, is `Window.OrderingMode`, and `NSFloatingWindowLevel`, which Swift names `floating`, is `Window.Level.Floating`. An enum whose name does not start with the class name keeps all of it, so `NSTokenStyle`, which Swift nests in `NSTokenField`, is `TokenField.TokenStyle`.
 
 ```js
 // NSWindowStyleMaskTitled
-Window.STYLE_MASK.TITLED | Window.STYLE_MASK.CLOSABLE
+Window.StyleMask.Titled | Window.StyleMask.Closable
 ```
 
-An enum that Swift does not nest in a class, such as `NSTextAlignment`, is exported by the module under its name. So is one that Swift nests in a class this module does not wrap, such as `NSString.DrawingOptions`, which is `STRING_DRAWING_OPTIONS`. A constant that belongs to no enum, such as `NSVariableStatusItemLength`, is exported the same way.
+An enum that Swift does not nest in a class, such as `NSTextAlignment`, is exported by the module under its name. So is one that Swift nests in a class this module does not wrap, such as `NSAttributedString.Key`, which is `AttributedStringKey`. A constant that belongs to no enum, such as `NSVariableStatusItemLength`, is exported the same way.
 
 ```js
-const { TEXT_ALIGNMENT, VARIABLE_STATUS_ITEM_LENGTH } = require('bare-app-kit')
+const { TextAlignment, VariableStatusItemLength } = require('bare-app-kit')
 ```
 
 ## Divergences

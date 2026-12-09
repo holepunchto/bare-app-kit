@@ -45,31 +45,31 @@ interface AppKitFont {
 declare class AppKitFont {
   protected constructor()
 
-  /** `weight` is a `WEIGHT` constant. */
+  /** `weight` is a `Weight` constant. */
   static systemFontOfSize(size: number, weight?: number): AppKitFont
 
   static boldSystemFontOfSize(size: number): AppKitFont | null
 
-  /** `weight` is a `WEIGHT` constant. */
+  /** `weight` is a `Weight` constant. */
   static monospacedSystemFontOfSize(size: number, weight: number): AppKitFont | null
 
-  /** `weight` is a `WEIGHT` constant. */
+  /** `weight` is a `Weight` constant. */
   static monospacedDigitSystemFontOfSize(size: number, weight: number): AppKitFont | null
 
   static fontWithNameSize(name: string, size: number): AppKitFont | null
 
   static fontWithDescriptorSize(descriptor: Wrapper, size: number): AppKitFont | null
 
-  static readonly WEIGHT: {
-    readonly ULTRA_LIGHT: number
-    readonly THIN: number
-    readonly LIGHT: number
-    readonly REGULAR: number
-    readonly MEDIUM: number
-    readonly SEMIBOLD: number
-    readonly BOLD: number
-    readonly HEAVY: number
-    readonly BLACK: number
+  static readonly Weight: {
+    readonly UltraLight: number
+    readonly Thin: number
+    readonly Light: number
+    readonly Regular: number
+    readonly Medium: number
+    readonly Semibold: number
+    readonly Bold: number
+    readonly Heavy: number
+    readonly Black: number
   }
 }
 

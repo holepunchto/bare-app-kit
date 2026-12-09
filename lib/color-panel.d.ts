@@ -8,7 +8,7 @@ interface AppKitColorPanel extends AppKitPanel<AppKitPanel.Events> {
   get color(): AppKitColor
   set color(value: Wrapper)
 
-  /** A `MODE` constant. */
+  /** A `Mode` constant. */
   mode: number
 
   showsAlpha: boolean
@@ -24,15 +24,15 @@ declare class AppKitColorPanel {
 
   static readonly sharedColorPanel: AppKitColorPanel
 
-  static readonly MODE: {
-    readonly GRAY: number
+  static readonly Mode: {
+    readonly Gray: number
     readonly RGB: number
     readonly CMYK: number
     readonly HSB: number
-    readonly CUSTOM_PALETTE: number
-    readonly COLOR_LIST: number
-    readonly WHEEL: number
-    readonly CRAYON: number
+    readonly CustomPalette: number
+    readonly ColorList: number
+    readonly Wheel: number
+    readonly Crayon: number
   }
 }
 

@@ -30,7 +30,7 @@ interface AppKitImage {
 
   drawInRect(x: number, y: number, width: number, height: number): this
 
-  /** `operation` is a `COMPOSITING_OPERATION` constant. */
+  /** `operation` is a `CompositingOperation` constant. */
   drawAtPoint(
     x: number,
     y: number,

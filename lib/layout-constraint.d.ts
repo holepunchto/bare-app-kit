@@ -6,14 +6,14 @@ interface AppKitLayoutConstraint {
 
   constant: number
 
-  /** A `LAYOUT_PRIORITY` constant. */
+  /** A `LayoutPriority` constant. */
   priority: number
 
   identifier: string | null
 
   readonly multiplier: number
 
-  /** A `LAYOUT_RELATION` constant. */
+  /** A `LayoutRelation` constant. */
   readonly relation: number
 
   readonly firstAttribute: number
@@ -32,32 +32,32 @@ declare class AppKitLayoutConstraint {
 
   static deactivateConstraints(constraints: AppKitLayoutConstraint[]): void
 
-  static readonly LAYOUT_RELATION: {
-    readonly LESS_THAN_OR_EQUAL: number
-    readonly EQUAL: number
-    readonly GREATER_THAN_OR_EQUAL: number
+  static readonly LayoutRelation: {
+    readonly LessThanOrEqual: number
+    readonly Equal: number
+    readonly GreaterThanOrEqual: number
   }
 
-  static readonly LAYOUT_PRIORITY: {
-    readonly REQUIRED: number
-    readonly DEFAULT_HIGH: number
-    readonly DRAG_THAT_CAN_RESIZE_WINDOW: number
-    readonly WINDOW_SIZE_STAY_PUT: number
-    readonly DRAG_THAT_CANNOT_RESIZE_WINDOW: number
-    readonly DEFAULT_LOW: number
-    readonly FITTING_SIZE_COMPRESSION: number
+  static readonly LayoutPriority: {
+    readonly Required: number
+    readonly DefaultHigh: number
+    readonly DragThatCanResizeWindow: number
+    readonly WindowSizeStayPut: number
+    readonly DragThatCannotResizeWindow: number
+    readonly DefaultLow: number
+    readonly FittingSizeCompression: number
   }
 
-  static readonly LAYOUT_ATTRIBUTE: {
-    readonly LEADING: number
-    readonly TRAILING: number
-    readonly TOP: number
-    readonly BOTTOM: number
-    readonly CENTER_X: number
-    readonly CENTER_Y: number
-    readonly FIRST_BASELINE: number
-    readonly WIDTH: number
-    readonly HEIGHT: number
+  static readonly LayoutAttribute: {
+    readonly Leading: number
+    readonly Trailing: number
+    readonly Top: number
+    readonly Bottom: number
+    readonly CenterX: number
+    readonly CenterY: number
+    readonly FirstBaseline: number
+    readonly Width: number
+    readonly Height: number
   }
 }
 

@@ -1,5 +1,5 @@
 import { Wrapper } from 'bare-foundation-registry'
-import AppKitAttributedString = require('./attributed-string')
+import FoundationAttributedString = require('bare-foundation/attributed-string')
 import AppKitColor = require('./color')
 import AppKitControl = require('./control')
 
@@ -9,7 +9,7 @@ interface AppKitTextField<
 > extends AppKitControl<M> {
   placeholderString: string | null
 
-  get placeholderAttributedString(): AppKitAttributedString | null
+  get placeholderAttributedString(): FoundationAttributedString | null
   set placeholderAttributedString(value: Wrapper | null)
 
   get textColor(): AppKitColor | null
@@ -28,7 +28,7 @@ interface AppKitTextField<
 
   drawsBackground: boolean
 
-  /** A `BEZEL_STYLE` constant. */
+  /** A `BezelStyle` constant. */
   bezelStyle: number
 
   maximumNumberOfLines: number
@@ -49,9 +49,9 @@ declare class AppKitTextField<M extends Record<keyof M, unknown[]> = AppKitTextF
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly BEZEL_STYLE: {
-    readonly SQUARE: number
-    readonly ROUNDED: number
+  static readonly BezelStyle: {
+    readonly SquareBezel: number
+    readonly RoundedBezel: number
   }
 }
 

@@ -30,10 +30,10 @@ declare class AppKitTableColumn {
   /** `initWithIdentifier:`. */
   constructor(identifier: string)
 
-  static readonly RESIZING_OPTIONS: {
-    readonly NONE: number
-    readonly AUTORESIZING: number
-    readonly USER_RESIZING: number
+  static readonly ResizingOptions: {
+    readonly NoResizing: number
+    readonly AutoresizingMask: number
+    readonly UserResizingMask: number
   }
 }
 

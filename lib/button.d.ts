@@ -14,7 +14,7 @@ interface AppKitButton<
 
   allowsMixedState: boolean
 
-  /** A `BEZEL_STYLE` constant. */
+  /** A `BezelStyle` constant. */
   bezelStyle: number
 
   bordered: boolean
@@ -31,7 +31,7 @@ interface AppKitButton<
 
   keyEquivalentModifierMask: number
 
-  /** `type` is a `TYPE` constant. */
+  /** `type` is a `Type` constant. */
   setButtonType(type: number): this
 
   setNextState(): this
@@ -46,10 +46,10 @@ interface AppKitButton<
 
   bezelColor: AppKitColor | null
 
-  /** A `Control.CELL_IMAGE_POSITION` constant. */
+  /** A `Control.CellImagePosition` constant. */
   imagePosition: number
 
-  /** An `IMAGE_SCALING` constant. */
+  /** An `ImageScaling` constant. */
   imageScaling: number
 }
 
@@ -58,31 +58,31 @@ declare class AppKitButton<M extends Record<keyof M, unknown[]> = AppKitButton.E
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly TYPE: {
-    readonly MOMENTARY_LIGHT: number
-    readonly PUSH_ON_PUSH_OFF: number
-    readonly TOGGLE: number
-    readonly SWITCH: number
-    readonly RADIO: number
-    readonly MOMENTARY_CHANGE: number
-    readonly ON_OFF: number
-    readonly MOMENTARY_PUSH_IN: number
-    readonly ACCELERATOR: number
-    readonly MULTI_LEVEL_ACCELERATOR: number
+  static readonly Type: {
+    readonly MomentaryLight: number
+    readonly PushOnPushOff: number
+    readonly Toggle: number
+    readonly Switch: number
+    readonly Radio: number
+    readonly MomentaryChange: number
+    readonly OnOff: number
+    readonly MomentaryPushIn: number
+    readonly Accelerator: number
+    readonly MultiLevelAccelerator: number
   }
 
-  static readonly BEZEL_STYLE: {
-    readonly PUSH: number
-    readonly FLEXIBLE_PUSH: number
-    readonly DISCLOSURE: number
-    readonly CIRCULAR: number
-    readonly HELP_BUTTON: number
-    readonly SMALL_SQUARE: number
-    readonly TOOLBAR: number
-    readonly ACCESSORY_BAR_ACTION: number
-    readonly ACCESSORY_BAR: number
-    readonly PUSH_DISCLOSURE: number
-    readonly BADGE: number
+  static readonly BezelStyle: {
+    readonly Push: number
+    readonly FlexiblePush: number
+    readonly Disclosure: number
+    readonly Circular: number
+    readonly HelpButton: number
+    readonly SmallSquare: number
+    readonly Toolbar: number
+    readonly AccessoryBarAction: number
+    readonly AccessoryBar: number
+    readonly PushDisclosure: number
+    readonly Badge: number
   }
 }
 

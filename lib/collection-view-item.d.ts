@@ -11,7 +11,7 @@ interface AppKitCollectionViewItem extends EventEmitter<{}> {
 
   selected: boolean
 
-  /** A `HIGHLIGHT_STATE` constant. */
+  /** A `HighlightState` constant. */
   highlightState: number
 
   get imageView(): AppKitImageView | null
@@ -28,11 +28,11 @@ interface AppKitCollectionViewItem extends EventEmitter<{}> {
 declare class AppKitCollectionViewItem {
   constructor()
 
-  static readonly HIGHLIGHT_STATE: {
-    readonly NONE: number
-    readonly FOR_SELECTION: number
-    readonly FOR_DESELECTION: number
-    readonly AS_DROP_TARGET: number
+  static readonly HighlightState: {
+    readonly None: number
+    readonly ForSelection: number
+    readonly ForDeselection: number
+    readonly AsDropTarget: number
   }
 }
 

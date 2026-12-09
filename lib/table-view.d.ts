@@ -45,15 +45,15 @@ interface AppKitTableView<
 
   allowsColumnSelection: boolean
 
-  /** A `STYLE` constant. */
+  /** A `Style` constant. */
   style: number
 
   gridStyleMask: number
 
-  /** A `ROW_SIZE_STYLE` constant. */
+  /** A `RowSizeStyle` constant. */
   rowSizeStyle: number
 
-  /** A `COLUMN_AUTORESIZING_STYLE` constant. */
+  /** A `ColumnAutoresizingStyle` constant. */
   columnAutoresizingStyle: number
 
   backgroundColor: AppKitColor
@@ -102,36 +102,36 @@ declare class AppKitTableView<M extends Record<keyof M, unknown[]> = AppKitTable
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly STYLE: {
-    readonly AUTOMATIC: number
-    readonly FULL_WIDTH: number
-    readonly INSET: number
-    readonly SOURCE_LIST: number
-    readonly PLAIN: number
+  static readonly Style: {
+    readonly Automatic: number
+    readonly FullWidth: number
+    readonly Inset: number
+    readonly SourceList: number
+    readonly Plain: number
   }
 
-  static readonly GRID_LINE_STYLE: {
-    readonly NONE: number
-    readonly SOLID_VERTICAL: number
-    readonly SOLID_HORIZONTAL: number
-    readonly DASHED_HORIZONTAL: number
+  static readonly GridLineStyle: {
+    readonly GridNone: number
+    readonly SolidVerticalGridLineMask: number
+    readonly SolidHorizontalGridLineMask: number
+    readonly DashedHorizontalGridLineMask: number
   }
 
-  static readonly ROW_SIZE_STYLE: {
-    readonly DEFAULT: number
-    readonly CUSTOM: number
-    readonly SMALL: number
-    readonly MEDIUM: number
-    readonly LARGE: number
+  static readonly RowSizeStyle: {
+    readonly Default: number
+    readonly Custom: number
+    readonly Small: number
+    readonly Medium: number
+    readonly Large: number
   }
 
-  static readonly COLUMN_AUTORESIZING_STYLE: {
-    readonly NONE: number
-    readonly UNIFORM: number
-    readonly SEQUENTIAL: number
-    readonly REVERSE_SEQUENTIAL: number
-    readonly LAST_COLUMN_ONLY: number
-    readonly FIRST_COLUMN_ONLY: number
+  static readonly ColumnAutoresizingStyle: {
+    readonly NoColumnAutoresizing: number
+    readonly UniformColumnAutoresizingStyle: number
+    readonly SequentialColumnAutoresizingStyle: number
+    readonly ReverseSequentialColumnAutoresizingStyle: number
+    readonly LastColumnOnlyAutoresizingStyle: number
+    readonly FirstColumnOnlyAutoresizingStyle: number
   }
 }
 

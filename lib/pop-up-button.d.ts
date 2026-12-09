@@ -11,6 +11,7 @@ interface AppKitPopUpButton<
 
   autoenablesItems: boolean
 
+  /** An `NSRectEdge`, as the `RectEdge` constants of `bare-foundation` give it. */
   preferredEdge: number
 
   readonly numberOfItems: number

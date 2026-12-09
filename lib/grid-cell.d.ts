@@ -20,15 +20,15 @@ interface AppKitGridCell {
 declare class AppKitGridCell {
   protected constructor()
 
-  static readonly PLACEMENT: {
-    readonly INHERITED: number
-    readonly NONE: number
-    readonly LEADING: number
-    readonly TOP: number
-    readonly TRAILING: number
-    readonly BOTTOM: number
-    readonly CENTER: number
-    readonly FILL: number
+  static readonly Placement: {
+    readonly Inherited: number
+    readonly None: number
+    readonly Leading: number
+    readonly Top: number
+    readonly Trailing: number
+    readonly Bottom: number
+    readonly Center: number
+    readonly Fill: number
   }
 }
 

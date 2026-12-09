@@ -11,7 +11,7 @@ interface AppKitPathControl<
   get URL(): URL | null
   set URL(value: URL | string | null)
 
-  /** A `PATH_STYLE` constant. */
+  /** A `PathStyle` constant. */
   pathStyle: number
 
   editable: boolean
@@ -37,9 +37,9 @@ declare class AppKitPathControl<M extends Record<keyof M, unknown[]> = AppKitPat
   /** `initWithFrame:`. */
   constructor(x: number, y: number, width: number, height: number)
 
-  static readonly PATH_STYLE: {
-    readonly STANDARD: number
-    readonly POP_UP: number
+  static readonly PathStyle: {
+    readonly Standard: number
+    readonly PopUp: number
   }
 }
 
