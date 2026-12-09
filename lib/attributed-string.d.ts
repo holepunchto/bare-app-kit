@@ -12,7 +12,14 @@ interface AppKitAttributedString {
 
   readonly length: number
 
-  attributesAtIndexEffectiveRange(location: number): AppKitAttributedString.Attributes
+  /**
+   * `attributesAtIndex:effectiveRange:`. The attributes of the character at `location`, and the
+   * range they cover.
+   */
+  attributesAtIndexEffectiveRange(location: number): {
+    result: AppKitAttributedString.Attributes
+    effectiveRange: { location: number; length: number }
+  }
 
   attributedSubstringFromRange(location: number, length: number): AppKitAttributedString
 

@@ -61,7 +61,7 @@ function tick(target, ontick) {
     if (ontick()) stop()
   })
 
-  link.addToRunLoop(RunLoop.main, RunLoop.MODE.COMMON)
+  link.addToRunLoop(RunLoop.mainRunLoop, RunLoop.MODE.COMMON)
 
   return stop
 

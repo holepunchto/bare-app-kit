@@ -188,7 +188,8 @@ test('sets an attributed placeholder of a text field', (t) => {
 
   t.equal(placeholder.string, 'Name', 'string')
   t.ok(
-    placeholder.attributesAtIndexEffectiveRange(0)[AttributedString.KEY.FOREGROUND_COLOR] === color,
+    placeholder.attributesAtIndexEffectiveRange(0).result[AttributedString.KEY.FOREGROUND_COLOR] ===
+      color,
     'colour'
   )
 })

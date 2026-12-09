@@ -214,12 +214,13 @@ test('an attributed string keeps its attributes by AppKit name', (t) => {
   string.addAttribute(KEY.FOREGROUND_COLOR, color, 0, 5)
   string.addAttribute(KEY.LINK, 'https://example.com/', 6, 5)
 
-  const hello = string.attributesAtIndexEffectiveRange(0)
+  const { result: hello, effectiveRange } = string.attributesAtIndexEffectiveRange(0)
 
   t.equal(hello.NSKern, 2, 'from the initializer')
   t.ok(hello.NSColor === color, 'an object')
+  t.deepStrictEqual(effectiveRange, { location: 0, length: 5 }, 'the range they cover')
 
-  const world = string.attributesAtIndexEffectiveRange(6)
+  const { result: world } = string.attributesAtIndexEffectiveRange(6)
 
   t.ok(world.NSLink instanceof URL, 'a link is a URL')
   t.equal(world.NSLink.href, 'https://example.com/')
@@ -227,7 +228,7 @@ test('an attributed string keeps its attributes by AppKit name', (t) => {
 
   string.removeAttribute(KEY.KERN, 0, string.length)
 
-  t.equal(string.attributesAtIndexEffectiveRange(0).NSKern, undefined, 'removed')
+  t.equal(string.attributesAtIndexEffectiveRange(0).result.NSKern, undefined, 'removed')
 
   t.throws(() => string.addAttribute('NSMadeUp', 1, 0, 1), TypeError, 'an unknown key')
 })

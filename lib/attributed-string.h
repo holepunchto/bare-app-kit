@@ -120,9 +120,18 @@ bare_app_kit_attributed_string_attributes_at_index(js_env_t *env, js_callback_in
   @autoreleasepool {
     NSAttributedString *attributed_string = (__bridge NSAttributedString *) handle;
 
-    NSDictionary<NSAttributedStringKey, id> *attributes = [attributed_string attributesAtIndex:location effectiveRange:NULL];
+    NSRange range;
 
-    result = bare_app_kit__from_attributes(env, registry, attributes);
+    NSDictionary<NSAttributedStringKey, id> *attributes = [attributed_string attributesAtIndex:location effectiveRange:&range];
+
+    err = js_create_object(env, &result);
+    assert(err == 0);
+
+    err = js_set_named_property(env, result, "result", bare_app_kit__from_attributes(env, registry, attributes));
+    assert(err == 0);
+
+    err = js_set_named_property(env, result, "effectiveRange", bare_app_kit__from_range(env, range));
+    assert(err == 0);
   }
 
   return result;

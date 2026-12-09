@@ -130,6 +130,13 @@ view.addSubview(child)
 view.addSubview(child, Window.ORDERING_MODE.ABOVE, null)
 ```
 
+A method with out parameters returns an object keyed by their names, with what the method returns as `result`. Where the return value only says whether the out parameters were filled, the object holds the out parameters alone, and the method returns `null` instead when it fails.
+
+```js
+// attributesAtIndex:effectiveRange:
+const { result, effectiveRange } = string.attributesAtIndexEffectiveRange(0)
+```
+
 A completion block is a function argument in the same place.
 
 ```js
@@ -275,6 +282,7 @@ Other values cross like this:
 - An `NSDate` is a JavaScript `Date`.
 - An `NSData` is an `ArrayBuffer`.
 - A selector is its name as a string, such as `'copy:'`.
+- A class is its name as a string, such as `'NSString'`.
 - An `NSRange` is a `{ location, length }` object, as any struct is.
 
 `NSNotFound` is -1, both ways. An `NSIndexSet` is an array of indexes, and an `NSIndexPath` of a collection view is a `[section, item]` pair.

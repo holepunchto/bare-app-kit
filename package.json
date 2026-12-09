@@ -20,6 +20,7 @@
     "binding.m",
     "binding.js",
     "runtime.js",
+    "harness.js",
     "CMakeLists.txt",
     "lib",
     "prebuilds"
@@ -57,7 +58,7 @@
   "devDependencies": {
     "bare-core-animation": "^0.1.0",
     "bare-foundation": "^0.1.1",
-    "bare-native-test": "^0.2.3",
+    "bare-native-test": "^0.3.0",
     "bare-tap": "^1.1.0",
     "cmake-bare": "^1.17.0",
     "cmake-fetch": "^1.6.0",
