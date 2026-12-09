@@ -5,7 +5,7 @@ import AppKitView = require('./view')
 
 /** A box, as an `NSBox`. */
 interface AppKitBox extends AppKitView<AppKitView.Events> {
-  title: string | null
+  title: string
 
   /** A `TITLE_POSITION` constant. */
   titlePosition: number
@@ -20,18 +20,18 @@ interface AppKitBox extends AppKitView<AppKitView.Events> {
   transparent: boolean
 
   get contentViewMargins(): { width: number; height: number }
-  set contentViewMargins(value: Partial<{ width: number; height: number }>)
+  set contentViewMargins(value: { width: number; height: number })
 
   get contentView(): AppKitView | null
-  set contentView(value: Wrapper)
+  set contentView(value: Wrapper | null)
 
-  get fillColor(): AppKitColor | null
+  get fillColor(): AppKitColor
   set fillColor(value: Wrapper)
 
-  get borderColor(): AppKitColor | null
+  get borderColor(): AppKitColor
   set borderColor(value: Wrapper)
 
-  get titleFont(): AppKitFont | null
+  get titleFont(): AppKitFont
   set titleFont(value: Wrapper)
 
   sizeToFit(): this
@@ -40,7 +40,9 @@ interface AppKitBox extends AppKitView<AppKitView.Events> {
 }
 
 declare class AppKitBox {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly TYPE: {
     readonly PRIMARY: number

@@ -9,9 +9,7 @@ npm i bare-app-kit
 ## Usage
 
 ```js
-const { Application, Window, Button, TextField, defaultMenu } = require('bare-app-kit')
-
-Application.mainMenu = defaultMenu('Hello')
+const { Window, Button, TextField } = require('bare-app-kit')
 
 const window = new Window({
   width: 400,

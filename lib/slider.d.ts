@@ -30,7 +30,9 @@ interface AppKitSlider<
 }
 
 declare class AppKitSlider<M extends Record<keyof M, unknown[]> = AppKitSlider.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly TYPE: {
     readonly LINEAR: number

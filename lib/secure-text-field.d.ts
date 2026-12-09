@@ -8,7 +8,9 @@ interface AppKitSecureTextField<
 declare class AppKitSecureTextField<
   M extends Record<keyof M, unknown[]> = AppKitSecureTextField.Events
 > {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitSecureTextField {
@@ -20,8 +22,7 @@ declare namespace AppKitSecureTextField {
     becomeFirstResponder: []
     resignFirstResponder: []
     didChangeSelection: []
-    shouldChangeText: [edit: { location: number; length: number; string: string }]
-    willDraw: []
+    viewWillDraw: []
   }
 }
 

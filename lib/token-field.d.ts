@@ -4,19 +4,21 @@ import AppKitTextField = require('./text-field')
 interface AppKitTokenField<
   M extends Record<keyof M, unknown[]> = AppKitTokenField.Events
 > extends AppKitTextField<M> {
-  /** A `STYLE` constant. */
+  /** A `TOKEN_STYLE` constant. */
   tokenStyle: number
 
   completionDelay: number
 
-  get tokens(): string[]
-  set tokens(value: string[])
+  /** The tokens, each a string. */
+  objectValue: string[]
 }
 
 declare class AppKitTokenField<M extends Record<keyof M, unknown[]> = AppKitTokenField.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly STYLE: {
+  static readonly TOKEN_STYLE: {
     readonly DEFAULT: number
     readonly NONE: number
     readonly ROUNDED: number

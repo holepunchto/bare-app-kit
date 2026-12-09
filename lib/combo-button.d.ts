@@ -7,27 +7,24 @@ import AppKitMenu = require('./menu')
 interface AppKitComboButton<
   M extends Record<keyof M, unknown[]> = AppKitComboButton.Events
 > extends AppKitControl<M> {
-  title: string | null
+  title: string
 
   get image(): AppKitImage | null
-  set image(value: Wrapper)
+  set image(value: Wrapper | null)
 
   imageScaling: number
 
-  /** A `STYLE` constant. */
+  /** A `COMBO_BUTTON_STYLE` constant. */
   style: number
 
-  get menu(): AppKitMenu | null
+  get menu(): AppKitMenu
   set menu(value: Wrapper)
 }
 
 declare class AppKitComboButton<M extends Record<keyof M, unknown[]> = AppKitComboButton.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
-
-  static readonly STYLE: {
-    readonly SPLIT: number
-    readonly UNIFIED: number
-  }
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitComboButton {

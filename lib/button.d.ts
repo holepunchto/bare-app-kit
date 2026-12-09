@@ -1,3 +1,4 @@
+import AppKitEvent = require('./event')
 import AppKitColor = require('./color')
 import AppKitControl = require('./control')
 
@@ -26,7 +27,7 @@ interface AppKitButton<
 
   hasDestructiveAction: boolean
 
-  keyEquivalent: string | null
+  keyEquivalent: string
 
   keyEquivalentModifierMask: number
 
@@ -39,13 +40,13 @@ interface AppKitButton<
 
   setPeriodicDelay(delay: number, interval: number): this
 
-  getPeriodicDelay(): number
+  getPeriodicDelay(): { delay: number; interval: number }
 
   contentTintColor: AppKitColor | null
 
   bezelColor: AppKitColor | null
 
-  /** A `CELL_IMAGE_POSITION` constant. */
+  /** A `Control.CELL_IMAGE_POSITION` constant. */
   imagePosition: number
 
   /** An `IMAGE_SCALING` constant. */
@@ -53,7 +54,9 @@ interface AppKitButton<
 }
 
 declare class AppKitButton<M extends Record<keyof M, unknown[]> = AppKitButton.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly TYPE: {
     readonly MOMENTARY_LIGHT: number
@@ -81,30 +84,11 @@ declare class AppKitButton<M extends Record<keyof M, unknown[]> = AppKitButton.E
     readonly PUSH_DISCLOSURE: number
     readonly BADGE: number
   }
-
-  static readonly CELL_IMAGE_POSITION: {
-    readonly NO_IMAGE: number
-    readonly IMAGE_ONLY: number
-    readonly IMAGE_LEFT: number
-    readonly IMAGE_RIGHT: number
-    readonly IMAGE_BELOW: number
-    readonly IMAGE_ABOVE: number
-    readonly IMAGE_OVERLAPS: number
-    readonly IMAGE_LEADING: number
-    readonly IMAGE_TRAILING: number
-  }
-
-  static readonly IMAGE_SCALING: {
-    readonly PROPORTIONALLY_DOWN: number
-    readonly AXES_INDEPENDENTLY: number
-    readonly NONE: number
-    readonly PROPORTIONALLY_UP_OR_DOWN: number
-  }
 }
 
 declare namespace AppKitButton {
   export interface Events {
-    mouseDown: []
+    mouseDown: [event: AppKitEvent]
     click: []
   }
 }

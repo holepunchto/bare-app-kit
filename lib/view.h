@@ -6,9 +6,8 @@
 
 #import "bridging.h"
 
-// A plain `NSView` cannot report input and is not flipped, so the base view is
-// a subclass. Both matter for laying out from the top left and handling events.
-// The mask keeps a view that nobody listens to as cheap as a plain one.
+// The mask keeps a view that nobody listens to or answers for as cheap as a
+// plain one.
 enum {
   bare_app_kit_view_event_mouse_down = 1 << 0,
   bare_app_kit_view_event_mouse_up = 1 << 1,
@@ -16,25 +15,30 @@ enum {
   bare_app_kit_view_event_mouse_moved = 1 << 3,
   bare_app_kit_view_event_right_mouse_down = 1 << 4,
   bare_app_kit_view_event_right_mouse_up = 1 << 5,
-  bare_app_kit_view_event_mouse_entered = 1 << 6,
-  bare_app_kit_view_event_mouse_exited = 1 << 7,
-  bare_app_kit_view_event_scroll_wheel = 1 << 8,
-  bare_app_kit_view_event_key_down = 1 << 9,
-  bare_app_kit_view_event_key_up = 1 << 10,
-  bare_app_kit_view_event_flags_changed = 1 << 11,
-  bare_app_kit_view_event_will_draw = 1 << 12,
-  bare_app_kit_view_event_did_change_effective_appearance = 1 << 13,
+  bare_app_kit_view_event_other_mouse_down = 1 << 6,
+  bare_app_kit_view_event_other_mouse_up = 1 << 7,
+  bare_app_kit_view_event_other_mouse_dragged = 1 << 8,
+  bare_app_kit_view_event_mouse_entered = 1 << 9,
+  bare_app_kit_view_event_mouse_exited = 1 << 10,
+  bare_app_kit_view_event_cursor_update = 1 << 11,
+  bare_app_kit_view_event_scroll_wheel = 1 << 12,
+  bare_app_kit_view_event_key_down = 1 << 13,
+  bare_app_kit_view_event_key_up = 1 << 14,
+  bare_app_kit_view_event_flags_changed = 1 << 15,
+  bare_app_kit_view_event_view_will_draw = 1 << 16,
+  bare_app_kit_view_event_view_did_change_effective_appearance = 1 << 17,
+  bare_app_kit_view_answer_is_flipped = 1 << 18,
+  bare_app_kit_view_answer_accepts_first_responder = 1 << 19,
+  bare_app_kit_view_answer_hit_test = 1 << 20,
 };
 
 @interface BareView : NSView <BareEventTarget> {
 @public
   js_env_t *env;
   js_ref_t *ctx;
+  bare_foundation_registry_t *registry;
 
   int32_t mask;
-  bool flipped;
-  bool accepts_first_responder;
-  bool hit_testable;
 }
 
 @end
@@ -54,121 +58,178 @@ enum {
   return mask;
 }
 
+// AppKit's own answers, for a subclass in JavaScript that reaches them through
+// `super`. Sending the message instead would call the override again.
+- (BOOL)bareSuperIsFlipped {
+  return [super isFlipped];
+}
+
+- (BOOL)bareSuperAcceptsFirstResponder {
+  return [super acceptsFirstResponder];
+}
+
+- (NSView *)bareSuperHitTest:(NSPoint)point {
+  return [super hitTest:point];
+}
+
 - (void)setEventMask:(int32_t)value {
   mask = value;
 }
 
 - (BOOL)isFlipped {
-  return flipped;
+  if ((mask & bare_app_kit_view_answer_is_flipped) == 0) return [super isFlipped];
+
+  return bare_app_kit__answer_boolean(env, ctx, "_isflipped", [super isFlipped]);
 }
 
 - (BOOL)acceptsFirstResponder {
-  return accepts_first_responder;
+  if ((mask & bare_app_kit_view_answer_accepts_first_responder) == 0) return [super acceptsFirstResponder];
+
+  return bare_app_kit__answer_boolean(env, ctx, "_acceptsfirstresponder", [super acceptsFirstResponder]);
 }
 
-// AppKit has no property for this. UIKit, GTK and WinUI each have one, and
-// AppKit only lets a view override this method. Returning nil also takes the
-// subviews out of hit testing, which is what not being a target means.
 - (NSView *)hitTest:(NSPoint)point {
-  if (!hit_testable) return nil;
+  if ((mask & bare_app_kit_view_answer_hit_test) == 0) return [super hitTest:point];
 
-  return [super hitTest:point];
+  int err;
+
+  js_handle_scope_t *scope;
+  err = js_open_handle_scope(env, &scope);
+  assert(err == 0);
+
+  NSView *view = nil;
+
+  js_value_t *argv[2];
+
+  err = js_create_double(env, point.x, &argv[0]);
+  assert(err == 0);
+
+  err = js_create_double(env, point.y, &argv[1]);
+  assert(err == 0);
+
+  js_value_t *result;
+  id answer;
+  if (bare_app_kit__answer(env, ctx, "_hittest", 2, argv, &result) && bare_app_kit__answered(env, bare_app_kit__read_nullable_object(env, registry, result, "hitTest", [NSView class], &answer))) {
+    view = answer;
+  }
+
+  err = js_close_handle_scope(env, scope);
+  assert(err == 0);
+
+  return [[view retain] autorelease];
 }
 
 - (void)viewWillDraw {
   [super viewWillDraw];
 
-  if ((mask & bare_app_kit_view_event_will_draw) == 0) return;
+  if ((mask & bare_app_kit_view_event_view_will_draw) == 0) return;
 
-  bare_app_kit__emit(env, ctx, "_onwilldraw");
+  bare_app_kit__emit(env, ctx, "_onviewwilldraw");
 }
 
 - (void)viewDidChangeEffectiveAppearance {
   [super viewDidChangeEffectiveAppearance];
 
-  if ((mask & bare_app_kit_view_event_did_change_effective_appearance) == 0) return;
+  if ((mask & bare_app_kit_view_event_view_did_change_effective_appearance) == 0) return;
 
-  bare_app_kit__emit(env, ctx, "_ondidchangeeffectiveappearance");
-}
-
-- (void)bareEmit:(int32_t)type event:(NSEvent *)event a:(double)a b:(double)b {
-  NSPoint point = [self convertPoint:event.locationInWindow fromView:nil];
-
-  bare_app_kit__emit_event(env, ctx, "_onevent", type, point.x, point.y, a, b, (int32_t) event.modifierFlags, nil);
+  bare_app_kit__emit(env, ctx, "_onviewdidchangeeffectiveappearance");
 }
 
 - (void)mouseDown:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_mouse_down) == 0) return [super mouseDown:event];
 
-  [self bareEmit:bare_app_kit_view_event_mouse_down event:event a:event.buttonNumber b:event.clickCount];
+  bare_app_kit__emit_object(env, ctx, registry, "_onmousedown", event);
 }
 
 - (void)mouseUp:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_mouse_up) == 0) return [super mouseUp:event];
 
-  [self bareEmit:bare_app_kit_view_event_mouse_up event:event a:event.buttonNumber b:event.clickCount];
+  bare_app_kit__emit_object(env, ctx, registry, "_onmouseup", event);
 }
 
 - (void)mouseDragged:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_mouse_dragged) == 0) return [super mouseDragged:event];
 
-  [self bareEmit:bare_app_kit_view_event_mouse_dragged event:event a:event.buttonNumber b:event.clickCount];
+  bare_app_kit__emit_object(env, ctx, registry, "_onmousedragged", event);
 }
 
 - (void)mouseMoved:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_mouse_moved) == 0) return [super mouseMoved:event];
 
-  [self bareEmit:bare_app_kit_view_event_mouse_moved event:event a:event.buttonNumber b:event.clickCount];
+  bare_app_kit__emit_object(env, ctx, registry, "_onmousemoved", event);
 }
 
 - (void)rightMouseDown:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_right_mouse_down) == 0) return [super rightMouseDown:event];
 
-  [self bareEmit:bare_app_kit_view_event_right_mouse_down event:event a:event.buttonNumber b:event.clickCount];
+  bare_app_kit__emit_object(env, ctx, registry, "_onrightmousedown", event);
 }
 
 - (void)rightMouseUp:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_right_mouse_up) == 0) return [super rightMouseUp:event];
 
-  [self bareEmit:bare_app_kit_view_event_right_mouse_up event:event a:event.buttonNumber b:event.clickCount];
+  bare_app_kit__emit_object(env, ctx, registry, "_onrightmouseup", event);
+}
+
+- (void)otherMouseDown:(NSEvent *)event {
+  if ((mask & bare_app_kit_view_event_other_mouse_down) == 0) return [super otherMouseDown:event];
+
+  bare_app_kit__emit_object(env, ctx, registry, "_onothermousedown", event);
+}
+
+- (void)otherMouseUp:(NSEvent *)event {
+  if ((mask & bare_app_kit_view_event_other_mouse_up) == 0) return [super otherMouseUp:event];
+
+  bare_app_kit__emit_object(env, ctx, registry, "_onothermouseup", event);
+}
+
+- (void)otherMouseDragged:(NSEvent *)event {
+  if ((mask & bare_app_kit_view_event_other_mouse_dragged) == 0) return [super otherMouseDragged:event];
+
+  bare_app_kit__emit_object(env, ctx, registry, "_onothermousedragged", event);
 }
 
 - (void)mouseEntered:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_mouse_entered) == 0) return [super mouseEntered:event];
 
-  [self bareEmit:bare_app_kit_view_event_mouse_entered event:event a:event.buttonNumber b:event.clickCount];
+  bare_app_kit__emit_object(env, ctx, registry, "_onmouseentered", event);
 }
 
 - (void)mouseExited:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_mouse_exited) == 0) return [super mouseExited:event];
 
-  [self bareEmit:bare_app_kit_view_event_mouse_exited event:event a:event.buttonNumber b:event.clickCount];
+  bare_app_kit__emit_object(env, ctx, registry, "_onmouseexited", event);
+}
+
+- (void)cursorUpdate:(NSEvent *)event {
+  if ((mask & bare_app_kit_view_event_cursor_update) == 0) return [super cursorUpdate:event];
+
+  bare_app_kit__emit_object(env, ctx, registry, "_oncursorupdate", event);
 }
 
 - (void)scrollWheel:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_scroll_wheel) == 0) return [super scrollWheel:event];
 
-  [self bareEmit:bare_app_kit_view_event_scroll_wheel event:event a:event.scrollingDeltaX b:event.scrollingDeltaY];
+  bare_app_kit__emit_object(env, ctx, registry, "_onscrollwheel", event);
 }
 
 - (void)keyDown:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_key_down) == 0) return [super keyDown:event];
 
-  bare_app_kit__emit_event(env, ctx, "_onevent", bare_app_kit_view_event_key_down, 0, 0, event.keyCode, event.isARepeat ? 1 : 0, (int32_t) event.modifierFlags, event.characters);
+  bare_app_kit__emit_object(env, ctx, registry, "_onkeydown", event);
 }
 
 - (void)keyUp:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_key_up) == 0) return [super keyUp:event];
 
-  bare_app_kit__emit_event(env, ctx, "_onevent", bare_app_kit_view_event_key_up, 0, 0, event.keyCode, 0, (int32_t) event.modifierFlags, event.characters);
+  bare_app_kit__emit_object(env, ctx, registry, "_onkeyup", event);
 }
 
 - (void)flagsChanged:(NSEvent *)event {
   if ((mask & bare_app_kit_view_event_flags_changed) == 0) return [super flagsChanged:event];
 
-  bare_app_kit__emit_event(env, ctx, "_onevent", bare_app_kit_view_event_flags_changed, 0, 0, 0, 0, (int32_t) event.modifierFlags, nil);
+  bare_app_kit__emit_object(env, ctx, registry, "_onflagschanged", event);
 }
-
 @end
 
 static js_value_t *
@@ -205,7 +266,7 @@ bare_app_kit_view_init(js_env_t *env, js_callback_info_t *info) {
     result = bare_foundation_bridge(env, registry, handle);
 
     handle->env = env;
-    handle->hit_testable = true;
+    handle->registry = registry;
 
     err = js_create_reference(env, argv[4], 0, &handle->ctx);
     assert(err == 0);
@@ -422,7 +483,10 @@ bare_app_kit_view_tool_tip(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, view.toolTip);
     } else {
-      view.toolTip = bare_app_kit__to_string(env, argv[1]);
+      NSString *tool_tip;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "toolTip", &tool_tip)) return NULL;
+
+      view.toolTip = tool_tip;
     }
   }
 
@@ -724,24 +788,31 @@ static js_value_t *
 bare_app_kit_view_subviews(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+  size_t argc = 2;
+  js_value_t *argv[2];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1);
+  assert(argc == 1 || argc == 2);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  js_value_t *result;
+  js_value_t *result = NULL;
 
   @autoreleasepool {
     NSView *view = (__bridge NSView *) handle;
 
-    result = bare_app_kit__from_objects(env, registry, view.subviews);
+    if (argc == 1) {
+      result = bare_app_kit__from_objects(env, registry, view.subviews);
+    } else {
+      NSArray *subviews;
+      if (!bare_app_kit__read_objects(env, registry, argv[1], "subviews", [NSView class], &subviews)) return NULL;
+
+      view.subviews = subviews;
+    }
   }
 
   return result;
@@ -764,7 +835,7 @@ bare_app_kit_view_add_subview(js_env_t *env, js_callback_info_t *info) {
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
   void *subview_handle;
-  if (bare_foundation_read_tag(env, registry, argv[1], "subview_handle", &subview_handle) < 0) return NULL;
+  if (bare_foundation_read_type(env, registry, argv[1], "view", [NSView class], &subview_handle) < 0) return NULL;
 
   @autoreleasepool {
     NSView *view = (__bridge NSView *) handle;
@@ -776,18 +847,8 @@ bare_app_kit_view_add_subview(js_env_t *env, js_callback_info_t *info) {
       int32_t ordering;
       if (!bare_app_kit__read_int32(env, argv[2], "ordering", &ordering)) return NULL;
 
-      js_value_type_t type;
-      err = js_typeof(env, argv[3], &type);
-      assert(err == 0);
-
-      NSView *relative_to = nil;
-
-      if (type == js_number) {
-        void *relative_handle;
-        if (bare_foundation_read_tag(env, registry, argv[3], "relative_handle", &relative_handle) < 0) return NULL;
-
-        relative_to = (__bridge NSView *) relative_handle;
-      }
+      id relative_to;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[3], "otherView", [NSView class], &relative_to)) return NULL;
 
       [view addSubview:subview positioned:ordering relativeTo:relative_to];
     }
@@ -865,7 +926,7 @@ bare_app_kit_view_layout(js_env_t *env, js_callback_info_t *info) {
   @autoreleasepool {
     NSView *view = (__bridge NSView *) handle;
 
-    [view layoutSubtreeIfNeeded];
+    [view layout];
   }
 
   return NULL;
@@ -895,7 +956,10 @@ bare_app_kit_view_menu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, view.menu);
     } else {
-      view.menu = bare_foundation_to_object(env, registry, argv[1]);
+      id menu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "menu", [NSMenu class], &menu)) return NULL;
+
+      view.menu = menu;
     }
   }
 
@@ -1250,7 +1314,10 @@ bare_app_kit_view_appearance(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, view.appearance);
     } else {
-      view.appearance = bare_foundation_to_object(env, registry, argv[1]);
+      id appearance;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "appearance", [NSAppearance class], &appearance)) return NULL;
+
+      view.appearance = appearance;
     }
   }
 
@@ -1601,45 +1668,25 @@ static js_value_t *
 bare_app_kit_view_flipped(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 1;
+  js_value_t *argv[1];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1 || argc == 2);
+  assert(argc == 1);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  js_value_t *result = NULL;
+  NSView *view = (__bridge NSView *) handle;
 
-  @autoreleasepool {
-    NSView *view = (__bridge NSView *) handle;
+  BOOL flipped = [view isKindOfClass:BareView.class] ? [(BareView *) view bareSuperIsFlipped] : view.flipped;
 
-    if (argc == 1) {
-      err = js_get_boolean(env, view.flipped, &result);
-      assert(err == 0);
-    } else {
-      // `isFlipped` is read-only on `NSView`, so only the subclass can answer
-      // it.
-      if (![view isKindOfClass:BareView.class]) {
-        err = js_throw_type_error(env, NULL, "Only a View can change 'flipped'");
-        assert(err == 0);
-
-        return NULL;
-      }
-
-      bool flipped;
-      if (!bare_app_kit__read_bool(env, argv[1], "flipped", &flipped)) return NULL;
-
-      ((BareView *) view)->flipped = flipped;
-
-      [view setNeedsDisplay:YES];
-      [view.superview setNeedsLayout:YES];
-    }
-  }
+  js_value_t *result;
+  err = js_get_boolean(env, flipped, &result);
+  assert(err == 0);
 
   return result;
 }
@@ -1648,87 +1695,65 @@ static js_value_t *
 bare_app_kit_view_accepts_first_responder(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 1;
+  js_value_t *argv[1];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1 || argc == 2);
+  assert(argc == 1);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  js_value_t *result = NULL;
+  NSView *view = (__bridge NSView *) handle;
 
-  @autoreleasepool {
-    NSView *view = (__bridge NSView *) handle;
+  BOOL accepts = [view isKindOfClass:BareView.class] ? [(BareView *) view bareSuperAcceptsFirstResponder] : view.acceptsFirstResponder;
 
-    if (argc == 1) {
-      err = js_get_boolean(env, view.acceptsFirstResponder, &result);
-      assert(err == 0);
-    } else {
-      if (![view isKindOfClass:BareView.class]) {
-        err = js_throw_type_error(env, NULL, "Only a View can change 'acceptsFirstResponder'");
-        assert(err == 0);
-
-        return NULL;
-      }
-
-      bool accepts;
-      if (!bare_app_kit__read_bool(env, argv[1], "accepts", &accepts)) return NULL;
-
-      ((BareView *) view)->accepts_first_responder = accepts;
-    }
-  }
+  js_value_t *result;
+  err = js_get_boolean(env, accepts, &result);
+  assert(err == 0);
 
   return result;
 }
-
 
 static js_value_t *
-bare_app_kit_view_hit_testable(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_view_hit_test(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 3;
+  js_value_t *argv[3];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1 || argc == 2);
+  assert(argc == 3);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  js_value_t *result = NULL;
+  double x;
+  if (!bare_app_kit__read_double(env, argv[1], "x", &x)) return NULL;
+
+  double y;
+  if (!bare_app_kit__read_double(env, argv[2], "y", &y)) return NULL;
+
+  js_value_t *result;
 
   @autoreleasepool {
     NSView *view = (__bridge NSView *) handle;
 
-    if (![view isKindOfClass:BareView.class]) {
-      err = js_throw_type_error(env, NULL, "Only a View has 'hitTestable'");
-      assert(err == 0);
+    NSPoint point = NSMakePoint(x, y);
 
-      return NULL;
-    }
+    NSView *hit = [view isKindOfClass:BareView.class] ? [(BareView *) view bareSuperHitTest:point] : [view hitTest:point];
 
-    if (argc == 1) {
-      err = js_get_boolean(env, ((BareView *) view)->hit_testable, &result);
-      assert(err == 0);
-    } else {
-      bool testable;
-      if (!bare_app_kit__read_bool(env, argv[1], "testable", &testable)) return NULL;
-
-      ((BareView *) view)->hit_testable = testable;
-    }
+    result = bare_foundation_bridge(env, registry, hit);
   }
 
   return result;
 }
-
 
 static js_value_t *
 bare_app_kit_view_in_live_resize(js_env_t *env, js_callback_info_t *info) {
@@ -1845,7 +1870,10 @@ bare_app_kit_view_next_key_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, view.nextKeyView);
     } else {
-      view.nextKeyView = bare_foundation_to_object(env, registry, argv[1]);
+      id next_key_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "nextKeyView", [NSView class], &next_key_view)) return NULL;
+
+      view.nextKeyView = next_key_view;
     }
   }
 
@@ -1984,7 +2012,10 @@ bare_app_kit_view_add_tracking_area(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id area = bare_foundation_to_object(env, registry, argv[1]);
+  void *area_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "area", [NSTrackingArea class], &area_handle) < 0) return NULL;
+
+  NSTrackingArea *area = (__bridge NSTrackingArea *) area_handle;
 
   @autoreleasepool {
     NSView *view = (__bridge NSView *) handle;
@@ -2011,7 +2042,10 @@ bare_app_kit_view_remove_tracking_area(js_env_t *env, js_callback_info_t *info) 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id area = bare_foundation_to_object(env, registry, argv[1]);
+  void *area_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "area", [NSTrackingArea class], &area_handle) < 0) return NULL;
+
+  NSTrackingArea *area = (__bridge NSTrackingArea *) area_handle;
 
   @autoreleasepool {
     NSView *view = (__bridge NSView *) handle;
@@ -2044,7 +2078,8 @@ bare_app_kit_view_convert_point_from_view(js_env_t *env, js_callback_info_t *inf
   double y;
   if (!bare_app_kit__read_double(env, argv[2], "y", &y)) return NULL;
 
-  id target = bare_foundation_to_object(env, registry, argv[3]);
+  id target;
+  if (!bare_app_kit__read_nullable_object(env, registry, argv[3], "view", [NSView class], &target)) return NULL;
 
   js_value_t *result;
 
@@ -2079,7 +2114,8 @@ bare_app_kit_view_convert_point_to_view(js_env_t *env, js_callback_info_t *info)
   double y;
   if (!bare_app_kit__read_double(env, argv[2], "y", &y)) return NULL;
 
-  id target = bare_foundation_to_object(env, registry, argv[3]);
+  id target;
+  if (!bare_app_kit__read_nullable_object(env, registry, argv[3], "view", [NSView class], &target)) return NULL;
 
   js_value_t *result;
 
@@ -2087,39 +2123,6 @@ bare_app_kit_view_convert_point_to_view(js_env_t *env, js_callback_info_t *info)
     NSView *view = (__bridge NSView *) handle;
 
     result = bare_app_kit__from_point(env, [view convertPoint:NSMakePoint(x, y) toView:target]);
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_app_kit_view_hit_test(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 3;
-  js_value_t *argv[3];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 3);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  double x;
-  if (!bare_app_kit__read_double(env, argv[1], "x", &x)) return NULL;
-
-  double y;
-  if (!bare_app_kit__read_double(env, argv[2], "y", &y)) return NULL;
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    NSView *view = (__bridge NSView *) handle;
-
-    result = bare_foundation_bridge(env, registry, [view hitTest:NSMakePoint(x, y)]);
   }
 
   return result;
@@ -2163,7 +2166,7 @@ bare_app_kit_view_set_needs_display_in_rect(js_env_t *env, js_callback_info_t *i
 }
 
 static js_value_t *
-bare_app_kit_view_scroll_point_to_visible(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_view_scroll_point(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 3;

@@ -1,15 +1,15 @@
 const { test } = require('bare-tap')
 const { Application, Button, Event, View } = require('..')
-const { open } = require('./helpers')
+const { open, at } = require('./helpers')
 
 const { TYPE } = Event
 
 function mouse(window, type, x, y) {
-  return Event.mouseEvent(type, x, y, 0, 0, window.windowNumber)
+  return Event.mouseEventWithType(type, x, y, 0, 0, window.windowNumber, null, 0, 1, 1)
 }
 
 test('creates a mouse event', (t) => {
-  const event = Event.mouseEvent(TYPE.LEFT_MOUSE_DOWN, 12.5, 34, 0, 56, 78, 0, 2, 0.5)
+  const event = Event.mouseEventWithType(TYPE.LEFT_MOUSE_DOWN, 12.5, 34, 0, 56, 78, null, 0, 2, 0.5)
 
   t.deepStrictEqual(
     {
@@ -31,16 +31,22 @@ test('creates a mouse event', (t) => {
   )
 })
 
+test('only an event of a tracking area has one', (t) => {
+  const event = Event.mouseEventWithType(TYPE.LEFT_MOUSE_DOWN, 0, 0, 0, 0, 0, null, 0, 1, 1)
+
+  t.throws(() => event.trackingArea)
+})
+
 test('sends a mouse event to the view under it', (t) => {
   const window = open(t, 300, 200)
-  const view = new View({ x: 30, y: 40, width: 50, height: 60 })
+  const view = new View(30, 40, 50, 60)
 
   window.contentView.addSubview(view)
 
   const events = []
 
-  view.on('mouseDown', ({ x, y }) => events.push(['down', x, y]))
-  view.on('mouseUp', ({ x, y }) => events.push(['up', x, y]))
+  view.on('mouseDown', (event) => events.push(['down', ...at(view, event)]))
+  view.on('mouseUp', (event) => events.push(['up', ...at(view, event)]))
 
   const { x, y } = view.convertPointToView(10, 20, null)
 
@@ -69,7 +75,7 @@ test('clicks a button', (t) => {
 
   // A button tracks the mouse by reading the event queue until it is released,
   // so the release has to be waiting there before the press is sent.
-  Application.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, x, y))
+  Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, x, y))
   window.sendEvent(mouse(window, TYPE.LEFT_MOUSE_DOWN, x, y))
 
   t.equal(clicks, 1)
@@ -82,17 +88,26 @@ test('peeks at the event queue', (t) => {
   // A mode of its own, so that nothing else runs while the queue is read.
   const mode = 'to.holepunch.bare.app.kit.test'
 
-  Application.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, 10, 20))
+  Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, 10, 20))
 
-  const peeked = Application.nextEventMatchingMask(LEFT_MOUSE_UP, null, mode, false)
+  const peeked = Application.sharedApplication.nextEventMatchingMask(
+    LEFT_MOUSE_UP,
+    null,
+    mode,
+    false
+  )
 
   t.equal(peeked && peeked.type, TYPE.LEFT_MOUSE_UP, 'peeked')
   t.equal(peeked && peeked.windowNumber, window.windowNumber, 'for the window')
 
-  const taken = Application.nextEventMatchingMask(LEFT_MOUSE_UP, null, mode, true)
+  const taken = Application.sharedApplication.nextEventMatchingMask(LEFT_MOUSE_UP, null, mode, true)
 
   t.equal(taken && taken.type, TYPE.LEFT_MOUSE_UP, 'taken')
-  t.equal(Application.nextEventMatchingMask(LEFT_MOUSE_UP, null, mode, false), null, 'none left')
+  t.equal(
+    Application.sharedApplication.nextEventMatchingMask(LEFT_MOUSE_UP, null, mode, false),
+    null,
+    'none left'
+  )
 })
 
 test('monitors the events the application dispatches', async (t) => {
@@ -110,7 +125,7 @@ test('monitors the events the application dispatches', async (t) => {
       }
     )
 
-    Application.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, 10, 20))
+    Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, 10, 20))
   })
 
   t.equal(seen.type, TYPE.LEFT_MOUSE_UP)
@@ -119,7 +134,7 @@ test('monitors the events the application dispatches', async (t) => {
 
 test('a monitor drops an event by returning null', async (t) => {
   const window = open(t, 300, 200)
-  const view = new View({ x: 30, y: 40, width: 50, height: 60 })
+  const view = new View(30, 40, 50, 60)
 
   window.contentView.addSubview(view)
 
@@ -146,8 +161,8 @@ test('a monitor drops an event by returning null', async (t) => {
       }
     )
 
-    Application.postEvent(mouse(window, TYPE.LEFT_MOUSE_DOWN, x, y))
-    Application.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, x, y))
+    Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_DOWN, x, y))
+    Application.sharedApplication.postEvent(mouse(window, TYPE.LEFT_MOUSE_UP, x, y))
   })
 
   t.deepStrictEqual(events, [])

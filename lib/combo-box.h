@@ -16,7 +16,6 @@ enum {
   bare_app_kit_combo_box_event_will_dismiss = 1 << 6,
 };
 
-
 @interface BareComboBox : NSComboBox <NSComboBoxDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -103,20 +102,16 @@ bare_app_kit_combo_box_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -376,12 +371,10 @@ bare_app_kit_combo_box_intercell_spacing(js_env_t *env, js_callback_info_t *info
       result = bare_app_kit__from_size(env, combo_box.intercellSpacing);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       combo_box.intercellSpacing = NSMakeSize(width, height);
     }
@@ -515,7 +508,8 @@ bare_app_kit_combo_box_add_item_with_object_value(js_env_t *env, js_callback_inf
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *value = bare_app_kit__to_string(env, argv[1]);
+  NSString *value;
+  if (!bare_app_kit__read_string(env, argv[1], "value", &value)) return NULL;
 
   @autoreleasepool {
     NSComboBox *combo_box = (__bridge NSComboBox *) handle;
@@ -542,7 +536,8 @@ bare_app_kit_combo_box_insert_item_with_object_value(js_env_t *env, js_callback_
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *value = bare_app_kit__to_string(env, argv[1]);
+  NSString *value;
+  if (!bare_app_kit__read_string(env, argv[1], "value", &value)) return NULL;
 
   int32_t index;
   if (!bare_app_kit__read_int32(env, argv[2], "index", &index)) return NULL;
@@ -572,7 +567,8 @@ bare_app_kit_combo_box_remove_item_with_object_value(js_env_t *env, js_callback_
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *value = bare_app_kit__to_string(env, argv[1]);
+  NSString *value;
+  if (!bare_app_kit__read_string(env, argv[1], "value", &value)) return NULL;
 
   @autoreleasepool {
     NSComboBox *combo_box = (__bridge NSComboBox *) handle;
@@ -708,7 +704,8 @@ bare_app_kit_combo_box_select_item_with_object_value(js_env_t *env, js_callback_
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *value = bare_app_kit__to_string(env, argv[1]);
+  NSString *value;
+  if (!bare_app_kit__read_nullable_string(env, argv[1], "value", &value)) return NULL;
 
   @autoreleasepool {
     NSComboBox *combo_box = (__bridge NSComboBox *) handle;
@@ -765,7 +762,8 @@ bare_app_kit_combo_box_index_of_item_with_object_value(js_env_t *env, js_callbac
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *value = bare_app_kit__to_string(env, argv[1]);
+  NSString *value;
+  if (!bare_app_kit__read_string(env, argv[1], "value", &value)) return NULL;
 
   js_value_t *result;
 

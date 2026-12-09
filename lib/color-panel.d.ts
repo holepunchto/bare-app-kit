@@ -5,7 +5,7 @@ import AppKitView = require('./view')
 
 /** A color panel, as an `NSColorPanel`. */
 interface AppKitColorPanel extends AppKitPanel<AppKitPanel.Events> {
-  get color(): AppKitColor | null
+  get color(): AppKitColor
   set color(value: Wrapper)
 
   /** A `MODE` constant. */
@@ -16,18 +16,13 @@ interface AppKitColorPanel extends AppKitPanel<AppKitPanel.Events> {
   continuous: boolean
 
   get accessoryView(): AppKitView | null
-  set accessoryView(value: Wrapper)
+  set accessoryView(value: Wrapper | null)
 }
 
 declare class AppKitColorPanel {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    styleMask?: number
-    defer?: boolean
-  })
+  private constructor()
+
+  static readonly sharedColorPanel: AppKitColorPanel
 
   static readonly MODE: {
     readonly GRAY: number

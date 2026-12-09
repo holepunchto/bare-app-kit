@@ -194,58 +194,6 @@ bare_app_kit_color_white(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
-bare_app_kit_color_components(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    NSColor *color = (__bridge NSColor *) handle;
-
-    // Dynamic and catalog colours have no components until they are resolved
-    // against a colour space.
-    NSColor *srgb = [color colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
-
-    if (srgb == nil) {
-      err = js_get_null(env, &result);
-      assert(err == 0);
-    } else {
-      err = js_create_object(env, &result);
-      assert(err == 0);
-
-#define V(name, n) \
-  { \
-    js_value_t *val; \
-    err = js_create_double(env, n, &val); \
-    assert(err == 0); \
-    err = js_set_named_property(env, result, name, val); \
-    assert(err == 0); \
-  }
-
-      V("red", srgb.redComponent)
-      V("green", srgb.greenComponent)
-      V("blue", srgb.blueComponent)
-      V("alpha", srgb.alphaComponent)
-#undef V
-    }
-  }
-
-  return result;
-}
-
-static js_value_t *
 bare_app_kit_color_alpha_component(js_env_t *env, js_callback_info_t *info) {
   int err;
 
@@ -326,7 +274,10 @@ bare_app_kit_color_blended_color(js_env_t *env, js_callback_info_t *info) {
 
   @autoreleasepool {
     NSColor *color = (__bridge NSColor *) handle;
-    NSColor *other = bare_foundation_to_object(env, registry, argv[2]);
+    void *other_handle;
+    if (bare_foundation_read_type(env, registry, argv[2], "color", [NSColor class], &other_handle) < 0) return NULL;
+
+    NSColor *other = (__bridge NSColor *) other_handle;
 
     result = bare_foundation_bridge(env, registry, [color blendedColorWithFraction:fraction ofColor:other]);
   }
@@ -363,34 +314,6 @@ bare_app_kit_color_type(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
-bare_app_kit_color_number_of_components(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    NSColor *color = (__bridge NSColor *) handle;
-
-    err = js_create_int32(env, color.type == NSColorTypeComponentBased ? (int32_t) color.numberOfComponents : -1, &result);
-    assert(err == 0);
-  }
-
-  return result;
-}
-
-static js_value_t *
 bare_app_kit_color_with_pattern_image(js_env_t *env, js_callback_info_t *info) {
   int err;
 
@@ -403,7 +326,10 @@ bare_app_kit_color_with_pattern_image(js_env_t *env, js_callback_info_t *info) {
 
   assert(argc == 1);
 
-  id image = bare_foundation_to_object(env, registry, argv[0]);
+  void *image_handle;
+  if (bare_foundation_read_type(env, registry, argv[0], "image", [NSImage class], &image_handle) < 0) return NULL;
+
+  NSImage *image = (__bridge NSImage *) image_handle;
 
   js_value_t *result;
 
@@ -499,6 +425,176 @@ bare_app_kit_color_with_system_effect(js_env_t *env, js_callback_info_t *info) {
     NSColor *color = (__bridge NSColor *) handle;
 
     result = bare_foundation_bridge(env, registry, [color colorWithSystemEffect:effect]);
+  }
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_color_red_component(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  NSColor *color = (__bridge NSColor *) handle;
+
+  double value;
+
+  @try {
+    value = color.redComponent;
+  } @catch (NSException *exception) {
+    bare_app_kit__throw_exception(env, exception);
+
+    return NULL;
+  }
+
+  js_value_t *result;
+  err = js_create_double(env, value, &result);
+  assert(err == 0);
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_color_green_component(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  NSColor *color = (__bridge NSColor *) handle;
+
+  double value;
+
+  @try {
+    value = color.greenComponent;
+  } @catch (NSException *exception) {
+    bare_app_kit__throw_exception(env, exception);
+
+    return NULL;
+  }
+
+  js_value_t *result;
+  err = js_create_double(env, value, &result);
+  assert(err == 0);
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_color_blue_component(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  NSColor *color = (__bridge NSColor *) handle;
+
+  double value;
+
+  @try {
+    value = color.blueComponent;
+  } @catch (NSException *exception) {
+    bare_app_kit__throw_exception(env, exception);
+
+    return NULL;
+  }
+
+  js_value_t *result;
+  err = js_create_double(env, value, &result);
+  assert(err == 0);
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_color_number_of_components(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  NSColor *color = (__bridge NSColor *) handle;
+
+  double value;
+
+  @try {
+    value = color.numberOfComponents;
+  } @catch (NSException *exception) {
+    bare_app_kit__throw_exception(env, exception);
+
+    return NULL;
+  }
+
+  js_value_t *result;
+  err = js_create_double(env, value, &result);
+  assert(err == 0);
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_color_using_color_space(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 2);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  void *space;
+  if (bare_foundation_read_type(env, registry, argv[1], "colorSpace", [NSColorSpace class], &space) < 0) return NULL;
+
+  js_value_t *result;
+
+  @autoreleasepool {
+    NSColor *color = (__bridge NSColor *) handle;
+
+    result = bare_foundation_bridge(env, registry, [color colorUsingColorSpace:(__bridge NSColorSpace *) space]);
   }
 
   return result;

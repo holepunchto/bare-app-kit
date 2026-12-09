@@ -2,22 +2,24 @@ import AppKitView = require('./view')
 
 /** A visual effect view, as an `NSVisualEffectView`. */
 interface AppKitVisualEffectView extends AppKitView<AppKitView.Events> {
-  /** A `MATERIAL` constant. */
+  /** A `VISUAL_EFFECT_MATERIAL` constant. */
   material: number
 
-  /** A `BLENDING_MODE` constant. */
+  /** A `VISUAL_EFFECT_BLENDING_MODE` constant. */
   blendingMode: number
 
-  /** A `STATE` constant. */
+  /** A `VISUAL_EFFECT_STATE` constant. */
   state: number
 
   emphasized: boolean
 }
 
 declare class AppKitVisualEffectView {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly MATERIAL: {
+  static readonly VISUAL_EFFECT_MATERIAL: {
     readonly TITLEBAR: number
     readonly SELECTION: number
     readonly MENU: number
@@ -34,12 +36,12 @@ declare class AppKitVisualEffectView {
     readonly UNDER_PAGE_BACKGROUND: number
   }
 
-  static readonly BLENDING_MODE: {
+  static readonly VISUAL_EFFECT_BLENDING_MODE: {
     readonly BEHIND_WINDOW: number
     readonly WITHIN_WINDOW: number
   }
 
-  static readonly STATE: {
+  static readonly VISUAL_EFFECT_STATE: {
     readonly FOLLOWS_WINDOW_ACTIVE_STATE: number
     readonly ACTIVE: number
     readonly INACTIVE: number

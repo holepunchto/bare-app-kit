@@ -67,7 +67,10 @@ bare_app_kit_text_string(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, text.string);
     } else {
-      text.string = bare_app_kit__to_string(env, argv[1]);
+      NSString *string;
+      if (!bare_app_kit__read_string(env, argv[1], "string", &string)) return NULL;
+
+      text.string = string;
     }
   }
 
@@ -373,8 +376,7 @@ bare_app_kit_text_alignment(js_env_t *env, js_callback_info_t *info) {
       assert(err == 0);
     } else {
       int64_t alignment;
-      err = js_get_value_int64(env, argv[1], &alignment);
-      assert(err == 0);
+      if (!bare_app_kit__read_int64(env, argv[1], "alignment", &alignment)) return NULL;
 
       text.alignment = (NSTextAlignment) alignment;
     }
@@ -409,8 +411,7 @@ bare_app_kit_text_base_writing_direction(js_env_t *env, js_callback_info_t *info
       assert(err == 0);
     } else {
       int64_t base_writing_direction;
-      err = js_get_value_int64(env, argv[1], &base_writing_direction);
-      assert(err == 0);
+      if (!bare_app_kit__read_int64(env, argv[1], "baseWritingDirection", &base_writing_direction)) return NULL;
 
       text.baseWritingDirection = (NSWritingDirection) base_writing_direction;
     }
@@ -593,7 +594,10 @@ bare_app_kit_text_font(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, text.font);
     } else {
-      text.font = bare_foundation_to_object(env, registry, argv[1]);
+      id font;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "font", [NSFont class], &font)) return NULL;
+
+      text.font = font;
     }
   }
 
@@ -624,7 +628,10 @@ bare_app_kit_text_text_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, text.textColor);
     } else {
-      text.textColor = bare_foundation_to_object(env, registry, argv[1]);
+      id text_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "textColor", [NSColor class], &text_color)) return NULL;
+
+      text.textColor = text_color;
     }
   }
 
@@ -655,7 +662,10 @@ bare_app_kit_text_background_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, text.backgroundColor);
     } else {
-      text.backgroundColor = bare_foundation_to_object(env, registry, argv[1]);
+      id background_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "backgroundColor", [NSColor class], &background_color)) return NULL;
+
+      text.backgroundColor = background_color;
     }
   }
 
@@ -1043,12 +1053,10 @@ bare_app_kit_text_selected_range(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_range(env, text.selectedRange);
     } else {
       int32_t location;
-      err = js_get_value_int32(env, argv[1], &location);
-      assert(err == 0);
+      if (!bare_app_kit__read_int32(env, argv[1], "location", &location)) return NULL;
 
       int32_t length;
-      err = js_get_value_int32(env, argv[2], &length);
-      assert(err == 0);
+      if (!bare_app_kit__read_int32(env, argv[2], "length", &length)) return NULL;
 
       text.selectedRange = NSMakeRange(location, length);
     }

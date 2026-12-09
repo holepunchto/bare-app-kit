@@ -10,7 +10,6 @@ enum {
   bare_app_kit_segmented_control_event_change = 1 << 0,
 };
 
-
 @interface BareSegmentedControl : NSSegmentedControl <BareEventTarget> {
 @public
   js_env_t *env;
@@ -61,20 +60,16 @@ bare_app_kit_segmented_control_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -384,7 +379,8 @@ bare_app_kit_segmented_control_set_label_for_segment(js_env_t *env, js_callback_
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *label = bare_app_kit__to_string(env, argv[1]);
+  NSString *label;
+  if (!bare_app_kit__read_string(env, argv[1], "label", &label)) return NULL;
 
   int32_t segment;
   if (!bare_app_kit__read_int32(env, argv[2], "segment", &segment)) return NULL;
@@ -630,7 +626,8 @@ bare_app_kit_segmented_control_set_tool_tip_for_segment(js_env_t *env, js_callba
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *tool_tip = bare_app_kit__to_string(env, argv[1]);
+  NSString *tool_tip;
+  if (!bare_app_kit__read_nullable_string(env, argv[1], "toolTip", &tool_tip)) return NULL;
 
   int32_t segment;
   if (!bare_app_kit__read_int32(env, argv[2], "segment", &segment)) return NULL;

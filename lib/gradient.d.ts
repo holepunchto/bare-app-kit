@@ -1,16 +1,17 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
 import EventEmitter from 'bare-events'
 import AppKitColor = require('./color')
+import AppKitColorSpace = require('./color-space')
 
 /** A gradient, as an `NSGradient`. */
 interface AppKitGradient extends EventEmitter<{}> {
   readonly numberOfColorStops: number
 
-  drawInRect(x: number, y: number, width: number, height: number, angle: number): this
+  drawInRectAngle(x: number, y: number, width: number, height: number, angle: number): this
 
-  drawInPath(path: Wrapper, angle: number): this
+  drawInBezierPathAngle(path: Wrapper, angle: number): this
 
-  interpolatedColorAt(location: number): AppKitColor | null
+  interpolatedColorAtLocation(location: number): AppKitColor | null
 
   readonly [tag]: number
 
@@ -18,7 +19,10 @@ interface AppKitGradient extends EventEmitter<{}> {
 }
 
 declare class AppKitGradient {
-  constructor(opts?: { colors?: AppKitColor[] })
+  /** `initWithColors:`. */
+  constructor(colors: AppKitColor[])
+  /** `initWithColors:atLocations:colorSpace:`. `null` locations spread the colors evenly. */
+  constructor(colors: AppKitColor[], locations: number[] | null, colorSpace: AppKitColorSpace)
 }
 
 export = AppKitGradient

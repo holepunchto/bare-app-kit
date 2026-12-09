@@ -1,5 +1,5 @@
 import { Wrapper } from 'bare-foundation-registry'
-import AppKitAttributedString = require('./attributed-string')
+import AppKitMutableAttributedString = require('./mutable-attributed-string')
 import AppKitColor = require('./color')
 import AppKitText = require('./text')
 import AppKitTextContainer = require('./text-container')
@@ -8,13 +8,20 @@ import AppKitTextContainer = require('./text-container')
 interface AppKitTextView<
   M extends Record<keyof M, unknown[]> = AppKitTextView.Events
 > extends AppKitText<M> {
-  readonly textContainer: AppKitTextContainer | null
+  /**
+   * The answer to `textView:shouldChangeTextInRange:replacementString:`, whether to replace the
+   * text in the range with `string`. `null` answers `true`.
+   */
+  shouldChangeTextInRange: ((location: number, length: number, string: string) => boolean) | null
+
+  get textContainer(): AppKitTextContainer | null
+  set textContainer(value: AppKitTextContainer | null)
 
   get textContainerInset(): { width: number; height: number }
-  set textContainerInset(value: Partial<{ width: number; height: number }>)
+  set textContainerInset(value: { width: number; height: number })
 
   get insertionPointColor(): AppKitColor | null
-  set insertionPointColor(value: Wrapper)
+  set insertionPointColor(value: Wrapper | null)
 
   allowsUndo: boolean
 
@@ -50,7 +57,11 @@ interface AppKitTextView<
 
   smartInsertDeleteEnabled: boolean
 
-  insertText(string: string | null): this
+  /** `insertText:replacementRange:`. A location of -1 replaces the selection. */
+  insertText(string: string, location: number, length: number): this
+
+  /** Changes to it show in the view. */
+  readonly textStorage: AppKitMutableAttributedString
 
   scrollRangeToVisible(location: number, length: number): this
 
@@ -63,14 +74,20 @@ interface AppKitTextView<
   alignRight(): this
 
   checkTextInDocument(): this
-
-  attributedString(): AppKitAttributedString | null
-
-  setAttributedString(string: Wrapper): this
 }
 
 declare class AppKitTextView<M extends Record<keyof M, unknown[]> = AppKitTextView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
+  /** `initWithFrame:textContainer:`. */
+  constructor(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    textContainer: AppKitTextContainer | null
+  )
 }
 
 declare namespace AppKitTextView {
@@ -79,9 +96,8 @@ declare namespace AppKitTextView {
     didBeginEditing: []
     didEndEditing: []
     didChangeSelection: []
-    shouldChangeText: [edit: { location: number; length: number; string: string }]
     becomeFirstResponder: []
-    willDraw: []
+    viewWillDraw: []
   }
 }
 

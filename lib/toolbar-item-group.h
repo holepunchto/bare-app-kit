@@ -22,7 +22,8 @@ bare_app_kit_toolbar_item_group_init(js_env_t *env, js_callback_info_t *info) {
   js_value_t *result;
 
   @autoreleasepool {
-    NSString *identifier = bare_app_kit__to_string(env, argv[0]);
+    NSString *identifier;
+    if (!bare_app_kit__read_string(env, argv[0], "identifier", &identifier)) return NULL;
 
     NSToolbarItemGroup *handle = [[[NSToolbarItemGroup alloc] initWithItemIdentifier:identifier] autorelease];
 
@@ -195,6 +196,33 @@ bare_app_kit_toolbar_item_group_selected_index_typed(js_value_t *receiver, int32
 }
 
 static js_value_t *
+bare_app_kit_toolbar_item_group_subitems(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result;
+
+  @autoreleasepool {
+    NSToolbarItemGroup *group = (__bridge NSToolbarItemGroup *) handle;
+
+    result = bare_app_kit__from_objects(env, registry, group.subitems);
+  }
+
+  return result;
+}
+
+static js_value_t *
 bare_app_kit_toolbar_item_group_set_subitems(js_env_t *env, js_callback_info_t *info) {
   int err;
 
@@ -210,7 +238,8 @@ bare_app_kit_toolbar_item_group_set_subitems(js_env_t *env, js_callback_info_t *
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSArray *items = bare_app_kit__to_objects(env, registry, argv[1]);
+  NSArray *items;
+  if (!bare_app_kit__read_objects(env, registry, argv[1], "items", [NSToolbarItem class], &items)) return NULL;
 
   @autoreleasepool {
     NSToolbarItemGroup *group = (__bridge NSToolbarItemGroup *) handle;

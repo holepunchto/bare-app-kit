@@ -13,7 +13,6 @@ enum {
   bare_app_kit_token_field_event_did_end_editing = 1 << 3,
 };
 
-
 @interface BareTokenField : NSTokenField <NSTokenFieldDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -82,20 +81,16 @@ bare_app_kit_token_field_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -229,7 +224,7 @@ bare_app_kit_token_field_completion_delay_typed(js_value_t *receiver, int32_t ba
 }
 
 static js_value_t *
-bare_app_kit_token_field_tokens(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_token_field_object_value(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 2;
@@ -252,7 +247,10 @@ bare_app_kit_token_field_tokens(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_strings(env, token_field.objectValue);
     } else {
-      token_field.objectValue = bare_app_kit__to_strings(env, argv[1]);
+      NSArray<NSString *> *object_value;
+      if (!bare_app_kit__read_strings(env, argv[1], "objectValue", &object_value)) return NULL;
+
+      token_field.objectValue = object_value;
     }
   }
 

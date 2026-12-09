@@ -11,7 +11,6 @@ enum {
   bare_app_kit_switch_event_will_draw = 1 << 1,
 };
 
-
 API_AVAILABLE(macos(10.15))
 @interface BareSwitch : NSSwitch <BareEventTarget> {
 @public

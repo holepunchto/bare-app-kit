@@ -1,11 +1,11 @@
 const { test } = require('bare-tap')
-const { View, Window } = require('..')
+const { Toolbar, ToolbarItem, View, Window } = require('..')
 const { open, afterAnimationFrame } = require('./helpers')
 
 const { STYLE_MASK } = Window
 
 test('orders in and out', (t) => {
-  const window = new Window({ width: 300, height: 200 })
+  const window = new Window(0, 0, 300, 200, 0, Window.BACKING_STORE_TYPE.BUFFERED, false)
   t.teardown(() => window.close())
 
   t.equal(window.visible, false, 'not before')
@@ -20,9 +20,7 @@ test('orders in and out', (t) => {
 })
 
 test('sizes the content view', (t) => {
-  const window = open(t, 300, 200, {
-    styleMask: STYLE_MASK.TITLED | STYLE_MASK.CLOSABLE | STYLE_MASK.RESIZABLE
-  })
+  const window = open(t, 300, 200, STYLE_MASK.TITLED | STYLE_MASK.CLOSABLE | STYLE_MASK.RESIZABLE)
 
   t.equal(window.styleMask, STYLE_MASK.TITLED | STYLE_MASK.CLOSABLE | STYLE_MASK.RESIZABLE)
 
@@ -46,7 +44,7 @@ test('keeps the content view wrapper', (t) => {
 })
 
 test('sets the title', (t) => {
-  const window = open(t, 300, 200, { styleMask: STYLE_MASK.TITLED })
+  const window = open(t, 300, 200, STYLE_MASK.TITLED)
 
   window.title = 'Hello'
 
@@ -85,7 +83,7 @@ test('emits when moved', (t) => {
 })
 
 test('emits when closing', (t) => {
-  const window = new Window({ width: 300, height: 200 })
+  const window = new Window(0, 0, 300, 200, 0, Window.BACKING_STORE_TYPE.BUFFERED, false)
 
   window.makeKeyAndOrderFront()
 
@@ -99,7 +97,7 @@ test('emits when closing', (t) => {
 })
 
 test('limits the content size', (t) => {
-  const window = open(t, 300, 200, { styleMask: STYLE_MASK.TITLED | STYLE_MASK.RESIZABLE })
+  const window = open(t, 300, 200, STYLE_MASK.TITLED | STYLE_MASK.RESIZABLE)
 
   window.contentMinSize = { width: 200, height: 100 }
   window.contentMaxSize = { width: 500, height: 400 }
@@ -112,7 +110,7 @@ test('holds child windows', (t) => {
   const parent = open(t, 300, 200)
   const child = open(t, 100, 100)
 
-  parent.addChildWindow(child, Window.WINDOW_ORDERING_MODE.ABOVE)
+  parent.addChildWindow(child, Window.ORDERING_MODE.ABOVE)
 
   t.equal(parent.childWindows.length, 1, 'one child')
   t.ok(parent.childWindows[0] === child, 'the child')
@@ -133,4 +131,37 @@ test('a timer set from a display link callback fires on time', async (t) => {
   await new Promise((resolve) => setTimeout(resolve, 100))
 
   t.ok(Date.now() - start < 1000, `fired after ${Date.now() - start} ms`)
+})
+
+test('a toolbar is built from its answers', (t) => {
+  const window = open(t, 300, 200, STYLE_MASK.TITLED | STYLE_MASK.CLOSABLE)
+
+  const toolbar = new Toolbar('test')
+
+  const asked = []
+  const items = new Map()
+
+  toolbar.allowedItemIdentifiers = () => ['a', 'b', 'c']
+  toolbar.defaultItemIdentifiers = () => ['a', 'b']
+  toolbar.itemForItemIdentifier = (identifier, willBeInserted) => {
+    asked.push([identifier, willBeInserted])
+
+    const item = new ToolbarItem(identifier)
+    item.label = identifier
+    items.set(identifier, item)
+    return item
+  }
+
+  window.toolbar = toolbar
+
+  t.deepStrictEqual(
+    toolbar.items.map((item) => item.itemIdentifier),
+    ['a', 'b'],
+    'with the default items'
+  )
+  t.deepStrictEqual(asked, [
+    ['a', true],
+    ['b', true]
+  ])
+  t.ok(toolbar.items[0] === items.get('a'), 'which are the items it was given')
 })

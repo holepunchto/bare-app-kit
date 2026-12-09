@@ -438,6 +438,43 @@ bare_app_kit_event_magnification(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
+bare_app_kit_event_tracking_area(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result;
+
+  @autoreleasepool {
+    NSEvent *event = (__bridge NSEvent *) handle;
+
+    NSTrackingArea *area;
+
+    @try {
+      area = event.trackingArea;
+    } @catch (NSException *exception) {
+      bare_app_kit__throw_exception(env, exception);
+
+      return NULL;
+    }
+
+    result = bare_foundation_bridge(env, registry, area);
+  }
+
+  return result;
+}
+
+static js_value_t *
 bare_app_kit_event_characters(js_env_t *env, js_callback_info_t *info) {
   int err;
 
@@ -660,14 +697,14 @@ static js_value_t *
 bare_app_kit_event_mouse_event(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 9;
-  js_value_t *argv[9];
+  size_t argc = 10;
+  js_value_t *argv[10];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 9);
+  assert(argc == 10);
 
   int32_t type;
   if (!bare_app_kit__read_int32(env, argv[0], "type", &type)) return NULL;
@@ -688,23 +725,26 @@ bare_app_kit_event_mouse_event(js_env_t *env, js_callback_info_t *info) {
   if (!bare_app_kit__read_int32(env, argv[5], "windowNumber", &window_number)) return NULL;
 
   int32_t event_number;
-  if (!bare_app_kit__read_int32(env, argv[6], "eventNumber", &event_number)) return NULL;
+  if (!bare_app_kit__read_int32(env, argv[7], "eventNumber", &event_number)) return NULL;
 
   int32_t click_count;
-  if (!bare_app_kit__read_int32(env, argv[7], "clickCount", &click_count)) return NULL;
+  if (!bare_app_kit__read_int32(env, argv[8], "clickCount", &click_count)) return NULL;
 
   double pressure;
-  if (!bare_app_kit__read_double(env, argv[8], "pressure", &pressure)) return NULL;
+  if (!bare_app_kit__read_double(env, argv[9], "pressure", &pressure)) return NULL;
 
   js_value_t *result;
 
   @autoreleasepool {
+    id context;
+    if (!bare_app_kit__read_nullable_object(env, registry, argv[6], "context", [NSGraphicsContext class], &context)) return NULL;
+
     NSEvent *event = [NSEvent mouseEventWithType:(NSEventType) type
                                         location:NSMakePoint(x, y)
                                    modifierFlags:(NSEventModifierFlags) (uint32_t) modifier_flags
                                        timestamp:timestamp
                                     windowNumber:window_number
-                                         context:nil
+                                         context:context
                                      eventNumber:event_number
                                       clickCount:click_count
                                         pressure:pressure];
@@ -803,8 +843,7 @@ bare_app_kit_event_add_local_monitor(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 2);
 
   int64_t mask;
-  err = js_get_value_int64(env, argv[0], &mask);
-  assert(err == 0);
+  if (!bare_app_kit__read_int64(env, argv[0], "mask", &mask)) return NULL;
 
   js_value_t *result;
 

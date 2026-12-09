@@ -5,7 +5,7 @@ import EventEmitter from 'bare-events'
 interface AppKitTableColumn extends EventEmitter<{}> {
   readonly identifier: string | null
 
-  title: string | null
+  title: string
 
   width: number
 
@@ -27,7 +27,8 @@ interface AppKitTableColumn extends EventEmitter<{}> {
 }
 
 declare class AppKitTableColumn {
-  constructor(opts?: { identifier?: string })
+  /** `initWithIdentifier:`. */
+  constructor(identifier: string)
 
   static readonly RESIZING_OPTIONS: {
     readonly NONE: number

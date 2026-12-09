@@ -8,13 +8,15 @@ interface AppKitSwitch<
 }
 
 declare class AppKitSwitch<M extends Record<keyof M, unknown[]> = AppKitSwitch.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitSwitch {
   export interface Events {
     change: []
-    willDraw: []
+    viewWillDraw: []
   }
 }
 

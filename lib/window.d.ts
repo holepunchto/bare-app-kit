@@ -11,35 +11,35 @@ import AppKitView = require('./view')
 interface AppKitWindow<
   M extends Record<keyof M, unknown[]> = AppKitWindow.Events
 > extends EventEmitter<M> {
-  title: string | null
+  title: string
 
-  subtitle: string | null
+  subtitle: string
 
-  representedFilename: string | null
+  representedFilename: string
 
   miniwindowTitle: string | null
 
   readonly frameAutosaveName: string | null
 
   get contentView(): AppKitView | null
-  set contentView(value: Wrapper)
+  set contentView(value: Wrapper | null)
 
   get backgroundColor(): AppKitColor | null
-  set backgroundColor(value: Wrapper)
+  set backgroundColor(value: Wrapper | null)
 
   get miniwindowImage(): AppKitImage | null
-  set miniwindowImage(value: Wrapper)
+  set miniwindowImage(value: Wrapper | null)
 
   get toolbar(): AppKitToolbar | null
-  set toolbar(value: Wrapper)
+  set toolbar(value: Wrapper | null)
 
   get appearance(): AppKitAppearance | null
-  set appearance(value: Wrapper)
+  set appearance(value: Wrapper | null)
 
   readonly effectiveAppearance: AppKitAppearance | null
 
   get parentWindow(): AppKitWindow | null
-  set parentWindow(value: Wrapper)
+  set parentWindow(value: Wrapper | null)
 
   readonly attachedSheet: AppKitWindow | null
 
@@ -131,28 +131,28 @@ interface AppKitWindow<
   readonly contentLayoutRect: AppKitView.Rect
 
   get minSize(): AppKitView.Size
-  set minSize(value: Partial<{ width: number; height: number }>)
+  set minSize(value: { width: number; height: number })
 
   get maxSize(): AppKitView.Size
-  set maxSize(value: Partial<{ width: number; height: number }>)
+  set maxSize(value: { width: number; height: number })
 
   get contentMinSize(): AppKitView.Size
-  set contentMinSize(value: Partial<{ width: number; height: number }>)
+  set contentMinSize(value: { width: number; height: number })
 
   get contentMaxSize(): AppKitView.Size
-  set contentMaxSize(value: Partial<{ width: number; height: number }>)
+  set contentMaxSize(value: { width: number; height: number })
 
   get resizeIncrements(): AppKitView.Size
-  set resizeIncrements(value: Partial<{ width: number; height: number }>)
+  set resizeIncrements(value: { width: number; height: number })
 
   get aspectRatio(): AppKitView.Size
-  set aspectRatio(value: Partial<{ width: number; height: number }>)
+  set aspectRatio(value: { width: number; height: number })
 
   get contentResizeIncrements(): AppKitView.Size
-  set contentResizeIncrements(value: Partial<{ width: number; height: number }>)
+  set contentResizeIncrements(value: { width: number; height: number })
 
   get contentAspectRatio(): AppKitView.Size
-  set contentAspectRatio(value: Partial<{ width: number; height: number }>)
+  set contentAspectRatio(value: { width: number; height: number })
 
   center(): this
 
@@ -195,20 +195,20 @@ interface AppKitWindow<
 
   setContentSize(width: number, height: number): this
 
-  makeFirstResponder(view: Wrapper): boolean
+  makeFirstResponder(view: Wrapper | null): boolean
 
   /** Dispatch `event` to the view it is for, without going through the event queue. */
   sendEvent(event: Wrapper): this
 
-  setFrameAutosaveName(name: string | null): boolean
+  setFrameAutosaveName(name: string): boolean
 
-  saveFrameUsingName(name: string | null): this
+  saveFrameUsingName(name: string): this
 
-  setFrameUsingName(name: string | null): boolean
+  setFrameUsingName(name: string): boolean
 
   readonly childWindows: AppKitWindow[]
 
-  addChildWindow(child: Wrapper, ordered?: number): this
+  addChildWindow(child: Wrapper, ordered: number): this
 
   removeChildWindow(child: Wrapper): this
 
@@ -226,14 +226,16 @@ interface AppKitWindow<
 }
 
 declare class AppKitWindow<M extends Record<keyof M, unknown[]> = AppKitWindow.Events> {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    styleMask?: number
-    defer?: boolean
-  })
+  /** `initWithContentRect:styleMask:backing:defer:`. */
+  constructor(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    styleMask: number,
+    backing: number,
+    defer: boolean
+  )
 
   static readonly STYLE_MASK: {
     readonly BORDERLESS: number
@@ -274,13 +276,6 @@ declare class AppKitWindow<M extends Record<keyof M, unknown[]> = AppKitWindow.E
     readonly UNIFIED_COMPACT: number
   }
 
-  static readonly TITLEBAR_SEPARATOR_STYLE: {
-    readonly AUTOMATIC: number
-    readonly NONE: number
-    readonly LINE: number
-    readonly SHADOW: number
-  }
-
   static readonly COLLECTION_BEHAVIOR: {
     readonly DEFAULT: number
     readonly CAN_JOIN_ALL_SPACES: number
@@ -311,7 +306,11 @@ declare class AppKitWindow<M extends Record<keyof M, unknown[]> = AppKitWindow.E
     readonly DISALLOWED: number
   }
 
-  static readonly WINDOW_ORDERING_MODE: {
+  static readonly BACKING_STORE_TYPE: {
+    readonly BUFFERED: number
+  }
+
+  static readonly ORDERING_MODE: {
     readonly ABOVE: number
     readonly BELOW: number
     readonly OUT: number

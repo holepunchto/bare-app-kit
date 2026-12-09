@@ -1,38 +1,24 @@
-import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
-import EventEmitter from 'bare-events'
+import { tag, handle, Handle } from 'bare-foundation-registry'
+import AppKitColor = require('./color')
+import AppKitCursor = require('./cursor')
+import AppKitFont = require('./font')
+import AppKitParagraphStyle = require('./paragraph-style')
 import AppKitView = require('./view')
+import AppKitMutableAttributedString = require('./mutable-attributed-string')
 
-/** An attributed string, as an `NSMutableAttributedString`. */
-interface AppKitAttributedString extends EventEmitter<{}> {
-  readonly string: string | null
+/** An attributed string, as an `NSAttributedString`. */
+interface AppKitAttributedString {
+  readonly string: string
 
   readonly length: number
 
-  attributesAt(location: number): AppKitAttributedString.Attributes
+  attributesAtIndexEffectiveRange(location: number): AppKitAttributedString.Attributes
 
-  setAttributes(
-    attributes: AppKitAttributedString.Attributes,
-    location: number,
-    length: number
-  ): this
+  attributedSubstringFromRange(location: number, length: number): AppKitAttributedString
 
-  addAttributes(
-    attributes: AppKitAttributedString.Attributes,
-    location: number,
-    length: number
-  ): this
+  mutableCopy(): AppKitMutableAttributedString
 
-  removeAttributes(location: number, length: number): this
-
-  append(other: Wrapper): this
-
-  appendString(string: string, attributes?: AppKitAttributedString.Attributes): this
-
-  replaceCharacters(location: number, length: number, string: string | null): this
-
-  substring(location: number, length: number): AppKitAttributedString | null
-
-  boundingRect(width: number, height: number, options: number): AppKitView.Rect
+  boundingRectWithSize(width: number, height: number, options: number): AppKitView.Rect
 
   readonly [tag]: number
 
@@ -40,43 +26,57 @@ interface AppKitAttributedString extends EventEmitter<{}> {
 }
 
 declare class AppKitAttributedString {
-  constructor(opts?: { string?: string; attributes?: AppKitAttributedString.Attributes })
+  /** `initWithString:attributes:`, or `initWithString:` without attributes. */
+  constructor(string: string, attributes?: AppKitAttributedString.Attributes)
 
-  static measure(
-    string: string,
-    attributes: AppKitAttributedString.Attributes,
-    width: number,
-    height: number,
-    options?: number
-  ): AppKitView.Size
-
-  static readonly UNDERLINE_STYLE: {
-    readonly NONE: number
-    readonly SINGLE: number
-    readonly THICK: number
-    readonly DOUBLE: number
-    readonly PATTERN_DOT: number
-    readonly PATTERN_DASH: number
-    readonly BY_WORD: number
-  }
-
-  static readonly STRING_DRAWING_OPTIONS: {
-    readonly USES_LINE_FRAGMENT_ORIGIN: number
-    readonly USES_FONT_LEADING: number
-    readonly USES_DEVICE_METRICS: number
-    readonly TRUNCATES_LAST_VISIBLE_LINE: number
+  /** The attributes that cross, as their `NSAttributedStringKey`. Any other key throws. */
+  static readonly KEY: {
+    readonly FONT: 'NSFont'
+    readonly PARAGRAPH_STYLE: 'NSParagraphStyle'
+    readonly FOREGROUND_COLOR: 'NSColor'
+    readonly BACKGROUND_COLOR: 'NSBackgroundColor'
+    readonly UNDERLINE_COLOR: 'NSUnderlineColor'
+    readonly STRIKETHROUGH_COLOR: 'NSStrikethroughColor'
+    readonly STROKE_COLOR: 'NSStrokeColor'
+    readonly CURSOR: 'NSCursor'
+    readonly LIGATURE: 'NSLigature'
+    readonly KERN: 'NSKern'
+    readonly STRIKETHROUGH_STYLE: 'NSStrikethrough'
+    readonly UNDERLINE_STYLE: 'NSUnderline'
+    readonly STROKE_WIDTH: 'NSStrokeWidth'
+    readonly BASELINE_OFFSET: 'NSBaselineOffset'
+    readonly OBLIQUENESS: 'NSObliqueness'
+    readonly EXPANSION: 'NSExpansion'
+    readonly SUPERSCRIPT: 'NSSuperScript'
+    readonly TOOL_TIP: 'NSToolTip'
+    readonly TEXT_EFFECT: 'NSTextEffect'
+    readonly LINK: 'NSLink'
   }
 }
 
 declare namespace AppKitAttributedString {
   export interface Attributes {
-    font?: import('./font') | null
-    foregroundColor?: import('./color') | null
-    backgroundColor?: import('./color') | null
-    underlineColor?: import('./color') | null
-    strikethroughColor?: import('./color') | null
-    paragraphStyle?: import('./paragraph-style') | null
-    [attribute: string]: unknown
+    NSFont?: AppKitFont | null
+    NSParagraphStyle?: AppKitParagraphStyle | null
+    NSColor?: AppKitColor | null
+    NSBackgroundColor?: AppKitColor | null
+    NSUnderlineColor?: AppKitColor | null
+    NSStrikethroughColor?: AppKitColor | null
+    NSStrokeColor?: AppKitColor | null
+    NSCursor?: AppKitCursor | null
+    NSLigature?: number
+    NSKern?: number
+    NSStrikethrough?: number
+    NSUnderline?: number
+    NSStrokeWidth?: number
+    NSBaselineOffset?: number
+    NSObliqueness?: number
+    NSExpansion?: number
+    NSSuperScript?: number
+    NSToolTip?: string | null
+    NSTextEffect?: string | null
+    /** Read back as a `URL`. */
+    NSLink?: URL | string | null
   }
 }
 

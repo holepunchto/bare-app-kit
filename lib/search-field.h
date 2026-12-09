@@ -15,7 +15,6 @@ enum {
   bare_app_kit_search_field_event_did_end_searching = 1 << 5,
 };
 
-
 @interface BareSearchField : NSSearchField <NSSearchFieldDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -96,20 +95,16 @@ bare_app_kit_search_field_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -320,7 +315,10 @@ bare_app_kit_search_field_recents_autosave_name(js_env_t *env, js_callback_info_
     if (argc == 1) {
       result = bare_app_kit__from_string(env, search_field.recentsAutosaveName);
     } else {
-      search_field.recentsAutosaveName = bare_app_kit__to_string(env, argv[1]);
+      NSString *recents_autosave_name;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "recentsAutosaveName", &recents_autosave_name)) return NULL;
+
+      search_field.recentsAutosaveName = recents_autosave_name;
     }
   }
 
@@ -351,7 +349,10 @@ bare_app_kit_search_field_recent_searches(js_env_t *env, js_callback_info_t *inf
     if (argc == 1) {
       result = bare_app_kit__from_strings(env, search_field.recentSearches);
     } else {
-      search_field.recentSearches = bare_app_kit__to_strings(env, argv[1]);
+      NSArray<NSString *> *recent_searches;
+      if (!bare_app_kit__read_strings(env, argv[1], "recentSearches", &recent_searches)) return NULL;
+
+      search_field.recentSearches = recent_searches;
     }
   }
 

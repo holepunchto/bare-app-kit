@@ -33,7 +33,9 @@ interface AppKitProgressIndicator<
 declare class AppKitProgressIndicator<
   M extends Record<keyof M, unknown[]> = AppKitProgressIndicator.Events
 > {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly STYLE: {
     readonly BAR: number
@@ -43,7 +45,7 @@ declare class AppKitProgressIndicator<
 
 declare namespace AppKitProgressIndicator {
   export interface Events {
-    willDraw: []
+    viewWillDraw: []
   }
 }
 

@@ -11,7 +11,6 @@ enum {
   bare_app_kit_menu_event_did_close = 1 << 1,
 };
 
-
 @interface BareMenu : NSMenu <NSMenuDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -70,7 +69,8 @@ bare_app_kit_menu_init(js_env_t *env, js_callback_info_t *info) {
   js_value_t *result;
 
   @autoreleasepool {
-    NSString *title = bare_app_kit__to_string(env, argv[0]);
+    NSString *title;
+    if (!bare_app_kit__read_string(env, argv[0], "title", &title)) return NULL;
 
     BareMenu *handle = [[[BareMenu alloc] initWithTitle:title] autorelease];
 
@@ -113,7 +113,10 @@ bare_app_kit_menu_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, menu.title);
     } else {
-      menu.title = bare_app_kit__to_string(env, argv[1]);
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      menu.title = title;
     }
   }
 
@@ -462,24 +465,31 @@ static js_value_t *
 bare_app_kit_menu_supermenu(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+  size_t argc = 2;
+  js_value_t *argv[2];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1);
+  assert(argc == 1 || argc == 2);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  js_value_t *result;
+  js_value_t *result = NULL;
 
   @autoreleasepool {
     NSMenu *menu = (__bridge NSMenu *) handle;
 
-    result = bare_foundation_bridge(env, registry, menu.supermenu);
+    if (argc == 1) {
+      result = bare_foundation_bridge(env, registry, menu.supermenu);
+    } else {
+      id supermenu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "supermenu", [NSMenu class], &supermenu)) return NULL;
+
+      menu.supermenu = supermenu;
+    }
   }
 
   return result;
@@ -509,7 +519,10 @@ bare_app_kit_menu_font(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, menu.font);
     } else {
-      menu.font = bare_foundation_to_object(env, registry, argv[1]);
+      id font;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "font", [NSFont class], &font)) return NULL;
+
+      menu.font = font;
     }
   }
 
@@ -560,7 +573,10 @@ bare_app_kit_menu_add_item(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id item = bare_foundation_to_object(env, registry, argv[1]);
+  void *item_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "item", [NSMenuItem class], &item_handle) < 0) return NULL;
+
+  NSMenuItem *item = (__bridge NSMenuItem *) item_handle;
 
   @autoreleasepool {
     NSMenu *menu = (__bridge NSMenu *) handle;
@@ -587,7 +603,10 @@ bare_app_kit_menu_insert_item(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id item = bare_foundation_to_object(env, registry, argv[1]);
+  void *item_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "item", [NSMenuItem class], &item_handle) < 0) return NULL;
+
+  NSMenuItem *item = (__bridge NSMenuItem *) item_handle;
 
   int32_t index;
   if (!bare_app_kit__read_int32(env, argv[2], "index", &index)) return NULL;
@@ -617,7 +636,10 @@ bare_app_kit_menu_remove_item(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id item = bare_foundation_to_object(env, registry, argv[1]);
+  void *item_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "item", [NSMenuItem class], &item_handle) < 0) return NULL;
+
+  NSMenuItem *item = (__bridge NSMenuItem *) item_handle;
 
   @autoreleasepool {
     NSMenu *menu = (__bridge NSMenu *) handle;
@@ -705,7 +727,9 @@ bare_app_kit_menu_item_at_index(js_env_t *env, js_callback_info_t *info) {
   @autoreleasepool {
     NSMenu *menu = (__bridge NSMenu *) handle;
 
-    result = bare_foundation_bridge(env, registry, [menu itemAtIndex:index]);
+    NSMenuItem *item = [menu itemAtIndex:index];
+
+    result = bare_foundation_bridge(env, registry, item);
   }
 
   return result;
@@ -727,7 +751,10 @@ bare_app_kit_menu_index_of_item(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id item = bare_foundation_to_object(env, registry, argv[1]);
+  void *item_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "item", [NSMenuItem class], &item_handle) < 0) return NULL;
+
+  NSMenuItem *item = (__bridge NSMenuItem *) item_handle;
 
   js_value_t *result;
 
@@ -744,24 +771,26 @@ static js_value_t *
 bare_app_kit_menu_pop_up_context_menu(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 3;
+  js_value_t *argv[3];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 2);
+  assert(argc == 3);
 
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+  void *menu;
+  if (bare_foundation_read_type(env, registry, argv[0], "menu", [NSMenu class], &menu) < 0) return NULL;
 
-  id view = bare_foundation_to_object(env, registry, argv[1]);
+  void *event;
+  if (bare_foundation_read_type(env, registry, argv[1], "event", [NSEvent class], &event) < 0) return NULL;
+
+  void *view;
+  if (bare_foundation_read_type(env, registry, argv[2], "view", [NSView class], &view) < 0) return NULL;
 
   @autoreleasepool {
-    NSMenu *menu = (__bridge NSMenu *) handle;
-
-    [NSMenu popUpContextMenu:menu withEvent:[NSApp currentEvent] forView:view];
+    [NSMenu popUpContextMenu:(__bridge NSMenu *) menu withEvent:(__bridge NSEvent *) event forView:(__bridge NSView *) view];
   }
 
   return NULL;
@@ -861,7 +890,8 @@ bare_app_kit_menu_index_of_item_with_title(js_env_t *env, js_callback_info_t *in
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *title = bare_app_kit__to_string(env, argv[1]);
+  NSString *title;
+  if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
 
   js_value_t *result;
 
@@ -908,24 +938,31 @@ static js_value_t *
 bare_app_kit_menu_items(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+  size_t argc = 2;
+  js_value_t *argv[2];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1);
+  assert(argc == 1 || argc == 2);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  js_value_t *result;
+  js_value_t *result = NULL;
 
   @autoreleasepool {
     NSMenu *menu = (__bridge NSMenu *) handle;
 
-    result = bare_app_kit__from_objects(env, registry, menu.itemArray);
+    if (argc == 1) {
+      result = bare_app_kit__from_objects(env, registry, menu.itemArray);
+    } else {
+      NSArray *item_array;
+      if (!bare_app_kit__read_objects(env, registry, argv[1], "itemArray", [NSMenuItem class], &item_array)) return NULL;
+
+      menu.itemArray = item_array;
+    }
   }
 
   return result;

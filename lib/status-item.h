@@ -7,33 +7,6 @@
 #import "bridging.h"
 
 static js_value_t *
-bare_app_kit_status_item_init(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  double length;
-  if (!bare_app_kit__read_double(env, argv[0], "length", &length)) return NULL;
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    NSStatusItem *handle = [[NSStatusBar systemStatusBar] statusItemWithLength:length];
-
-    result = bare_foundation_bridge(env, registry, handle);
-  }
-
-  return result;
-}
-
-static js_value_t *
 bare_app_kit_status_item_length(js_env_t *env, js_callback_info_t *info) {
   int err;
 
@@ -165,7 +138,10 @@ bare_app_kit_status_item_menu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, status_item.menu);
     } else {
-      status_item.menu = bare_foundation_to_object(env, registry, argv[1]);
+      id menu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "menu", [NSMenu class], &menu)) return NULL;
+
+      status_item.menu = menu;
     }
   }
 

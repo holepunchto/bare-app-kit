@@ -8,9 +8,10 @@ import AppKitView = require('./view')
 interface AppKitControl<
   M extends Record<keyof M, unknown[]> = AppKitView.Events
 > extends AppKitView<M> {
-  readonly cell: AppKitCell | null
+  get cell(): AppKitCell | null
+  set cell(value: AppKitCell | null)
 
-  readonly currentEditor: AppKitText | null
+  currentEditor(): AppKitText | null
 
   enabled: boolean
 
@@ -27,9 +28,9 @@ interface AppKitControl<
   /** A `SIZE` constant. */
   controlSize: number
 
-  stringValue: string | null
+  stringValue: string
 
-  get attributedStringValue(): AppKitAttributedString | null
+  get attributedStringValue(): AppKitAttributedString
   set attributedStringValue(value: AppKitAttributedString)
 
   intValue: number
@@ -41,6 +42,8 @@ interface AppKitControl<
   doubleValue: number
 
   sizeToFit(): this
+
+  sizeThatFits(width: number, height: number): AppKitView.Size
 
   performClick(): this
 
@@ -56,7 +59,7 @@ interface AppKitControl<
 }
 
 declare class AppKitControl<M extends Record<keyof M, unknown[]> = AppKitView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  protected constructor()
 
   static readonly SIZE: {
     readonly REGULAR: number
@@ -71,21 +74,16 @@ declare class AppKitControl<M extends Record<keyof M, unknown[]> = AppKitView.Ev
     readonly ON: number
   }
 
-  static readonly TEXT_ALIGNMENT: {
-    readonly LEFT: number
-    readonly RIGHT: number
-    readonly CENTER: number
-    readonly JUSTIFIED: number
-    readonly NATURAL: number
-  }
-
-  static readonly LINE_BREAK_MODE: {
-    readonly WORD_WRAPPING: number
-    readonly CHAR_WRAPPING: number
-    readonly CLIPPING: number
-    readonly TRUNCATING_HEAD: number
-    readonly TRUNCATING_TAIL: number
-    readonly TRUNCATING_MIDDLE: number
+  static readonly CELL_IMAGE_POSITION: {
+    readonly NO_IMAGE: number
+    readonly IMAGE_ONLY: number
+    readonly IMAGE_LEFT: number
+    readonly IMAGE_RIGHT: number
+    readonly IMAGE_BELOW: number
+    readonly IMAGE_ABOVE: number
+    readonly IMAGE_OVERLAPS: number
+    readonly IMAGE_LEADING: number
+    readonly IMAGE_TRAILING: number
   }
 }
 

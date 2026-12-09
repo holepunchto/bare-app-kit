@@ -54,7 +54,10 @@ bare_app_kit_tab_view_item_label(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, tab_view_item.label);
     } else {
-      tab_view_item.label = bare_app_kit__to_string(env, argv[1]);
+      NSString *label;
+      if (!bare_app_kit__read_string(env, argv[1], "label", &label)) return NULL;
+
+      tab_view_item.label = label;
     }
   }
 
@@ -85,7 +88,10 @@ bare_app_kit_tab_view_item_tool_tip(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, tab_view_item.toolTip);
     } else {
-      tab_view_item.toolTip = bare_app_kit__to_string(env, argv[1]);
+      NSString *tool_tip;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "toolTip", &tool_tip)) return NULL;
+
+      tab_view_item.toolTip = tool_tip;
     }
   }
 
@@ -116,7 +122,10 @@ bare_app_kit_tab_view_item_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, tab_view_item.view);
     } else {
-      tab_view_item.view = bare_foundation_to_object(env, registry, argv[1]);
+      id view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "view", [NSView class], &view)) return NULL;
+
+      tab_view_item.view = view;
     }
   }
 
@@ -147,7 +156,10 @@ bare_app_kit_tab_view_item_image(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, tab_view_item.image);
     } else {
-      tab_view_item.image = bare_foundation_to_object(env, registry, argv[1]);
+      id image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "image", [NSImage class], &image)) return NULL;
+
+      tab_view_item.image = image;
     }
   }
 

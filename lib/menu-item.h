@@ -10,7 +10,6 @@ enum {
   bare_app_kit_menu_item_event_click = 1 << 0,
 };
 
-
 @interface BareMenuItem : NSMenuItem <BareEventTarget> {
 @public
   js_env_t *env;
@@ -63,11 +62,14 @@ bare_app_kit_menu_item_init(js_env_t *env, js_callback_info_t *info) {
   js_value_t *result;
 
   @autoreleasepool {
-    NSString *title = bare_app_kit__to_string(env, argv[0]);
+    NSString *title;
+    if (!bare_app_kit__read_string(env, argv[0], "title", &title)) return NULL;
 
-    NSString *key_equivalent = bare_app_kit__to_string(env, argv[1]);
+    NSString *key_equivalent;
+    if (!bare_app_kit__read_string(env, argv[1], "keyEquivalent", &key_equivalent)) return NULL;
 
-    NSString *selector = bare_app_kit__to_string(env, argv[2]);
+    NSString *selector;
+    if (!bare_app_kit__read_string(env, argv[2], "selector", &selector)) return NULL;
 
     // An item with a selector gets no target, so it goes down the responder
     // chain to whatever can perform it, and the menu enables and disables it by
@@ -115,7 +117,10 @@ bare_app_kit_menu_item_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, menu_item.title);
     } else {
-      menu_item.title = bare_app_kit__to_string(env, argv[1]);
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      menu_item.title = title;
     }
   }
 
@@ -362,7 +367,10 @@ bare_app_kit_menu_item_tool_tip(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, menu_item.toolTip);
     } else {
-      menu_item.toolTip = bare_app_kit__to_string(env, argv[1]);
+      NSString *tool_tip;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "toolTip", &tool_tip)) return NULL;
+
+      menu_item.toolTip = tool_tip;
     }
   }
 
@@ -447,7 +455,10 @@ bare_app_kit_menu_item_key_equivalent(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, menu_item.keyEquivalent);
     } else {
-      menu_item.keyEquivalent = bare_app_kit__to_string(env, argv[1]);
+      NSString *key_equivalent;
+      if (!bare_app_kit__read_string(env, argv[1], "keyEquivalent", &key_equivalent)) return NULL;
+
+      menu_item.keyEquivalent = key_equivalent;
     }
   }
 
@@ -532,7 +543,10 @@ bare_app_kit_menu_item_image(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, menu_item.image);
     } else {
-      menu_item.image = bare_foundation_to_object(env, registry, argv[1]);
+      id image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "image", [NSImage class], &image)) return NULL;
+
+      menu_item.image = image;
     }
   }
 
@@ -563,7 +577,10 @@ bare_app_kit_menu_item_submenu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, menu_item.submenu);
     } else {
-      menu_item.submenu = bare_foundation_to_object(env, registry, argv[1]);
+      id submenu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "submenu", [NSMenu class], &submenu)) return NULL;
+
+      menu_item.submenu = submenu;
     }
   }
 
@@ -594,7 +611,10 @@ bare_app_kit_menu_item_attributed_title(js_env_t *env, js_callback_info_t *info)
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, menu_item.attributedTitle);
     } else {
-      menu_item.attributedTitle = bare_foundation_to_object(env, registry, argv[1]);
+      id attributed_title;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "attributedTitle", [NSAttributedString class], &attributed_title)) return NULL;
+
+      menu_item.attributedTitle = attributed_title;
     }
   }
 

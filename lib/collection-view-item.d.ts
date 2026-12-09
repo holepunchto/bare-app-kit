@@ -6,7 +6,7 @@ import AppKitView = require('./view')
 
 /** A collection view item, as an `NSCollectionViewItem`. */
 interface AppKitCollectionViewItem extends EventEmitter<{}> {
-  get view(): AppKitView | null
+  get view(): AppKitView
   set view(value: Wrapper)
 
   selected: boolean
@@ -15,10 +15,10 @@ interface AppKitCollectionViewItem extends EventEmitter<{}> {
   highlightState: number
 
   get imageView(): AppKitImageView | null
-  set imageView(value: Wrapper)
+  set imageView(value: Wrapper | null)
 
   get textField(): AppKitTextField | null
-  set textField(value: Wrapper)
+  set textField(value: Wrapper | null)
 
   readonly [tag]: number
 

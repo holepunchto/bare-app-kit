@@ -10,10 +10,10 @@ interface AppKitTabView<
   /** A `TYPE` constant. */
   tabViewType: number
 
-  /** A `POSITION` constant. */
+  /** A `TAB_POSITION` constant. */
   tabPosition: number
 
-  get font(): AppKitFont | null
+  get font(): AppKitFont
   set font(value: Wrapper)
 
   readonly numberOfTabViewItems: number
@@ -31,11 +31,9 @@ interface AppKitTabView<
 
   readonly minimumSize: AppKitView.Size
 
-  readonly indexOfSelectedTabViewItem: number
-
   selectTabViewItemAtIndex(index: number): this
 
-  readonly tabViewItems: AppKitTabViewItem[]
+  tabViewItems: AppKitTabViewItem[]
 
   readonly selectedTabViewItem: AppKitTabViewItem | null
 
@@ -49,7 +47,9 @@ interface AppKitTabView<
 }
 
 declare class AppKitTabView<M extends Record<keyof M, unknown[]> = AppKitTabView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly TYPE: {
     readonly TOP_TABS_BEZEL_BORDER: number
@@ -61,7 +61,7 @@ declare class AppKitTabView<M extends Record<keyof M, unknown[]> = AppKitTabView
     readonly NO_TABS_NO_BORDER: number
   }
 
-  static readonly POSITION: {
+  static readonly TAB_POSITION: {
     readonly NONE: number
     readonly TOP: number
     readonly LEFT: number
@@ -72,7 +72,7 @@ declare class AppKitTabView<M extends Record<keyof M, unknown[]> = AppKitTabView
 
 declare namespace AppKitTabView {
   export interface Events {
-    didSelect: []
+    didSelectTabViewItem: [item: AppKitTabViewItem]
   }
 }
 

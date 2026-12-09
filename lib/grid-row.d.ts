@@ -19,7 +19,7 @@ interface AppKitGridRow {
 
   cellAtIndex(index: number): AppKitGridCell | null
 
-  mergeCells(index: number, count: number): this
+  mergeCellsInRange(location: number, length: number): this
 
   readonly [tag]: number
 
@@ -28,6 +28,13 @@ interface AppKitGridRow {
 
 declare class AppKitGridRow {
   protected constructor()
+
+  static readonly ALIGNMENT: {
+    readonly INHERITED: number
+    readonly NONE: number
+    readonly FIRST_BASELINE: number
+    readonly LAST_BASELINE: number
+  }
 }
 
 export = AppKitGridRow

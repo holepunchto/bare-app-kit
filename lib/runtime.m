@@ -1,10 +1,10 @@
 #import <assert.h>
 #import <bare.h>
-#import <stdbool.h>
 #import <js.h>
 #import <path.h>
 #import <rlimit.h>
 #import <signal.h>
+#import <stdbool.h>
 #import <unistd.h>
 #import <uv.h>
 
@@ -189,10 +189,10 @@ bare__terminate(void) {
   if (exit_code != 0) _exit(exit_code);
 }
 
-// The answer to `applicationShouldTerminateAfterLastWindowClosed:`, which is
-// the application's to decide. An application that replaces its window, as one
-// being refreshed does, would otherwise quit while it has none.
-bool bare_native_terminates_after_last_window_closed = true;
+// The answers of the application, set by the binding while it has them. Once
+// Bare has exited nothing can answer, so AppKit's own answers apply.
+NSApplicationTerminateReply (*bare_native_should_terminate)(void) = NULL;
+BOOL (*bare_native_should_terminate_after_last_window_closed)(void) = NULL;
 
 @interface BareApp : NSApplication <NSApplicationDelegate>
 
@@ -209,7 +209,15 @@ bool bare_native_terminates_after_last_window_closed = true;
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender {
-  return bare_native_terminates_after_last_window_closed;
+  if (bare__exited || bare_native_should_terminate_after_last_window_closed == NULL) return NO;
+
+  return bare_native_should_terminate_after_last_window_closed();
+}
+
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender {
+  if (bare__exited || bare_native_should_terminate == NULL) return NSTerminateNow;
+
+  return bare_native_should_terminate();
 }
 
 @end

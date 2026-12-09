@@ -6,73 +6,18 @@
 
 #import "bridging.h"
 
-enum {
-  bare_app_kit_alert_event_response = 1 << 0,
-};
-
-
-@interface BareAlert : NSAlert <BareEventTarget> {
-@public
-  js_env_t *env;
-  js_ref_t *ctx;
-  int32_t mask;
-}
-
-@end
-
-@implementation BareAlert
-
-- (void)dealloc {
-  int err;
-
-  err = js_delete_reference(env, ctx);
-  assert(err == 0);
-
-  [super dealloc];
-}
-
-- (int32_t)eventMask {
-  return mask;
-}
-
-- (void)setEventMask:(int32_t)value {
-  mask = value;
-}
-
-- (void)onResponse:(NSModalResponse)response {
-  if ((mask & bare_app_kit_alert_event_response) == 0) return;
-
-  bare_app_kit__emit_int32(env, ctx, "_onresponse", (int32_t) response);
-}
-
-@end
-
 static js_value_t *
 bare_app_kit_alert_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
-
   bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &registry);
   assert(err == 0);
-
-  assert(argc == 1);
 
   js_value_t *result;
 
   @autoreleasepool {
-    BareAlert *handle = [[[BareAlert alloc] init] autorelease];
-
-    result = bare_foundation_bridge(env, registry, handle);
-
-    handle->env = env;
-
-    // Weak, so the native object does not keep its own wrapper alive. Events
-    // are dropped once the wrapper is collected.
-    err = js_create_reference(env, argv[0], 0, &handle->ctx);
-    assert(err == 0);
+    result = bare_foundation_bridge(env, registry, [[[NSAlert alloc] init] autorelease]);
   }
 
   return result;
@@ -102,7 +47,10 @@ bare_app_kit_alert_message_text(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, alert.messageText);
     } else {
-      alert.messageText = bare_app_kit__to_string(env, argv[1]);
+      NSString *message_text;
+      if (!bare_app_kit__read_string(env, argv[1], "messageText", &message_text)) return NULL;
+
+      alert.messageText = message_text;
     }
   }
 
@@ -133,7 +81,10 @@ bare_app_kit_alert_informative_text(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, alert.informativeText);
     } else {
-      alert.informativeText = bare_app_kit__to_string(env, argv[1]);
+      NSString *informative_text;
+      if (!bare_app_kit__read_string(env, argv[1], "informativeText", &informative_text)) return NULL;
+
+      alert.informativeText = informative_text;
     }
   }
 
@@ -326,7 +277,10 @@ bare_app_kit_alert_help_anchor(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, alert.helpAnchor);
     } else {
-      alert.helpAnchor = bare_app_kit__to_string(env, argv[1]);
+      NSString *help_anchor;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "helpAnchor", &help_anchor)) return NULL;
+
+      alert.helpAnchor = help_anchor;
     }
   }
 
@@ -357,7 +311,10 @@ bare_app_kit_alert_icon(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, alert.icon);
     } else {
-      alert.icon = bare_foundation_to_object(env, registry, argv[1]);
+      id icon;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "icon", [NSImage class], &icon)) return NULL;
+
+      alert.icon = icon;
     }
   }
 
@@ -388,7 +345,10 @@ bare_app_kit_alert_accessory_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, alert.accessoryView);
     } else {
-      alert.accessoryView = bare_foundation_to_object(env, registry, argv[1]);
+      id accessory_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "accessoryView", [NSView class], &accessory_view)) return NULL;
+
+      alert.accessoryView = accessory_view;
     }
   }
 
@@ -465,7 +425,8 @@ bare_app_kit_alert_add_button_with_title(js_env_t *env, js_callback_info_t *info
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *title = bare_app_kit__to_string(env, argv[1]);
+  NSString *title;
+  if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
 
   js_value_t *result;
 
@@ -507,27 +468,34 @@ bare_app_kit_alert_run_modal(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
-bare_app_kit_alert_begin_sheet_modal(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_alert_begin_sheet_modal_for_window(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 3;
+  js_value_t *argv[3];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 2);
+  assert(argc == 3);
 
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+  void *alert;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &alert) < 0) return NULL;
 
-  id parent = bare_foundation_to_object(env, registry, argv[1]);
+  void *window;
+  if (bare_foundation_read_type(env, registry, argv[1], "sheetWindow", [NSWindow class], &window) < 0) return NULL;
+
+  js_ref_t *completion = bare_app_kit__completion(env, argv[2]);
 
   @autoreleasepool {
-    BareAlert *alert = (__bridge BareAlert *) handle;
-
-    [alert beginSheetModalForWindow:parent completionHandler:^(NSModalResponse response) { [alert onResponse:response]; }];
+    [(__bridge NSAlert *) alert beginSheetModalForWindow:(__bridge NSWindow *) window
+                                       completionHandler:^(NSModalResponse response) {
+                                         bare_app_kit__complete(env, completion, 1, ^(js_value_t *argv[]) {
+                                           int err = js_create_int64(env, response, &argv[0]);
+                                           assert(err == 0);
+                                         });
+                                       }];
   }
 
   return NULL;

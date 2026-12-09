@@ -207,8 +207,7 @@ bare_app_kit_control_tag(js_env_t *env, js_callback_info_t *info) {
       assert(err == 0);
     } else {
       int64_t tag;
-      err = js_get_value_int64(env, argv[1], &tag);
-      assert(err == 0);
+      if (!bare_app_kit__read_int64(env, argv[1], "tag", &tag)) return NULL;
 
       control.tag = tag;
     }
@@ -276,7 +275,10 @@ bare_app_kit_control_string_value(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, control.stringValue);
     } else {
-      control.stringValue = bare_app_kit__to_string(env, argv[1]);
+      NSString *string_value;
+      if (!bare_app_kit__read_string(env, argv[1], "stringValue", &string_value)) return NULL;
+
+      control.stringValue = string_value;
     }
   }
 
@@ -344,8 +346,7 @@ bare_app_kit_control_integer_value(js_env_t *env, js_callback_info_t *info) {
       assert(err == 0);
     } else {
       int64_t value;
-      err = js_get_value_int64(env, argv[1], &value);
-      assert(err == 0);
+      if (!bare_app_kit__read_int64(env, argv[1], "value", &value)) return NULL;
 
       control.integerValue = value;
     }
@@ -498,7 +499,10 @@ bare_app_kit_control_font(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, control.font);
     } else {
-      control.font = bare_foundation_to_object(env, registry, argv[1]);
+      id font;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "font", [NSFont class], &font)) return NULL;
+
+      control.font = font;
     }
   }
 
@@ -529,7 +533,10 @@ bare_app_kit_control_attributed_string_value(js_env_t *env, js_callback_info_t *
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, control.attributedStringValue);
     } else {
-      control.attributedStringValue = bare_foundation_to_object(env, registry, argv[1]);
+      id attributed_string_value;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "attributedStringValue", [NSAttributedString class], &attributed_string_value)) return NULL;
+
+      control.attributedStringValue = attributed_string_value;
     }
   }
 
@@ -729,27 +736,67 @@ bare_app_kit_control_current_editor(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
-bare_app_kit_control_cell(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_control_size_that_fits(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+  size_t argc = 3;
+  js_value_t *argv[3];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1);
+  assert(argc == 3);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  double width;
+  if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
+
+  double height;
+  if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
   js_value_t *result;
 
   @autoreleasepool {
     NSControl *control = (__bridge NSControl *) handle;
 
-    result = bare_foundation_bridge(env, registry, control.cell);
+    result = bare_app_kit__from_size(env, [control sizeThatFits:NSMakeSize(width, height)]);
+  }
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_control_cell(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1 || argc == 2);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result = NULL;
+
+  @autoreleasepool {
+    NSControl *control = (__bridge NSControl *) handle;
+
+    if (argc == 1) {
+      result = bare_foundation_bridge(env, registry, control.cell);
+    } else {
+      id cell;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "cell", [NSCell class], &cell)) return NULL;
+
+      control.cell = cell;
+    }
   }
 
   return result;

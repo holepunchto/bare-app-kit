@@ -10,24 +10,23 @@ interface AppKitToolbarItemGroup extends AppKitToolbarItem<AppKitToolbarItem.Eve
 
   selectedIndex: number
 
-  readonly subitems: AppKitToolbarItem[]
-
-  setSubitems(items: AppKitToolbarItem[]): this
+  subitems: AppKitToolbarItem[]
 }
 
 declare class AppKitToolbarItemGroup {
-  constructor(opts?: { identifier?: string })
+  /** `initWithItemIdentifier:`. */
+  constructor(identifier: string)
 
   static readonly SELECTION_MODE: {
-    readonly SELECT_ONE: string
-    readonly SELECT_ANY: string
-    readonly MOMENTARY: string
+    readonly SELECT_ONE: number
+    readonly SELECT_ANY: number
+    readonly MOMENTARY: number
   }
 
   static readonly CONTROL_REPRESENTATION: {
-    readonly AUTOMATIC: string
-    readonly EXPANDED: string
-    readonly COLLAPSED: string
+    readonly AUTOMATIC: number
+    readonly EXPANDED: number
+    readonly COLLAPSED: number
   }
 }
 

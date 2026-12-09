@@ -1,17 +1,14 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
-import EventEmitter from 'bare-events'
 import AppKitButton = require('./button')
 import AppKitImage = require('./image')
 import AppKitView = require('./view')
 import AppKitWindow = require('./window')
 
 /** An alert, as an `NSAlert`. */
-interface AppKitAlert<
-  M extends Record<keyof M, unknown[]> = AppKitAlert.Events
-> extends EventEmitter<M> {
-  messageText: string | null
+interface AppKitAlert {
+  messageText: string
 
-  informativeText: string | null
+  informativeText: string
 
   /** A `STYLE` constant. */
   alertStyle: number
@@ -23,10 +20,10 @@ interface AppKitAlert<
   helpAnchor: string | null
 
   get icon(): AppKitImage | null
-  set icon(value: Wrapper)
+  set icon(value: Wrapper | null)
 
   get accessoryView(): AppKitView | null
-  set accessoryView(value: Wrapper)
+  set accessoryView(value: Wrapper | null)
 
   readonly suppressionButton: AppKitButton | null
 
@@ -34,7 +31,10 @@ interface AppKitAlert<
 
   runModal(): number
 
-  beginSheetModal(parent: Wrapper): this
+  beginSheetModalForWindow(
+    sheetWindow: AppKitWindow,
+    handler: ((returnCode: number) => void) | null
+  ): this
 
   readonly buttons: AppKitButton[]
 
@@ -45,30 +45,13 @@ interface AppKitAlert<
   readonly [handle]: Handle
 }
 
-declare class AppKitAlert<M extends Record<keyof M, unknown[]> = AppKitAlert.Events> {
+declare class AppKitAlert {
   constructor()
 
   static readonly STYLE: {
     readonly WARNING: number
     readonly INFORMATIONAL: number
     readonly CRITICAL: number
-  }
-
-  static readonly MODAL_RESPONSE: {
-    readonly OK: number
-    readonly CANCEL: number
-    readonly STOP: number
-    readonly ABORT: number
-    readonly CONTINUE: number
-    readonly FIRST_BUTTON: number
-    readonly SECOND_BUTTON: number
-    readonly THIRD_BUTTON: number
-  }
-}
-
-declare namespace AppKitAlert {
-  export interface Events {
-    response: [response: number]
   }
 }
 

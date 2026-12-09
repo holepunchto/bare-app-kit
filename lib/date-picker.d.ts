@@ -6,7 +6,7 @@ import AppKitControl = require('./control')
 interface AppKitDatePicker<
   M extends Record<keyof M, unknown[]> = AppKitDatePicker.Events
 > extends AppKitControl<M> {
-  dateValue: Date | null
+  dateValue: Date
 
   minDate: Date | null
 
@@ -28,12 +28,14 @@ interface AppKitDatePicker<
 
   bezeled: boolean
 
-  get textColor(): AppKitColor | null
+  get textColor(): AppKitColor
   set textColor(value: Wrapper)
 }
 
 declare class AppKitDatePicker<M extends Record<keyof M, unknown[]> = AppKitDatePicker.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly STYLE: {
     readonly TEXT_FIELD_AND_STEPPER: number

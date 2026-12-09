@@ -1,9 +1,9 @@
 const { test } = require('bare-tap')
-const { Button, View } = require('..')
-const { open, Pointer } = require('./helpers')
+const { Button, Event, View, Window } = require('..')
+const { open, at, Pointer } = require('./helpers')
 
 test('sets the frame and bounds', (t) => {
-  const view = new View({ x: 10, y: 20, width: 30, height: 40 })
+  const view = new View(10, 20, 30, 40)
 
   t.deepStrictEqual(view.frame, { x: 10, y: 20, width: 30, height: 40 }, 'initial frame')
   t.deepStrictEqual(view.bounds, { x: 0, y: 0, width: 30, height: 40 }, 'initial bounds')
@@ -48,14 +48,30 @@ test('orders subviews', (t) => {
   const c = new View()
 
   parent.addSubview(a)
-  parent.addSubview(b, View.WINDOW_ORDERING_MODE.BELOW, a)
-  parent.addSubview(c, View.WINDOW_ORDERING_MODE.ABOVE, b)
+  parent.addSubview(b, Window.ORDERING_MODE.BELOW, a)
+  parent.addSubview(c, Window.ORDERING_MODE.ABOVE, b)
 
   const subviews = parent.subviews
 
   t.ok(subviews[0] === b, 'below')
   t.ok(subviews[1] === c, 'above the one below')
   t.ok(subviews[2] === a, 'top')
+})
+
+test('replaces the subviews', (t) => {
+  const parent = new View()
+  const other = new View()
+  const a = new View()
+  const b = new View()
+
+  parent.addSubview(a)
+  other.addSubview(b)
+
+  parent.subviews = [b]
+
+  t.equal(a.superview, null, 'removed')
+  t.ok(b.superview === parent, 'moved')
+  t.deepStrictEqual(other.subviews, [], 'taken from its superview')
 })
 
 test('moves a view to another superview', (t) => {
@@ -86,8 +102,8 @@ test('reports hidden ancestors', (t) => {
 })
 
 test('converts points between views', (t) => {
-  const parent = new View({ width: 200, height: 200 })
-  const child = new View({ x: 30, y: 40, width: 50, height: 50 })
+  const parent = new View(0, 0, 200, 200)
+  const child = new View(30, 40, 50, 50)
 
   parent.addSubview(child)
 
@@ -96,14 +112,17 @@ test('converts points between views', (t) => {
 })
 
 test('converts points in a flipped view', (t) => {
-  const parent = new View({ width: 200, height: 200 })
-  const child = new View({ x: 30, y: 40, width: 50, height: 50 })
+  class Flipped extends View {
+    get flipped() {
+      return true
+    }
+  }
 
-  child.flipped = true
+  const parent = new View(0, 0, 200, 200)
+  const child = new Flipped(30, 40, 50, 50)
 
   parent.addSubview(child)
 
-  t.equal(child.flipped, true, 'flipped')
   t.deepStrictEqual(child.convertPointToView(5, 5, parent), { x: 35, y: 85 })
 })
 
@@ -111,24 +130,85 @@ test('hit tests the wrapper of a subview', (t) => {
   const window = open(t, 300, 200)
   const content = window.contentView
 
-  const button = new Button({ x: 10, y: 10, width: 100, height: 30 })
-  const overlay = new View({ x: 0, y: 0, width: 300, height: 100 })
+  const button = new Button()
+
+  button.frame = { x: 10, y: 10, width: 100, height: 30 }
 
   content.addSubview(button)
 
   t.ok(content.hitTest(50, 20) === button, 'the button')
   t.ok(content.hitTest(200, 150) === content, 'the content view')
+})
 
+test('a view that overrides hit testing takes clicks and hit tests alike', (t) => {
+  class Overlay extends View {
+    hitTest(x, y) {
+      return null
+    }
+  }
+
+  const window = open(t, 300, 200)
+  const content = window.contentView
+  const below = new View(0, 0, 300, 100)
+  const overlay = new Overlay(0, 0, 300, 100)
+
+  content.addSubview(below)
   content.addSubview(overlay)
 
-  t.ok(content.hitTest(50, 20) === overlay, 'an overlay')
+  const clicked = []
 
-  overlay.hitTestable = false
+  below.on('mouseDown', () => clicked.push('below'))
+  overlay.on('mouseDown', () => clicked.push('overlay'))
 
-  t.ok(content.hitTest(50, 20) === button, 'through an untestable overlay')
-  t.throws(() => {
-    button.hitTestable = false
-  }, 'only on a plain view')
+  const { x, y } = below.convertPointToView(50, 50, null)
+
+  window.sendEvent(
+    Event.mouseEventWithType(
+      Event.TYPE.LEFT_MOUSE_DOWN,
+      x,
+      y,
+      0,
+      0,
+      window.windowNumber,
+      null,
+      0,
+      1,
+      1
+    )
+  )
+
+  t.deepStrictEqual(clicked, ['below'], 'a click goes through')
+  t.ok(content.hitTest(x, y) === below, 'and so does a hit test')
+})
+
+test('an override reaches the hit test of AppKit through super', (t) => {
+  let calls = 0
+
+  class Counted extends View {
+    hitTest(x, y) {
+      calls++
+
+      return super.hitTest(x, y)
+    }
+  }
+
+  const parent = new View(0, 0, 200, 200)
+  const child = new Counted(10, 10, 50, 50)
+
+  parent.addSubview(child)
+
+  t.ok(parent.hitTest(20, 20) === child)
+  t.equal(calls, 1, 'once')
+})
+
+test('only a plain view can override', (t) => {
+  class Untargetable extends Button {
+    hitTest() {
+      return null
+    }
+  }
+
+  t.throws(() => new Untargetable(), TypeError)
 })
 
 test('knows its window', (t) => {
@@ -167,15 +247,15 @@ test('drags across a view with the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const view = new View({ x: 30, y: 40, width: 100, height: 80 })
+  const view = new View(30, 40, 100, 80)
 
   window.contentView.addSubview(view)
 
   const events = []
 
-  view.on('mouseDown', ({ x, y }) => events.push(['down', x, y]))
-  view.on('mouseDragged', ({ x, y }) => events.push(['drag', x, y]))
-  view.on('mouseUp', ({ x, y }) => events.push(['up', x, y]))
+  view.on('mouseDown', (event) => events.push(['down', ...at(view, event)]))
+  view.on('mouseDragged', (event) => events.push(['drag', ...at(view, event)]))
+  view.on('mouseUp', (event) => events.push(['up', ...at(view, event)]))
 
   await pointer.down(view, 10, 10)
   await pointer.move(view, 50, 40)

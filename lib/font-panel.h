@@ -108,7 +108,10 @@ bare_app_kit_font_panel_accessory_view(js_env_t *env, js_callback_info_t *info) 
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, font_panel.accessoryView);
     } else {
-      font_panel.accessoryView = bare_foundation_to_object(env, registry, argv[1]);
+      id accessory_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "accessoryView", [NSView class], &accessory_view)) return NULL;
+
+      font_panel.accessoryView = accessory_view;
     }
   }
 
@@ -131,7 +134,10 @@ bare_app_kit_font_panel_set_panel_font(js_env_t *env, js_callback_info_t *info) 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id font = bare_foundation_to_object(env, registry, argv[1]);
+  void *font_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "font", [NSFont class], &font_handle) < 0) return NULL;
+
+  NSFont *font = (__bridge NSFont *) font_handle;
 
   bool multiple;
   if (!bare_app_kit__read_bool(env, argv[2], "multiple", &multiple)) return NULL;

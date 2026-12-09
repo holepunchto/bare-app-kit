@@ -9,7 +9,9 @@ const {
   Slider,
   Stepper,
   Switch,
-  TextField
+  TextField,
+  TextView,
+  LINE_BREAK_MODE
 } = require('..')
 const { open, shown, Pointer } = require('./helpers')
 
@@ -34,7 +36,7 @@ test('clicks a button with the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const button = new Button({ x: 30, y: 40, width: 100, height: 30 })
+  const button = new Button(30, 40, 100, 30)
 
   window.contentView.addSubview(button)
 
@@ -70,7 +72,7 @@ test('does not click a disabled button with the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const button = new Button({ x: 30, y: 40, width: 100, height: 30 })
+  const button = new Button(30, 40, 100, 30)
 
   button.enabled = false
 
@@ -113,7 +115,7 @@ test('checks a check box with the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const button = new Button({ x: 30, y: 40, width: 100, height: 30 })
+  const button = new Button(30, 40, 100, 30)
 
   button.setButtonType(Button.TYPE.SWITCH)
   button.title = 'Check'
@@ -178,15 +180,17 @@ test('sets an attributed placeholder of a text field', (t) => {
   const field = new TextField()
   const color = Color.systemRedColor
 
-  field.placeholderAttributedString = new AttributedString({
-    string: 'Name',
-    attributes: { foregroundColor: color }
+  field.placeholderAttributedString = new AttributedString('Name', {
+    [AttributedString.KEY.FOREGROUND_COLOR]: color
   })
 
   const placeholder = field.placeholderAttributedString
 
   t.equal(placeholder.string, 'Name', 'string')
-  t.ok(placeholder.attributesAt(0).foregroundColor === color, 'colour')
+  t.ok(
+    placeholder.attributesAtIndexEffectiveRange(0)[AttributedString.KEY.FOREGROUND_COLOR] === color,
+    'colour'
+  )
 })
 
 test('focuses a text field with the pointer', async (t) => {
@@ -195,7 +199,7 @@ test('focuses a text field with the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const field = new TextField({ x: 30, y: 40, width: 200, height: 24 })
+  const field = new TextField(30, 40, 200, 24)
 
   window.contentView.addSubview(field)
 
@@ -222,6 +226,21 @@ test('grows a label with its text', (t) => {
   field.stringValue = 'A much longer string'
 
   t.ok(field.intrinsicContentSize.width > short)
+})
+
+test('fits a wrapping label to a width', (t) => {
+  const field = new TextField()
+  field.bezeled = false
+  field.editable = false
+  field.lineBreakMode = LINE_BREAK_MODE.WORD_WRAPPING
+  field.maximumNumberOfLines = 0
+  field.stringValue = 'A label long enough to wrap onto more than one line'
+
+  const wide = field.sizeThatFits(1000, 1000)
+  const narrow = field.sizeThatFits(100, 1000)
+
+  t.ok(narrow.width <= 100, 'within the width')
+  t.ok(narrow.height > wide.height, 'by wrapping')
 })
 
 test('clamps the value of a slider', (t) => {
@@ -265,7 +284,7 @@ test('moves a slider to the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const slider = new Slider({ x: 30, y: 40, width: 200, height: 24 })
+  const slider = new Slider(30, 40, 200, 24)
 
   slider.minValue = 0
   slider.maxValue = 100
@@ -309,7 +328,7 @@ test('steps a stepper with the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const stepper = new Stepper({ x: 30, y: 40 })
+  const stepper = new Stepper(30, 40, 0, 0)
 
   stepper.minValue = 0
   stepper.maxValue = 10
@@ -356,7 +375,7 @@ test('toggles a switch with the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const control = new Switch({ x: 30, y: 40 })
+  const control = new Switch(30, 40, 0, 0)
 
   control.sizeToFit()
 
@@ -379,7 +398,7 @@ test('labels and selects segments', (t) => {
 
   control.segmentCount = 3
 
-  for (let i = 0; i < 3; i++) control.setLabelForSegment(`Segment ${i}`, i)
+  for (let i = 0; i < 3; i++) control.setLabel(`Segment ${i}`, i)
 
   t.equal(control.segmentCount, 3, 'count')
   t.equal(control.labelForSegment(1), 'Segment 1', 'label')
@@ -388,13 +407,13 @@ test('labels and selects segments', (t) => {
   control.selectedSegment = 2
 
   t.equal(control.selectedSegment, 2, 'selected')
-  t.equal(control.selectedForSegment(2), true, 'segment knows it is selected')
+  t.equal(control.isSelectedForSegment(2), true, 'segment knows it is selected')
 
-  control.setEnabledForSegment(false, 0)
+  control.setEnabled(false, 0)
 
-  t.equal(control.enabledForSegment(0), false, 'disabled segment')
+  t.equal(control.isEnabledForSegment(0), false, 'disabled segment')
 
-  control.setTagForSegment(42, 1)
+  control.setTag(42, 1)
 
   t.equal(control.tagForSegment(1), 42, 'tag')
 })
@@ -405,13 +424,13 @@ test('selects a segment with the pointer', async (t) => {
 
   t.teardown(() => pointer.destroy())
 
-  const control = new SegmentedControl({ x: 30, y: 40 })
+  const control = new SegmentedControl(30, 40, 0, 0)
 
   control.segmentCount = 3
 
   for (let i = 0; i < 3; i++) {
-    control.setLabelForSegment(`Segment ${i}`, i)
-    control.setWidthForSegment(60, i)
+    control.setLabel(`Segment ${i}`, i)
+    control.setWidth(60, i)
   }
 
   control.sizeToFit()
@@ -450,4 +469,34 @@ test('manages the items of a pop up button', (t) => {
   t.equal(button.indexOfItemWithTitle('One'), -1, 'removed')
 
   t.equal(button.menu.numberOfItems, 2, 'backed by a menu')
+})
+
+test('a text view only changes as its answer allows', (t) => {
+  const view = new TextView(0, 0, 200, 100)
+
+  const asked = []
+
+  view.shouldChangeTextInRange = (location, length, string) => {
+    asked.push([location, length, string])
+
+    return string !== 'no'
+  }
+
+  view.insertText('yes', -1, 0)
+  view.insertText('no', -1, 0)
+
+  t.strictEqual(view.string, 'yes')
+  t.deepStrictEqual(asked, [
+    [0, 0, 'yes'],
+    [3, 0, 'no']
+  ])
+})
+
+test('edits to the text storage of a text view show in it', (t) => {
+  const view = new TextView(0, 0, 200, 100)
+
+  view.string = 'hello'
+  view.textStorage.replaceCharactersInRangeWithString(0, 1, 'j')
+
+  t.equal(view.string, 'jello')
 })

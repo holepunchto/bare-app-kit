@@ -11,19 +11,14 @@ enum {
   bare_app_kit_toolbar_event_did_remove_item = 1 << 1,
 };
 
-
-// An `NSToolbar` asks its delegate for items by identifier, which would mean
-// calling into JavaScript for an answer. Instead, items are registered up front
-// and the delegate answers from that.
+// The toolbar is its own delegate, and asks its wrapper for the answers set in
+// JavaScript.
 @interface BareToolbar : NSToolbar <NSToolbarDelegate, BareEventTarget> {
 @public
+  bare_foundation_registry_t *registry;
   js_env_t *env;
   js_ref_t *ctx;
   int32_t mask;
-
-  NSMutableDictionary<NSToolbarItemIdentifier, NSToolbarItem *> *registry;
-  NSArray<NSToolbarItemIdentifier> *allowed;
-  NSArray<NSToolbarItemIdentifier> *defaults;
 }
 
 @end
@@ -44,23 +39,67 @@ enum {
   err = js_delete_reference(env, ctx);
   assert(err == 0);
 
-  [registry release];
-  [allowed release];
-  [defaults release];
-
   [super dealloc];
 }
 
 - (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)identifier willBeInsertedIntoToolbar:(BOOL)flag {
-  return registry[identifier];
+  int err;
+
+  js_handle_scope_t *scope;
+  err = js_open_handle_scope(env, &scope);
+  assert(err == 0);
+
+  NSToolbarItem *item = nil;
+
+  js_value_t *argv[2];
+
+  argv[0] = bare_app_kit__from_string(env, identifier);
+
+  err = js_get_boolean(env, flag, &argv[1]);
+  assert(err == 0);
+
+  js_value_t *result;
+  id answer;
+  if (bare_app_kit__answer(env, ctx, "_itemforitemidentifier", 2, argv, &result) && bare_app_kit__answered(env, bare_app_kit__read_nullable_object(env, registry, result, "itemForItemIdentifier", [NSToolbarItem class], &answer))) {
+    item = answer;
+  }
+
+  err = js_close_handle_scope(env, scope);
+  assert(err == 0);
+
+  return [[item retain] autorelease];
+}
+
+- (NSArray<NSToolbarItemIdentifier> *)bareAnswerIdentifiers:(const char *)name {
+  int err;
+
+  js_handle_scope_t *scope;
+  err = js_open_handle_scope(env, &scope);
+  assert(err == 0);
+
+  NSArray<NSToolbarItemIdentifier> *identifiers = @[];
+
+  js_value_t *result;
+  if (bare_app_kit__answer(env, ctx, name, 0, NULL, &result)) {
+    NSArray<NSString *> *strings;
+
+    if (bare_app_kit__settle(env, bare_app_kit__read_strings(env, result, name, &strings) ? 0 : -1)) {
+      identifiers = strings;
+    }
+  }
+
+  err = js_close_handle_scope(env, scope);
+  assert(err == 0);
+
+  return identifiers;
 }
 
 - (NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
-  return allowed ? allowed : registry.allKeys;
+  return [self bareAnswerIdentifiers:"_alloweditemidentifiers"];
 }
 
 - (NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar {
-  return defaults ? defaults : registry.allKeys;
+  return [self bareAnswerIdentifiers:"_defaultitemidentifiers"];
 }
 
 - (void)toolbarWillAddItem:(NSNotification *)notification {
@@ -89,11 +128,12 @@ bare_app_kit_toolbar_init(js_env_t *env, js_callback_info_t *info) {
   js_value_t *result;
 
   @autoreleasepool {
-    NSString *identifier = bare_app_kit__to_string(env, argv[0]);
+    NSString *identifier;
+    if (!bare_app_kit__read_string(env, argv[0], "identifier", &identifier)) return NULL;
 
     BareToolbar *handle = [[[BareToolbar alloc] initWithIdentifier:identifier] autorelease];
 
-    handle->registry = [[NSMutableDictionary alloc] init];
+    handle->registry = registry;
 
     result = bare_foundation_bridge(env, registry, handle);
 
@@ -105,100 +145,6 @@ bare_app_kit_toolbar_init(js_env_t *env, js_callback_info_t *info) {
     assert(err == 0);
 
     [handle setDelegate:handle];
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_app_kit_toolbar_register_item(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  @autoreleasepool {
-    BareToolbar *toolbar = (__bridge BareToolbar *) handle;
-    NSToolbarItem *item = bare_foundation_to_object(env, registry, argv[1]);
-
-    toolbar->registry[item.itemIdentifier] = item;
-  }
-
-  return NULL;
-}
-
-static js_value_t *
-bare_app_kit_toolbar_allowed_item_identifiers(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1 || argc == 2);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  js_value_t *result = NULL;
-
-  @autoreleasepool {
-    BareToolbar *toolbar = (__bridge BareToolbar *) handle;
-
-    if (argc == 1) {
-      result = bare_app_kit__from_strings(env, [toolbar toolbarAllowedItemIdentifiers:toolbar]);
-    } else {
-      NSArray<NSString *> *identifiers = bare_app_kit__to_strings(env, argv[1]);
-
-      [toolbar->allowed release];
-      toolbar->allowed = [identifiers retain];
-    }
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_app_kit_toolbar_default_item_identifiers(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1 || argc == 2);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  js_value_t *result = NULL;
-
-  @autoreleasepool {
-    BareToolbar *toolbar = (__bridge BareToolbar *) handle;
-
-    if (argc == 1) {
-      result = bare_app_kit__from_strings(env, [toolbar toolbarDefaultItemIdentifiers:toolbar]);
-    } else {
-      NSArray<NSString *> *identifiers = bare_app_kit__to_strings(env, argv[1]);
-
-      [toolbar->defaults release];
-      toolbar->defaults = [identifiers retain];
-    }
   }
 
   return result;
@@ -290,7 +236,10 @@ bare_app_kit_toolbar_selected_item_identifier(js_env_t *env, js_callback_info_t 
     if (argc == 1) {
       result = bare_app_kit__from_string(env, toolbar.selectedItemIdentifier);
     } else {
-      toolbar.selectedItemIdentifier = bare_app_kit__to_string(env, argv[1]);
+      NSString *selected_item_identifier;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "selectedItemIdentifier", &selected_item_identifier)) return NULL;
+
+      toolbar.selectedItemIdentifier = selected_item_identifier;
     }
   }
 
@@ -508,7 +457,8 @@ bare_app_kit_toolbar_insert_item_with_item_identifier(js_env_t *env, js_callback
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *identifier = bare_app_kit__to_string(env, argv[1]);
+  NSString *identifier;
+  if (!bare_app_kit__read_string(env, argv[1], "identifier", &identifier)) return NULL;
 
   int32_t index;
   if (!bare_app_kit__read_int32(env, argv[2], "index", &index)) return NULL;
@@ -616,7 +566,8 @@ bare_app_kit_toolbar_set_centered_item_identifiers(js_env_t *env, js_callback_in
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSArray<NSString *> *identifiers = bare_app_kit__to_strings(env, argv[1]);
+  NSArray<NSString *> *identifiers;
+  if (!bare_app_kit__read_strings(env, argv[1], "identifiers", &identifiers)) return NULL;
 
   @autoreleasepool {
     NSToolbar *toolbar = (__bridge NSToolbar *) handle;

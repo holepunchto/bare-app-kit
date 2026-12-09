@@ -199,7 +199,10 @@ bare_app_kit_clip_view_background_color(js_env_t *env, js_callback_info_t *info)
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, view.backgroundColor);
     } else {
-      view.backgroundColor = bare_foundation_to_object(env, registry, argv[1]);
+      id background_color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "backgroundColor", [NSColor class], &background_color)) return NULL;
+
+      view.backgroundColor = background_color;
     }
   }
 

@@ -54,7 +54,10 @@ bare_app_kit_path_control_item_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, path_control_item.title);
     } else {
-      path_control_item.title = bare_app_kit__to_string(env, argv[1]);
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      path_control_item.title = title;
     }
   }
 
@@ -85,7 +88,10 @@ bare_app_kit_path_control_item_image(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, path_control_item.image);
     } else {
-      path_control_item.image = bare_foundation_to_object(env, registry, argv[1]);
+      id image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "image", [NSImage class], &image)) return NULL;
+
+      path_control_item.image = image;
     }
   }
 
@@ -143,7 +149,10 @@ bare_app_kit_path_control_item_attributed_title(js_env_t *env, js_callback_info_
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, path_control_item.attributedTitle);
     } else {
-      path_control_item.attributedTitle = bare_foundation_to_object(env, registry, argv[1]);
+      id attributed_title;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "attributedTitle", [NSAttributedString class], &attributed_title)) return NULL;
+
+      path_control_item.attributedTitle = attributed_title;
     }
   }
 

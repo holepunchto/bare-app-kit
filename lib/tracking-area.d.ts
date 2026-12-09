@@ -1,23 +1,30 @@
 import { tag, handle, Handle } from 'bare-foundation-registry'
-import EventEmitter from 'bare-events'
 import AppKitView = require('./view')
 
-/** A tracking area, as an `NSTrackingArea`. */
-interface AppKitTrackingArea<
-  M extends Record<keyof M, unknown[]> = AppKitTrackingArea.Events
-> extends EventEmitter<M> {
+/** A tracking area, as an `NSTrackingArea`. Its owner receives the events, such as `mouseEntered`. */
+interface AppKitTrackingArea {
   readonly rect: AppKitView.Rect
 
   /** `OPTIONS` flags combined with `|`. */
   readonly options: number
+
+  readonly owner: AppKitView | null
 
   readonly [tag]: number
 
   readonly [handle]: Handle
 }
 
-declare class AppKitTrackingArea<M extends Record<keyof M, unknown[]> = AppKitTrackingArea.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number; options?: number })
+declare class AppKitTrackingArea {
+  /** `initWithRect:options:owner:userInfo:`, without the user info. */
+  constructor(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    options: number,
+    owner: AppKitView | null
+  )
 
   static readonly OPTIONS: {
     readonly MOUSE_ENTERED_AND_EXITED: number
@@ -30,15 +37,6 @@ declare class AppKitTrackingArea<M extends Record<keyof M, unknown[]> = AppKitTr
     readonly ASSUME_INSIDE: number
     readonly IN_VISIBLE_RECT: number
     readonly ENABLED_DURING_MOUSE_DRAG: number
-  }
-}
-
-declare namespace AppKitTrackingArea {
-  export interface Events {
-    mouseEntered: []
-    mouseExited: []
-    mouseMoved: []
-    cursorUpdate: []
   }
 }
 

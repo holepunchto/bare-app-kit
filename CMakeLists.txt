@@ -37,7 +37,8 @@ add_executable_target(
     path::static
     "-framework AppKit"
   EXPORTS
-    bare_native_terminates_after_last_window_closed
+    bare_native_should_terminate
+    bare_native_should_terminate_after_last_window_closed
   RPATH ../Frameworks
   DESTINATION ${target}
   OUTPUT_DIRECTORY bin

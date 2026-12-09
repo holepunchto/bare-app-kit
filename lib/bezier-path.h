@@ -1056,7 +1056,10 @@ bare_app_kit_bezier_path_append(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id other = bare_foundation_to_object(env, registry, argv[1]);
+  void *other_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "other", [NSBezierPath class], &other_handle) < 0) return NULL;
+
+  NSBezierPath *other = (__bridge NSBezierPath *) other_handle;
 
   @autoreleasepool {
     NSBezierPath *bezier_path = (__bridge NSBezierPath *) handle;

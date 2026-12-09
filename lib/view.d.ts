@@ -1,7 +1,9 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
 import EventEmitter from 'bare-events'
 import AppKitAppearance = require('./appearance')
+import AppKitEvent = require('./event')
 import AppKitLayoutAnchor = require('./layout-anchor')
+import AppKitLayoutDimension = require('./layout-dimension')
 import AppKitMenu = require('./menu')
 import AppKitScrollView = require('./scroll-view')
 import AppKitUndoManager = require('./undo-manager')
@@ -11,17 +13,20 @@ import AppKitWindow = require('./window')
 interface AppKitView<
   M extends Record<keyof M, unknown[]> = AppKitView.Events
 > extends EventEmitter<M> {
-  flipped: boolean
+  /** A subclass of `View` may override it, as in AppKit. */
+  readonly flipped: boolean
 
-  hitTestable: boolean
+  /** A subclass of `View` may override it, as in AppKit. */
+  readonly acceptsFirstResponder: boolean
 
-  acceptsFirstResponder: boolean
+  /** The point is in the coordinates of the superview. A subclass of `View` may override it, as in AppKit. */
+  hitTest(x: number, y: number): AppKitView | null
 
   get frame(): { x: number; y: number; width: number; height: number }
-  set frame(value: Partial<{ x: number; y: number; width: number; height: number }>)
+  set frame(value: { x: number; y: number; width: number; height: number })
 
   get bounds(): { x: number; y: number; width: number; height: number }
-  set bounds(value: Partial<{ x: number; y: number; width: number; height: number }>)
+  set bounds(value: { x: number; y: number; width: number; height: number })
 
   hidden: boolean
 
@@ -51,9 +56,10 @@ interface AppKitView<
 
   readonly superview: AppKitView | null
 
-  readonly subviews: AppKitView[]
+  subviews: AppKitView[]
 
-  addSubview(view: Wrapper, ordering?: number, relativeTo?: Wrapper | null): this
+  addSubview(view: AppKitView): this
+  addSubview(view: AppKitView, ordering: number, relativeTo: AppKitView | null): this
 
   removeFromSuperview(): this
 
@@ -61,29 +67,29 @@ interface AppKitView<
 
   layout(): this
 
-  readonly topAnchor: AppKitLayoutAnchor | null
+  readonly topAnchor: AppKitLayoutAnchor
 
-  readonly bottomAnchor: AppKitLayoutAnchor | null
+  readonly bottomAnchor: AppKitLayoutAnchor
 
-  readonly leadingAnchor: AppKitLayoutAnchor | null
+  readonly leadingAnchor: AppKitLayoutAnchor
 
-  readonly trailingAnchor: AppKitLayoutAnchor | null
+  readonly trailingAnchor: AppKitLayoutAnchor
 
-  readonly leftAnchor: AppKitLayoutAnchor | null
+  readonly leftAnchor: AppKitLayoutAnchor
 
-  readonly rightAnchor: AppKitLayoutAnchor | null
+  readonly rightAnchor: AppKitLayoutAnchor
 
-  readonly widthAnchor: AppKitLayoutAnchor | null
+  readonly widthAnchor: AppKitLayoutDimension
 
-  readonly heightAnchor: AppKitLayoutAnchor | null
+  readonly heightAnchor: AppKitLayoutDimension
 
-  readonly centerXAnchor: AppKitLayoutAnchor | null
+  readonly centerXAnchor: AppKitLayoutAnchor
 
-  readonly centerYAnchor: AppKitLayoutAnchor | null
+  readonly centerYAnchor: AppKitLayoutAnchor
 
-  readonly firstBaselineAnchor: AppKitLayoutAnchor | null
+  readonly firstBaselineAnchor: AppKitLayoutAnchor
 
-  readonly lastBaselineAnchor: AppKitLayoutAnchor | null
+  readonly lastBaselineAnchor: AppKitLayoutAnchor
 
   appearance: AppKitAppearance | null
 
@@ -104,7 +110,7 @@ interface AppKitView<
   removeTrackingArea(area: Wrapper): this
 
   get menu(): AppKitMenu | null
-  set menu(value: Wrapper)
+  set menu(value: Wrapper | null)
 
   readonly visibleRect: { x: number; y: number; width: number; height: number }
 
@@ -139,11 +145,9 @@ interface AppKitView<
 
   convertPointToView(x: number, y: number, view?: Wrapper | null): AppKitView.Point
 
-  hitTest(x: number, y: number): AppKitView | null
-
   setNeedsDisplayInRect(x: number, y: number, width: number, height: number): this
 
-  scrollPointToVisible(x: number, y: number): this
+  scrollPoint(x: number, y: number): this
 
   readonly [tag]: number
 
@@ -151,7 +155,9 @@ interface AppKitView<
 }
 
 declare class AppKitView<M extends Record<keyof M, unknown[]> = AppKitView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly AUTORESIZING_MASK_OPTIONS: {
     readonly NONE: number
@@ -161,17 +167,6 @@ declare class AppKitView<M extends Record<keyof M, unknown[]> = AppKitView.Event
     readonly MIN_Y_MARGIN: number
     readonly HEIGHT_SIZABLE: number
     readonly MAX_Y_MARGIN: number
-  }
-
-  static readonly WINDOW_ORDERING_MODE: {
-    readonly ABOVE: number
-    readonly BELOW: number
-  }
-
-  static readonly FOCUS_RING_TYPE: {
-    readonly DEFAULT: number
-    readonly NONE: number
-    readonly EXTERIOR: number
   }
 }
 
@@ -201,54 +196,25 @@ declare namespace AppKitView {
     length: number
   }
 
-  export interface IndexPath {
-    section: number
-    item: number
-  }
-
-  /** `modifiers` is `AppKitEvent.EVENT_MODIFIER_FLAGS` flags combined with `|`. */
-  export interface MouseEvent {
-    x: number
-    y: number
-    button: number
-    clickCount: number
-    modifiers: number
-  }
-
-  export interface ScrollEvent {
-    x: number
-    y: number
-    deltaX: number
-    deltaY: number
-    modifiers: number
-  }
-
-  export interface KeyEvent {
-    keyCode: number
-    repeat: boolean
-    modifiers: number
-    characters: string | null
-  }
-
-  export interface ModifierEvent {
-    modifiers: number
-  }
-
   export interface Events {
-    mouseDown: [event: AppKitView.MouseEvent]
-    mouseUp: [event: AppKitView.MouseEvent]
-    mouseDragged: [event: AppKitView.MouseEvent]
-    mouseMoved: [event: AppKitView.MouseEvent]
-    rightMouseDown: [event: AppKitView.MouseEvent]
-    rightMouseUp: [event: AppKitView.MouseEvent]
-    mouseEntered: [event: AppKitView.MouseEvent]
-    mouseExited: [event: AppKitView.MouseEvent]
-    scrollWheel: [event: AppKitView.ScrollEvent]
-    keyDown: [event: AppKitView.KeyEvent]
-    keyUp: [event: AppKitView.KeyEvent]
-    flagsChanged: [event: AppKitView.ModifierEvent]
-    willDraw: []
-    didChangeEffectiveAppearance: []
+    mouseDown: [event: AppKitEvent]
+    mouseUp: [event: AppKitEvent]
+    mouseDragged: [event: AppKitEvent]
+    mouseMoved: [event: AppKitEvent]
+    rightMouseDown: [event: AppKitEvent]
+    rightMouseUp: [event: AppKitEvent]
+    otherMouseDown: [event: AppKitEvent]
+    otherMouseUp: [event: AppKitEvent]
+    otherMouseDragged: [event: AppKitEvent]
+    mouseEntered: [event: AppKitEvent]
+    mouseExited: [event: AppKitEvent]
+    cursorUpdate: [event: AppKitEvent]
+    scrollWheel: [event: AppKitEvent]
+    keyDown: [event: AppKitEvent]
+    keyUp: [event: AppKitEvent]
+    flagsChanged: [event: AppKitEvent]
+    viewWillDraw: []
+    viewDidChangeEffectiveAppearance: []
   }
 }
 

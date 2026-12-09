@@ -8,7 +8,7 @@ import AppKitMenu = require('./menu')
 interface AppKitMenuItem<
   M extends Record<keyof M, unknown[]> = AppKitMenuItem.Events
 > extends EventEmitter<M> {
-  title: string | null
+  title: string
 
   enabled: boolean
 
@@ -22,18 +22,18 @@ interface AppKitMenuItem<
 
   indentationLevel: number
 
-  keyEquivalent: string | null
+  keyEquivalent: string
 
   keyEquivalentModifierMask: number
 
   get image(): AppKitImage | null
-  set image(value: Wrapper)
+  set image(value: Wrapper | null)
 
   get submenu(): AppKitMenu | null
-  set submenu(value: Wrapper)
+  set submenu(value: Wrapper | null)
 
   get attributedTitle(): AppKitAttributedString | null
-  set attributedTitle(value: Wrapper)
+  set attributedTitle(value: Wrapper | null)
 
   readonly separatorItem: boolean
 
@@ -43,18 +43,15 @@ interface AppKitMenuItem<
 }
 
 declare class AppKitMenuItem<M extends Record<keyof M, unknown[]> = AppKitMenuItem.Events> {
-  constructor(opts?: { title?: string; keyEquivalent?: string; selector?: string })
+  constructor()
+  /**
+   * `initWithTitle:action:keyEquivalent:`. The action is the name of a
+   * selector sent down the responder chain. Without one, the item emits
+   * `click`.
+   */
+  constructor(title: string, action: string | null, keyEquivalent: string)
 
-  static separator(): AppKitMenuItem | null
-
-  static readonly EVENT_MODIFIER_FLAGS: {
-    readonly CAPS_LOCK: number
-    readonly SHIFT: number
-    readonly CONTROL: number
-    readonly OPTION: number
-    readonly COMMAND: number
-    readonly FUNCTION: number
-  }
+  static separatorItem(): AppKitMenuItem
 }
 
 declare namespace AppKitMenuItem {

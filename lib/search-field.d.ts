@@ -17,7 +17,9 @@ interface AppKitSearchField<
 }
 
 declare class AppKitSearchField<M extends Record<keyof M, unknown[]> = AppKitSearchField.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitSearchField {

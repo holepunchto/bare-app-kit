@@ -10,14 +10,16 @@ interface AppKitPanel<
 }
 
 declare class AppKitPanel<M extends Record<keyof M, unknown[]> = AppKitPanel.Events> {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    styleMask?: number
-    defer?: boolean
-  })
+  /** `initWithContentRect:styleMask:backing:defer:`. */
+  constructor(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    styleMask: number,
+    backing: number,
+    defer: boolean
+  )
 }
 
 declare namespace AppKitPanel {

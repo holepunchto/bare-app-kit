@@ -1,3 +1,4 @@
+import AppKitEvent = require('./event')
 import { Wrapper } from 'bare-foundation-registry'
 import AppKitButton = require('./button')
 import AppKitMenu = require('./menu')
@@ -19,17 +20,17 @@ interface AppKitPopUpButton<
   readonly titleOfSelectedItem: string | null
 
   get menu(): AppKitMenu | null
-  set menu(value: Wrapper)
+  set menu(value: Wrapper | null)
 
   readonly itemTitles: string[]
 
-  addItemWithTitle(title: string | null): this
+  addItemWithTitle(title: string): this
 
   addItemsWithTitles(titles: string[]): this
 
-  insertItemWithTitle(title: string | null, index: number): this
+  insertItemWithTitle(title: string, index: number): this
 
-  removeItemWithTitle(title: string | null): this
+  removeItemWithTitle(title: string): this
 
   removeItemAtIndex(index: number): this
 
@@ -37,35 +38,26 @@ interface AppKitPopUpButton<
 
   selectItemAtIndex(index: number): this
 
-  selectItemWithTitle(title: string | null): this
+  selectItemWithTitle(title: string): this
 
   itemTitleAtIndex(index: number): string | null
 
-  indexOfItemWithTitle(title: string | null): number
+  indexOfItemWithTitle(title: string): number
 
   synchronizeTitleAndSelectedItem(): this
 }
 
 declare class AppKitPopUpButton<M extends Record<keyof M, unknown[]> = AppKitPopUpButton.Events> {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    pullsDown?: boolean
-  })
-
-  static readonly RECT_EDGE: {
-    readonly MIN_X: number
-    readonly MIN_Y: number
-    readonly MAX_X: number
-    readonly MAX_Y: number
-  }
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
+  /** `initWithFrame:pullsDown:`. */
+  constructor(x: number, y: number, width: number, height: number, pullsDown: boolean)
 }
 
 declare namespace AppKitPopUpButton {
   export interface Events {
-    mouseDown: []
+    mouseDown: [event: AppKitEvent]
     change: []
   }
 }

@@ -3,10 +3,10 @@ import AppKitView = require('./view')
 
 /** A stack view, as an `NSStackView`. */
 interface AppKitStackView extends AppKitView<AppKitView.Events> {
-  /** An `USER_INTERFACE_LAYOUT_ORIENTATION` constant. */
+  /** A `USER_INTERFACE_LAYOUT_ORIENTATION` constant. */
   orientation: number
 
-  /** A `LAYOUT_ATTRIBUTE` constant. */
+  /** A `LayoutConstraint.LAYOUT_ATTRIBUTE` constant. */
   alignment: number
 
   /** A `DISTRIBUTION` constant. */
@@ -15,7 +15,7 @@ interface AppKitStackView extends AppKitView<AppKitView.Events> {
   spacing: number
 
   get edgeInsets(): { top: number; left: number; bottom: number; right: number }
-  set edgeInsets(value: Partial<{ top: number; left: number; bottom: number; right: number }>)
+  set edgeInsets(value: { top: number; left: number; bottom: number; right: number })
 
   detachesHiddenViews: boolean
 
@@ -35,24 +35,9 @@ interface AppKitStackView extends AppKitView<AppKitView.Events> {
 }
 
 declare class AppKitStackView {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
-
-  static readonly USER_INTERFACE_LAYOUT_ORIENTATION: {
-    readonly HORIZONTAL: number
-    readonly VERTICAL: number
-  }
-
-  static readonly LAYOUT_ATTRIBUTE: {
-    readonly LEADING: number
-    readonly TRAILING: number
-    readonly TOP: number
-    readonly BOTTOM: number
-    readonly CENTER_X: number
-    readonly CENTER_Y: number
-    readonly FIRST_BASELINE: number
-    readonly WIDTH: number
-    readonly HEIGHT: number
-  }
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly DISTRIBUTION: {
     readonly GRAVITY_AREAS: number

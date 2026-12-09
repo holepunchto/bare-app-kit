@@ -10,11 +10,11 @@ enum {
   bare_app_kit_tab_view_event_did_select = 1 << 0,
 };
 
-
 @interface BareTabView : NSTabView <NSTabViewDelegate, BareEventTarget> {
 @public
   js_env_t *env;
   js_ref_t *ctx;
+  bare_foundation_registry_t *registry;
   int32_t mask;
 }
 
@@ -42,7 +42,7 @@ enum {
 - (void)tabView:(NSTabView *)tabView didSelectTabViewItem:(NSTabViewItem *)item {
   if ((mask & bare_app_kit_tab_view_event_did_select) == 0) return;
 
-  bare_app_kit__emit(env, ctx, "_ondidselect");
+  bare_app_kit__emit_object(env, ctx, registry, "_ondidselecttabviewitem", item);
 }
 
 @end
@@ -61,20 +61,16 @@ bare_app_kit_tab_view_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -85,6 +81,7 @@ bare_app_kit_tab_view_init(js_env_t *env, js_callback_info_t *info) {
     result = bare_foundation_bridge(env, registry, handle);
 
     handle->env = env;
+    handle->registry = registry;
 
     // Weak, so the native object does not keep its own wrapper alive. Events
     // are dropped once the wrapper is collected.
@@ -191,7 +188,10 @@ bare_app_kit_tab_view_font(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, tab_view.font);
     } else {
-      tab_view.font = bare_foundation_to_object(env, registry, argv[1]);
+      id font;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "font", [NSFont class], &font)) return NULL;
+
+      tab_view.font = font;
     }
   }
 
@@ -421,7 +421,7 @@ bare_app_kit_tab_view_minimum_size(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
-bare_app_kit_tab_view_index_of_selected_tab_view_item(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_tab_view_selected_tab_view_item(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 1;
@@ -441,7 +441,7 @@ bare_app_kit_tab_view_index_of_selected_tab_view_item(js_env_t *env, js_callback
   @autoreleasepool {
     NSTabView *tab_view = (__bridge NSTabView *) handle;
 
-    result = bare_app_kit__from_index(env, [tab_view indexOfTabViewItem:tab_view.selectedTabViewItem]);
+    result = bare_foundation_bridge(env, registry, tab_view.selectedTabViewItem);
   }
 
   return result;
@@ -463,7 +463,10 @@ bare_app_kit_tab_view_add_tab_view_item(js_env_t *env, js_callback_info_t *info)
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id item = bare_foundation_to_object(env, registry, argv[1]);
+  void *item_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "item", [NSTabViewItem class], &item_handle) < 0) return NULL;
+
+  NSTabViewItem *item = (__bridge NSTabViewItem *) item_handle;
 
   @autoreleasepool {
     NSTabView *tab_view = (__bridge NSTabView *) handle;
@@ -490,7 +493,10 @@ bare_app_kit_tab_view_insert_tab_view_item(js_env_t *env, js_callback_info_t *in
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id item = bare_foundation_to_object(env, registry, argv[1]);
+  void *item_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "item", [NSTabViewItem class], &item_handle) < 0) return NULL;
+
+  NSTabViewItem *item = (__bridge NSTabViewItem *) item_handle;
 
   int32_t index;
   if (!bare_app_kit__read_int32(env, argv[2], "index", &index)) return NULL;
@@ -520,7 +526,10 @@ bare_app_kit_tab_view_remove_tab_view_item(js_env_t *env, js_callback_info_t *in
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id item = bare_foundation_to_object(env, registry, argv[1]);
+  void *item_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "item", [NSTabViewItem class], &item_handle) < 0) return NULL;
+
+  NSTabViewItem *item = (__bridge NSTabViewItem *) item_handle;
 
   @autoreleasepool {
     NSTabView *tab_view = (__bridge NSTabView *) handle;
@@ -575,7 +584,10 @@ bare_app_kit_tab_view_index_of_tab_view_item(js_env_t *env, js_callback_info_t *
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id item = bare_foundation_to_object(env, registry, argv[1]);
+  void *item_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "item", [NSTabViewItem class], &item_handle) < 0) return NULL;
+
+  NSTabViewItem *item = (__bridge NSTabViewItem *) item_handle;
 
   js_value_t *result;
 
@@ -592,24 +604,31 @@ static js_value_t *
 bare_app_kit_tab_view_tab_view_items(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+  size_t argc = 2;
+  js_value_t *argv[2];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1);
+  assert(argc == 1 || argc == 2);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  js_value_t *result;
+  js_value_t *result = NULL;
 
   @autoreleasepool {
     NSTabView *tab_view = (__bridge NSTabView *) handle;
 
-    result = bare_app_kit__from_objects(env, registry, tab_view.tabViewItems);
+    if (argc == 1) {
+      result = bare_app_kit__from_objects(env, registry, tab_view.tabViewItems);
+    } else {
+      NSArray *tab_view_items;
+      if (!bare_app_kit__read_objects(env, registry, argv[1], "tabViewItems", [NSTabViewItem class], &tab_view_items)) return NULL;
+
+      tab_view.tabViewItems = tab_view_items;
+    }
   }
 
   return result;

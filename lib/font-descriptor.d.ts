@@ -5,9 +5,9 @@ interface AppKitFontDescriptor {
   /** `SYMBOLIC_TRAITS` flags combined with `|`. */
   readonly symbolicTraits: number
 
-  withSymbolicTraits(traits: number): AppKitFontDescriptor | null
+  fontDescriptorWithSymbolicTraits(traits: number): AppKitFontDescriptor | null
 
-  withFamily(family: string | null): AppKitFontDescriptor | null
+  fontDescriptorWithFamily(family: string): AppKitFontDescriptor | null
 
   readonly [tag]: number
 

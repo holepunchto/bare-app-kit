@@ -16,27 +16,27 @@ interface AppKitSegmentedControl<
   /** A `SEGMENT_DISTRIBUTION` constant. */
   segmentDistribution: number
 
-  setLabelForSegment(label: string | null, segment: number): this
+  setLabel(label: string, segment: number): this
 
   labelForSegment(segment: number): string | null
 
-  setWidthForSegment(width: number, segment: number): this
+  setWidth(width: number, segment: number): this
 
   widthForSegment(segment: number): number
 
-  setSelectedForSegment(selected: boolean, segment: number): this
+  setSelected(selected: boolean, segment: number): this
 
-  selectedForSegment(segment: number): boolean
+  isSelectedForSegment(segment: number): boolean
 
-  setEnabledForSegment(enabled: boolean, segment: number): this
+  setEnabled(enabled: boolean, segment: number): this
 
-  enabledForSegment(segment: number): boolean
+  isEnabledForSegment(segment: number): boolean
 
-  setToolTipForSegment(toolTip: string | null, segment: number): this
+  setToolTip(toolTip: string | null, segment: number): this
 
   toolTipForSegment(segment: number): string | null
 
-  setTagForSegment(tag: number, segment: number): this
+  setTag(tag: number, segment: number): this
 
   tagForSegment(segment: number): number
 }
@@ -44,7 +44,9 @@ interface AppKitSegmentedControl<
 declare class AppKitSegmentedControl<
   M extends Record<keyof M, unknown[]> = AppKitSegmentedControl.Events
 > {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly SEGMENT_STYLE: {
     readonly AUTOMATIC: number

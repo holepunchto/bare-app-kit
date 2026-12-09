@@ -3,16 +3,22 @@ import AppKitColor = require('./color')
 import AppKitTableColumn = require('./table-column')
 import AppKitView = require('./view')
 
-/** A table, as an `NSTableView`. Rows are not stored: set `numberOfRows`, and `makeView` is asked for the view of each cell as it is shown. Call `reloadData()` after the data changes. */
+/** A table, as an `NSTableView`. Rows are not stored: `dataSource` is asked for them, and `viewForTableColumn` for the view of each cell as it is shown. Call `reloadData()` after the data changes. */
 interface AppKitTableView<
   M extends Record<keyof M, unknown[]> = AppKitTableView.Events
 > extends AppKitView<M> {
-  /** Called for the view of each cell as it is shown. Its answer is kept until `reloadData()`. */
-  makeView: ((identifier: string, row: number) => AppKitView | null) | null
+  /** The `NSTableViewDataSource`, or `null` for a table without rows. Setting it reloads the table. */
+  dataSource: AppKitTableView.DataSource | null
 
-  numberOfRows: number
+  /**
+   * The answer to `tableView:viewForTableColumn:row:`. A view only reports its events while
+   * something keeps it, so keep the views a table shows.
+   */
+  viewForTableColumn: ((column: AppKitTableColumn, row: number) => AppKitView | null) | null
 
-  readonly columns: AppKitTableColumn[]
+  readonly numberOfRows: number
+
+  readonly tableColumns: AppKitTableColumn[]
 
   addTableColumn(column: Wrapper): this
 
@@ -23,7 +29,7 @@ interface AppKitTableView<
   rowHeight: number
 
   get intercellSpacing(): AppKitView.Size
-  set intercellSpacing(value: Partial<{ width: number; height: number }>)
+  set intercellSpacing(value: { width: number; height: number })
 
   usesAlternatingRowBackgroundColors: boolean
 
@@ -44,15 +50,15 @@ interface AppKitTableView<
 
   gridStyleMask: number
 
-  /** A `STYLE` constant. */
+  /** A `ROW_SIZE_STYLE` constant. */
   rowSizeStyle: number
 
-  /** A `STYLE` constant. */
+  /** A `COLUMN_AUTORESIZING_STYLE` constant. */
   columnAutoresizingStyle: number
 
-  backgroundColor: AppKitColor | null
+  backgroundColor: AppKitColor
 
-  gridColor: AppKitColor | null
+  gridColor: AppKitColor
 
   headerView: AppKitView | null
 
@@ -70,7 +76,9 @@ interface AppKitTableView<
 
   moveColumn(column: number, index: number): this
 
-  selectRow(row: number, extend: boolean): this
+  readonly selectedRowIndexes: number[]
+
+  selectRowIndexes(indexes: number[], byExtendingSelection: boolean): this
 
   deselectRow(row: number): this
 
@@ -82,7 +90,7 @@ interface AppKitTableView<
 
   scrollRowToVisible(row: number): this
 
-  reloadRow(row: number): this
+  reloadDataForRowIndexes(rowIndexes: number[], columnIndexes: number[]): this
 
   sizeToFit(): this
 
@@ -90,14 +98,9 @@ interface AppKitTableView<
 }
 
 declare class AppKitTableView<M extends Record<keyof M, unknown[]> = AppKitTableView.Events> {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    makeView?: ((identifier: string, row: number) => AppKitView | null) | null
-    numberOfRows?: number
-  })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly STYLE: {
     readonly AUTOMATIC: number
@@ -133,6 +136,11 @@ declare class AppKitTableView<M extends Record<keyof M, unknown[]> = AppKitTable
 }
 
 declare namespace AppKitTableView {
+  export interface DataSource {
+    /** `numberOfRowsInTableView:`. */
+    numberOfRows?(): number
+  }
+
   export interface Events {
     selectionDidChange: []
     click: []

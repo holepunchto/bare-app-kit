@@ -7,13 +7,13 @@ import AppKitView = require('./view')
 interface AppKitScrollView<
   M extends Record<keyof M, unknown[]> = AppKitScrollView.Events
 > extends AppKitView<M> {
-  get contentView(): AppKitClipView | null
+  get contentView(): AppKitClipView
   set contentView(value: Wrapper)
 
   reflectScrolledClipView(clipView: Wrapper): this
 
   get documentView(): AppKitView | null
-  set documentView(value: Wrapper)
+  set documentView(value: Wrapper | null)
 
   hasVerticalScroller: boolean
 
@@ -24,22 +24,22 @@ interface AppKitScrollView<
   /** A `BORDER_TYPE` constant. */
   borderType: number
 
-  /** A `SCROLLER_STYLE` constant. */
+  /** A `Scroller.STYLE` constant. */
   scrollerStyle: number
 
   drawsBackground: boolean
 
-  get backgroundColor(): AppKitColor | null
+  get backgroundColor(): AppKitColor
   set backgroundColor(value: Wrapper)
 
   allowsMagnification: boolean
 
   magnification: number
 
-  /** An `ELASTICITY` constant. */
+  /** A `SCROLL_ELASTICITY` constant. */
   horizontalScrollElasticity: number
 
-  /** An `ELASTICITY` constant. */
+  /** A `SCROLL_ELASTICITY` constant. */
   verticalScrollElasticity: number
 
   readonly contentSize: { width: number; height: number }
@@ -69,10 +69,10 @@ interface AppKitScrollView<
   automaticallyAdjustsContentInsets: boolean
 
   get contentInsets(): { top: number; left: number; bottom: number; right: number }
-  set contentInsets(value: Partial<{ top: number; left: number; bottom: number; right: number }>)
+  set contentInsets(value: { top: number; left: number; bottom: number; right: number })
 
   get scrollerInsets(): { top: number; left: number; bottom: number; right: number }
-  set scrollerInsets(value: Partial<{ top: number; left: number; bottom: number; right: number }>)
+  set scrollerInsets(value: { top: number; left: number; bottom: number; right: number })
 
   findBarPosition: number
 
@@ -84,21 +84,11 @@ interface AppKitScrollView<
 }
 
 declare class AppKitScrollView<M extends Record<keyof M, unknown[]> = AppKitScrollView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly BORDER_TYPE: {
-    readonly NONE: number
-    readonly LINE: number
-    readonly BEZEL: number
-    readonly GROOVE: number
-  }
-
-  static readonly SCROLLER_STYLE: {
-    readonly LEGACY: number
-    readonly OVERLAY: number
-  }
-
-  static readonly ELASTICITY: {
+  static readonly SCROLL_ELASTICITY: {
     readonly AUTOMATIC: number
     readonly NONE: number
     readonly ALLOWED: number
@@ -107,7 +97,7 @@ declare class AppKitScrollView<M extends Record<keyof M, unknown[]> = AppKitScro
 
 declare namespace AppKitScrollView {
   export interface Events {
-    willDraw: []
+    viewWillDraw: []
   }
 }
 

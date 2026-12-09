@@ -30,7 +30,9 @@ interface AppKitSplitView extends AppKitView<AppKitView.Events> {
 }
 
 declare class AppKitSplitView {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly DIVIDER_STYLE: {
     readonly THICK: number

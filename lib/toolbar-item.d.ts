@@ -10,13 +10,13 @@ interface AppKitToolbarItem<
 > extends EventEmitter<M> {
   readonly itemIdentifier: string | null
 
-  label: string | null
+  label: string
 
-  paletteLabel: string | null
+  paletteLabel: string
 
   toolTip: string | null
 
-  title: string | null
+  title: string
 
   tag: number
 
@@ -34,13 +34,13 @@ interface AppKitToolbarItem<
   visibilityPriority: number
 
   get image(): AppKitImage | null
-  set image(value: Wrapper)
+  set image(value: Wrapper | null)
 
   get view(): AppKitView | null
-  set view(value: Wrapper)
+  set view(value: Wrapper | null)
 
   get menuFormRepresentation(): AppKitMenuItem | null
-  set menuFormRepresentation(value: Wrapper)
+  set menuFormRepresentation(value: Wrapper | null)
 
   readonly [tag]: number
 
@@ -48,13 +48,25 @@ interface AppKitToolbarItem<
 }
 
 declare class AppKitToolbarItem<M extends Record<keyof M, unknown[]> = AppKitToolbarItem.Events> {
-  constructor(opts?: { identifier?: string })
+  /** `initWithItemIdentifier:`. */
+  constructor(identifier: string)
 
   static readonly VISIBILITY_PRIORITY: {
-    readonly STANDARD: string
-    readonly LOW: string
-    readonly HIGH: string
-    readonly USER: string
+    readonly STANDARD: number
+    readonly LOW: number
+    readonly HIGH: number
+    readonly USER: number
+  }
+
+  static readonly IDENTIFIER: {
+    readonly SPACE: string
+    readonly FLEXIBLE_SPACE: string
+    readonly TOGGLE_SIDEBAR: string
+    readonly SIDEBAR_TRACKING_SEPARATOR: string
+    readonly PRINT: string
+    readonly SHOW_COLORS: string
+    readonly SHOW_FONTS: string
+    readonly CLOUD_SHARING: string
   }
 }
 

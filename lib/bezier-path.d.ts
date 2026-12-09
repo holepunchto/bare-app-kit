@@ -28,21 +28,28 @@ interface AppKitBezierPath extends EventEmitter<{}> {
 
   readonly currentPoint: { x: number; y: number }
 
-  moveTo(x: number, y: number): this
+  moveToPoint(x: number, y: number): this
 
-  lineTo(x: number, y: number): this
+  lineToPoint(x: number, y: number): this
 
-  curveTo(x: number, y: number, x1: number, y1: number, x2: number, y2: number): this
+  curveToPointControlPoint1(
+    x: number,
+    y: number,
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number
+  ): this
 
   closePath(): this
 
   removeAllPoints(): this
 
-  appendRect(x: number, y: number, width: number, height: number): this
+  appendBezierPathWithRect(x: number, y: number, width: number, height: number): this
 
-  appendOval(x: number, y: number, width: number, height: number): this
+  appendBezierPathWithOvalInRect(x: number, y: number, width: number, height: number): this
 
-  append(other: Wrapper): this
+  appendBezierPath(other: Wrapper): this
 
   stroke(): this
 
@@ -62,11 +69,21 @@ interface AppKitBezierPath extends EventEmitter<{}> {
 declare class AppKitBezierPath {
   constructor()
 
-  static withRect(x: number, y: number, width: number, height: number): AppKitBezierPath | null
+  static bezierPathWithRect(
+    x: number,
+    y: number,
+    width: number,
+    height: number
+  ): AppKitBezierPath | null
 
-  static withOval(x: number, y: number, width: number, height: number): AppKitBezierPath | null
+  static bezierPathWithOvalInRect(
+    x: number,
+    y: number,
+    width: number,
+    height: number
+  ): AppKitBezierPath | null
 
-  static withRoundedRect(
+  static bezierPathWithRoundedRect(
     x: number,
     y: number,
     width: number,

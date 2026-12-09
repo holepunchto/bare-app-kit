@@ -22,7 +22,8 @@ bare_app_kit_table_column_init(js_env_t *env, js_callback_info_t *info) {
   js_value_t *result;
 
   @autoreleasepool {
-    NSString *identifier = bare_app_kit__to_string(env, argv[0]);
+    NSString *identifier;
+    if (!bare_app_kit__read_string(env, argv[0], "identifier", &identifier)) return NULL;
 
     NSTableColumn *handle = [[[NSTableColumn alloc] initWithIdentifier:identifier] autorelease];
 
@@ -83,7 +84,10 @@ bare_app_kit_table_column_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, table_column.title);
     } else {
-      table_column.title = bare_app_kit__to_string(env, argv[1]);
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      table_column.title = title;
     }
   }
 

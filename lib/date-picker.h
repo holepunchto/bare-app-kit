@@ -10,7 +10,6 @@ enum {
   bare_app_kit_date_picker_event_change = 1 << 0,
 };
 
-
 @interface BareDatePicker : NSDatePicker <BareEventTarget> {
 @public
   js_env_t *env;
@@ -61,20 +60,16 @@ bare_app_kit_date_picker_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -122,7 +117,10 @@ bare_app_kit_date_picker_date_value(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_date(env, date_picker.dateValue);
     } else {
-      date_picker.dateValue = bare_app_kit__to_date(env, argv[1]);
+      NSDate *date_value;
+      if (!bare_app_kit__read_date(env, argv[1], "dateValue", &date_value)) return NULL;
+
+      date_picker.dateValue = date_value;
     }
   }
 
@@ -153,7 +151,10 @@ bare_app_kit_date_picker_min_date(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_date(env, date_picker.minDate);
     } else {
-      date_picker.minDate = bare_app_kit__to_date(env, argv[1]);
+      NSDate *min_date;
+      if (!bare_app_kit__read_nullable_date(env, argv[1], "minDate", &min_date)) return NULL;
+
+      date_picker.minDate = min_date;
     }
   }
 
@@ -184,7 +185,10 @@ bare_app_kit_date_picker_max_date(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_date(env, date_picker.maxDate);
     } else {
-      date_picker.maxDate = bare_app_kit__to_date(env, argv[1]);
+      NSDate *max_date;
+      if (!bare_app_kit__read_nullable_date(env, argv[1], "maxDate", &max_date)) return NULL;
+
+      date_picker.maxDate = max_date;
     }
   }
 
@@ -593,7 +597,10 @@ bare_app_kit_date_picker_text_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, date_picker.textColor);
     } else {
-      date_picker.textColor = bare_foundation_to_object(env, registry, argv[1]);
+      id text_color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "textColor", [NSColor class], &text_color)) return NULL;
+
+      date_picker.textColor = text_color;
     }
   }
 

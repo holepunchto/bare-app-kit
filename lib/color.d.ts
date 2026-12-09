@@ -1,24 +1,35 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
+import AppKitColorSpace = require('./color-space')
 
 /** A color, as an `NSColor`. */
 interface AppKitColor {
   readonly type: number
 
+  /** Throws unless the color is component based. */
   readonly numberOfComponents: number
 
-  highlight(level: number): AppKitColor | null
+  highlightWithLevel(level: number): AppKitColor | null
 
-  shadow(level: number): AppKitColor | null
+  shadowWithLevel(level: number): AppKitColor | null
 
-  withSystemEffect(effect: number): AppKitColor | null
+  colorWithSystemEffect(effect: number): AppKitColor | null
 
   readonly alphaComponent: number
 
-  readonly components: number
+  /** Throws unless the color is in an RGB color space. */
+  readonly redComponent: number
 
-  withAlphaComponent(alpha: number): AppKitColor
+  /** Throws unless the color is in an RGB color space. */
+  readonly greenComponent: number
 
-  blendedColor(fraction: number, color: Wrapper): AppKitColor
+  /** Throws unless the color is in an RGB color space. */
+  readonly blueComponent: number
+
+  colorUsingColorSpace(colorSpace: AppKitColorSpace): AppKitColor | null
+
+  colorWithAlphaComponent(alpha: number): AppKitColor
+
+  blendedColorWithFraction(fraction: number, color: Wrapper): AppKitColor
 
   readonly [tag]: number
 
@@ -28,11 +39,16 @@ interface AppKitColor {
 declare class AppKitColor {
   protected constructor()
 
-  static rgb(red: number, green: number, blue: number, alpha?: number): AppKitColor
+  static colorWithSRGBRed(red: number, green: number, blue: number, alpha: number): AppKitColor
 
-  static hsb(hue: number, saturation: number, brightness: number, alpha?: number): AppKitColor
+  static colorWithHue(
+    hue: number,
+    saturation: number,
+    brightness: number,
+    alpha: number
+  ): AppKitColor
 
-  static white(white: number, alpha?: number): AppKitColor
+  static colorWithWhite(white: number, alpha: number): AppKitColor
 
   static readonly blackColor: AppKitColor
 
@@ -124,7 +140,7 @@ declare class AppKitColor {
 
   static readonly systemGrayColor: AppKitColor
 
-  static withPatternImage(image: Wrapper): AppKitColor | null
+  static colorWithPatternImage(image: Wrapper): AppKitColor | null
 }
 
 export = AppKitColor

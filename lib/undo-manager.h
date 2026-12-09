@@ -630,7 +630,8 @@ bare_app_kit_undo_manager_set_action_name(js_env_t *env, js_callback_info_t *inf
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *name = bare_app_kit__to_string(env, argv[1]);
+  NSString *name;
+  if (!bare_app_kit__read_string(env, argv[1], "name", &name)) return NULL;
 
   @autoreleasepool {
     NSUndoManager *undo_manager = (__bridge NSUndoManager *) handle;

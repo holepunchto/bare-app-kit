@@ -10,21 +10,64 @@ static js_value_t *
 bare_app_kit_gradient_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+  size_t argc = 3;
+  js_value_t *argv[3];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1);
+  assert(argc == 1 || argc == 3);
 
   js_value_t *result;
 
   @autoreleasepool {
-    NSArray *colors = bare_app_kit__to_objects(env, registry, argv[0]);
+    NSArray *colors;
+    if (!bare_app_kit__read_objects(env, registry, argv[0], "colors", [NSColor class], &colors)) return NULL;
 
-    NSGradient *handle = [[[NSGradient alloc] initWithColors:colors] autorelease];
+    NSGradient *handle;
+
+    if (argc == 1) {
+      handle = [[[NSGradient alloc] initWithColors:colors] autorelease];
+    } else {
+      CGFloat *locations = NULL;
+
+      js_value_type_t type;
+      err = js_typeof(env, argv[1], &type);
+      assert(err == 0);
+
+      if (type != js_null) {
+        uint32_t len;
+        err = js_get_array_length(env, argv[1], &len);
+        assert(err == 0);
+
+        locations = malloc(len * sizeof(CGFloat));
+
+        for (uint32_t i = 0; i < len; i++) {
+          js_value_t *element;
+          err = js_get_element(env, argv[1], i, &element);
+          assert(err == 0);
+
+          double location;
+          if (!bare_app_kit__read_double(env, element, "location", &location)) {
+            free(locations);
+
+            return NULL;
+          }
+
+          locations[i] = location;
+        }
+      }
+
+      void *color_space_handle;
+      if (bare_foundation_read_type(env, registry, argv[2], "colorSpace", [NSColorSpace class], &color_space_handle) < 0) return NULL;
+
+      NSColorSpace *color_space = (__bridge NSColorSpace *) color_space_handle;
+
+      handle = [[[NSGradient alloc] initWithColors:colors atLocations:locations colorSpace:color_space] autorelease];
+
+      free(locations);
+    }
 
     result = bare_foundation_bridge(env, registry, handle);
   }
@@ -116,7 +159,10 @@ bare_app_kit_gradient_draw_in_path(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id path = bare_foundation_to_object(env, registry, argv[1]);
+  void *path_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "path", [NSBezierPath class], &path_handle) < 0) return NULL;
+
+  NSBezierPath *path = (__bridge NSBezierPath *) path_handle;
 
   double angle;
   if (!bare_app_kit__read_double(env, argv[2], "angle", &angle)) return NULL;

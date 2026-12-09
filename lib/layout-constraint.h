@@ -192,7 +192,10 @@ bare_app_kit_layout_constraint_identifier(js_env_t *env, js_callback_info_t *inf
     if (argc == 1) {
       result = bare_app_kit__from_string(env, layout_constraint.identifier);
     } else {
-      layout_constraint.identifier = bare_app_kit__to_string(env, argv[1]);
+      NSString *identifier;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "identifier", &identifier)) return NULL;
+
+      layout_constraint.identifier = identifier;
     }
   }
 
@@ -324,7 +327,8 @@ bare_app_kit_layout_constraint_activate(js_env_t *env, js_callback_info_t *info)
 
   assert(argc == 1);
 
-  NSArray *constraints = bare_app_kit__to_objects(env, registry, argv[0]);
+  NSArray *constraints;
+  if (!bare_app_kit__read_objects(env, registry, argv[0], "constraints", [NSLayoutConstraint class], &constraints)) return NULL;
 
   @autoreleasepool {
     [NSLayoutConstraint activateConstraints:constraints];
@@ -346,7 +350,8 @@ bare_app_kit_layout_constraint_deactivate(js_env_t *env, js_callback_info_t *inf
 
   assert(argc == 1);
 
-  NSArray *constraints = bare_app_kit__to_objects(env, registry, argv[0]);
+  NSArray *constraints;
+  if (!bare_app_kit__read_objects(env, registry, argv[0], "constraints", [NSLayoutConstraint class], &constraints)) return NULL;
 
   @autoreleasepool {
     [NSLayoutConstraint deactivateConstraints:constraints];

@@ -1,12 +1,14 @@
+import AppKitGraphicsContext = require('./graphics-context')
 import { tag, handle, Handle } from 'bare-foundation-registry'
 import AppKitView = require('./view')
+import AppKitTrackingArea = require('./tracking-area')
 
 /** An event, as an `NSEvent`. */
 interface AppKitEvent {
   /** A `TYPE` constant. */
   readonly type: number
 
-  /** An `EVENT_MODIFIER_FLAGS` constant. */
+  /** An `MODIFIER_FLAGS` constant. */
   readonly modifierFlags: number
 
   readonly timestamp: number
@@ -33,11 +35,14 @@ interface AppKitEvent {
 
   readonly characters: string | null
 
+  /** Only for an event of type `MOUSE_ENTERED` or `MOUSE_EXITED`, or a cursor update. Any other event throws. */
+  readonly trackingArea: AppKitTrackingArea | null
+
   readonly charactersIgnoringModifiers: string | null
 
   readonly keyCode: number
 
-  readonly repeat: boolean
+  readonly ARepeat: boolean
 
   readonly [tag]: number
 
@@ -54,18 +59,17 @@ interface AppKitEventMonitor {
 declare class AppKitEvent {
   protected constructor()
 
-  static current(): AppKitEvent | null
-
-  static mouseEvent(
+  static mouseEventWithType(
     type: number,
     x: number,
     y: number,
     modifierFlags: number,
     timestamp: number,
     windowNumber: number,
-    eventNumber?: number,
-    clickCount?: number,
-    pressure?: number
+    context: AppKitGraphicsContext | null,
+    eventNumber: number,
+    clickCount: number,
+    pressure: number
   ): AppKitEvent | null
 
   /**
@@ -80,13 +84,13 @@ declare class AppKitEvent {
 
   static removeMonitor(monitor: AppKitEventMonitor): void
 
-  static currentModifierFlags(): number
+  static readonly modifierFlags: number
 
-  static currentMouseLocation(): AppKitView.Point
+  static readonly mouseLocation: AppKitView.Point
 
-  static currentPressedMouseButtons(): number
+  static readonly pressedMouseButtons: number
 
-  static doubleClickInterval(): number
+  static readonly doubleClickInterval: number
 
   static readonly TYPE: {
     readonly LEFT_MOUSE_DOWN: number
@@ -132,7 +136,7 @@ declare class AppKitEvent {
     readonly ANY: number
   }
 
-  static readonly EVENT_MODIFIER_FLAGS: {
+  static readonly MODIFIER_FLAGS: {
     readonly CAPS_LOCK: number
     readonly SHIFT: number
     readonly CONTROL: number

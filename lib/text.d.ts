@@ -6,7 +6,7 @@ import AppKitView = require('./view')
 interface AppKitText<
   M extends Record<keyof M, unknown[]> = AppKitView.Events
 > extends AppKitView<M> {
-  string: string | null
+  string: string
 
   editable: boolean
 
@@ -41,7 +41,7 @@ interface AppKitText<
   delete(): this
 
   get selectedRange(): AppKitView.Range
-  set selectedRange(value: Partial<{ location: number; length: number }>)
+  set selectedRange(value: { location: number; length: number })
 
   selectAll(): this
 
@@ -56,28 +56,16 @@ interface AppKitText<
   horizontallyResizable: boolean
 
   get minSize(): AppKitView.Size
-  set minSize(value: Partial<{ width: number; height: number }>)
+  set minSize(value: { width: number; height: number })
 
   get maxSize(): AppKitView.Size
-  set maxSize(value: Partial<{ width: number; height: number }>)
+  set maxSize(value: { width: number; height: number })
 }
 
 declare class AppKitText<M extends Record<keyof M, unknown[]> = AppKitView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
-
-  static readonly TEXT_ALIGNMENT: {
-    readonly LEFT: number
-    readonly RIGHT: number
-    readonly CENTER: number
-    readonly JUSTIFIED: number
-    readonly NATURAL: number
-  }
-
-  static readonly WRITING_DIRECTION: {
-    readonly NATURAL: number
-    readonly LEFT_TO_RIGHT: number
-    readonly RIGHT_TO_LEFT: number
-  }
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 export = AppKitText

@@ -8,7 +8,7 @@ interface AppKitImageView<
   M extends Record<keyof M, unknown[]> = AppKitImageView.Events
 > extends AppKitControl<M> {
   get image(): AppKitImage | null
-  set image(value: Wrapper)
+  set image(value: Wrapper | null)
 
   /** An `IMAGE_SCALING` constant. */
   imageScaling: number
@@ -24,30 +24,13 @@ interface AppKitImageView<
   animates: boolean
 
   get contentTintColor(): AppKitColor | null
-  set contentTintColor(value: Wrapper)
+  set contentTintColor(value: Wrapper | null)
 }
 
 declare class AppKitImageView<M extends Record<keyof M, unknown[]> = AppKitImageView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
-
-  static readonly IMAGE_SCALING: {
-    readonly PROPORTIONALLY_DOWN: number
-    readonly AXES_INDEPENDENTLY: number
-    readonly NONE: number
-    readonly PROPORTIONALLY_UP_OR_DOWN: number
-  }
-
-  static readonly IMAGE_ALIGNMENT: {
-    readonly CENTER: number
-    readonly TOP: number
-    readonly TOP_LEFT: number
-    readonly TOP_RIGHT: number
-    readonly LEFT: number
-    readonly BOTTOM: number
-    readonly BOTTOM_LEFT: number
-    readonly BOTTOM_RIGHT: number
-    readonly RIGHT: number
-  }
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
   static readonly IMAGE_FRAME_STYLE: {
     readonly NONE: number
@@ -61,7 +44,7 @@ declare class AppKitImageView<M extends Record<keyof M, unknown[]> = AppKitImage
 declare namespace AppKitImageView {
   export interface Events {
     change: []
-    willDraw: []
+    viewWillDraw: []
   }
 }
 

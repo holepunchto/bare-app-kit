@@ -43,7 +43,7 @@ interface AppKitUndoManager extends EventEmitter<{}> {
 
   enableUndoRegistration(): this
 
-  setActionName(name: string | null): this
+  setActionName(name: string): this
 
   readonly [tag]: number
 

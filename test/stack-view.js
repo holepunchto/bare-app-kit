@@ -1,8 +1,8 @@
 const { test } = require('bare-tap')
-const { StackView, View } = require('..')
+const { StackView, USER_INTERFACE_LAYOUT_ORIENTATION, View } = require('..')
 const { open, afterAnimationFrame } = require('./helpers')
 
-const { USER_INTERFACE_LAYOUT_ORIENTATION, DISTRIBUTION } = StackView
+const { DISTRIBUTION } = StackView
 
 function stack(t, opts = {}) {
   const {

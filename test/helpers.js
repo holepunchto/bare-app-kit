@@ -5,8 +5,16 @@ const { Application, Event, Screen, Window } = require('..')
 
 const { TYPE, MASK } = Event
 
-exports.open = function open(t, width, height, opts = {}) {
-  const window = new Window({ width, height, ...opts })
+exports.open = function open(t, width, height, styleMask = 0) {
+  const window = new Window(
+    0,
+    0,
+    width,
+    height,
+    styleMask,
+    Window.BACKING_STORE_TYPE.BUFFERED,
+    false
+  )
 
   t.teardown(() => window.close())
 
@@ -23,7 +31,7 @@ exports.shown = function shown(window) {
 
 // The frame after the next one only starts once the next one, which has every
 // change made before the call, has been laid out and drawn.
-exports.afterAnimationFrame = function afterAnimationFrame(target = Screen.main()) {
+exports.afterAnimationFrame = function afterAnimationFrame(target = Screen.mainScreen) {
   return new Promise((resolve) => {
     let frames = 2
 
@@ -164,7 +172,7 @@ exports.Pointer = class Pointer {
       let frames = 2
 
       const stopFrames = tick(view, () => --frames === 0 && done())
-      const stopWatch = tick(Screen.main(), () => hidden(view) && done())
+      const stopWatch = tick(Screen.mainScreen, () => hidden(view) && done())
 
       function done() {
         stopFrames()
@@ -187,7 +195,7 @@ exports.Pointer = class Pointer {
 
     if (window === null || this._tap === null) return this._unmonitor()
 
-    const event = Application.nextEventMatchingMask(
+    const event = Application.sharedApplication.nextEventMatchingMask(
       MASK.LEFT_MOUSE_DOWN | MASK.LEFT_MOUSE_UP,
       null,
       MODE,
@@ -211,8 +219,8 @@ exports.Pointer = class Pointer {
     this._tap.missed = false
     this._press++
 
-    Application.postEvent(this._event(TYPE.LEFT_MOUSE_UP, window, point), true)
-    Application.postEvent(this._event(TYPE.LEFT_MOUSE_DOWN, window, point), true)
+    Application.sharedApplication.postEvent(this._event(TYPE.LEFT_MOUSE_UP, window, point), true)
+    Application.sharedApplication.postEvent(this._event(TYPE.LEFT_MOUSE_DOWN, window, point), true)
   }
 
   _unmonitor() {
@@ -242,14 +250,17 @@ exports.Pointer = class Pointer {
   }
 
   _event(type, window, point) {
-    return Event.mouseEvent(
+    return Event.mouseEventWithType(
       type,
       point.x,
       point.y,
       0,
       ProcessInfo.processInfo.systemUptime,
       window.windowNumber,
-      this._press
+      null,
+      this._press,
+      1,
+      1
     )
   }
 
@@ -282,7 +293,9 @@ exports.Pointer = class Pointer {
 function covered(view) {
   const window = view.window
 
-  if (window.keyWindow || !window.canBecomeKeyWindow || !Application.active) return false
+  if (window.keyWindow || !window.canBecomeKeyWindow || !Application.sharedApplication.active) {
+    return false
+  }
 
   window.makeKeyAndOrderFront()
 
@@ -293,4 +306,12 @@ function hidden(view) {
   const window = view.window
 
   return window === null || !window.visible
+}
+
+// Where an event happened, as `[x, y]` in the coordinates of `view`.
+exports.at = function at(view, event) {
+  const { x, y } = event.locationInWindow
+  const point = view.convertPointFromView(x, y, null)
+
+  return [point.x, point.y]
 }

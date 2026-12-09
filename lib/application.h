@@ -7,11 +7,111 @@
 #import "bridging.h"
 
 // Defined by the runtime. See `lib/runtime.m`. The delegate belongs to the
-// runtime, so this is the only way an application reaches it.
-extern bool bare_native_terminates_after_last_window_closed;
+// runtime, so it asks the application for its answers through these, which are
+// set while the application has one to give.
+extern NSApplicationTerminateReply (*bare_native_should_terminate)(void);
+extern BOOL (*bare_native_should_terminate_after_last_window_closed)(void);
+
+static js_env_t *bare_app_kit__application_env = NULL;
+static js_ref_t *bare_app_kit__application_ctx = NULL;
+
+static NSApplicationTerminateReply
+bare_app_kit__application_should_terminate(void) {
+  int err;
+
+  js_env_t *env = bare_app_kit__application_env;
+
+  js_handle_scope_t *scope;
+  err = js_open_handle_scope(env, &scope);
+  assert(err == 0);
+
+  NSApplicationTerminateReply reply = NSTerminateNow;
+
+  js_value_t *result;
+  int32_t value;
+
+  if (bare_app_kit__answer(env, bare_app_kit__application_ctx, "_shouldterminate", 0, NULL, &result) && bare_app_kit__answered(env, bare_app_kit__read_int32(env, result, "shouldTerminate", &value))) {
+    reply = value;
+  }
+
+  err = js_close_handle_scope(env, scope);
+  assert(err == 0);
+
+  return reply;
+}
+
+static BOOL
+bare_app_kit__application_should_terminate_after_last_window_closed(void) {
+  int err;
+
+  js_env_t *env = bare_app_kit__application_env;
+
+  js_handle_scope_t *scope;
+  err = js_open_handle_scope(env, &scope);
+  assert(err == 0);
+
+  bool terminate = false;
+
+  js_value_t *result;
+  bool value;
+
+  if (bare_app_kit__answer(env, bare_app_kit__application_ctx, "_shouldterminateafterlastwindowclosed", 0, NULL, &result) && bare_app_kit__answered(env, bare_app_kit__read_bool(env, result, "shouldTerminateAfterLastWindowClosed", &value))) {
+    terminate = value;
+  }
+
+  err = js_close_handle_scope(env, scope);
+  assert(err == 0);
+
+  return terminate;
+}
+
+// The application is passed along with whether it has an answer, so that the
+// runtime can call it.
+static bool
+bare_app_kit__application_answers(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  err = js_get_callback_info(env, info, &argc, argv, NULL, NULL);
+  assert(err == 0);
+
+  assert(argc == 2);
+
+  if (bare_app_kit__application_ctx == NULL) {
+    err = js_create_reference(env, argv[0], 1, &bare_app_kit__application_ctx);
+    assert(err == 0);
+
+    bare_app_kit__application_env = env;
+  }
+
+  bool answers;
+  if (!bare_app_kit__read_bool(env, argv[1], "answers", &answers)) return NULL;
+
+  return answers;
+}
+
+static js_value_t *
+bare_app_kit_application_should_terminate(js_env_t *env, js_callback_info_t *info) {
+  bool answers = bare_app_kit__application_answers(env, info);
+
+  bare_native_should_terminate = answers ? bare_app_kit__application_should_terminate : NULL;
+
+  return NULL;
+}
 
 static js_value_t *
 bare_app_kit_application_should_terminate_after_last_window_closed(js_env_t *env, js_callback_info_t *info) {
+  bool answers = bare_app_kit__application_answers(env, info);
+
+  bare_native_should_terminate_after_last_window_closed = answers ? bare_app_kit__application_should_terminate_after_last_window_closed : NULL;
+
+  return NULL;
+}
+
+static js_value_t *
+bare_app_kit_application_reply_to_application_should_terminate(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 1;
@@ -20,21 +120,16 @@ bare_app_kit_application_should_terminate_after_last_window_closed(js_env_t *env
   err = js_get_callback_info(env, info, &argc, argv, NULL, NULL);
   assert(err == 0);
 
-  assert(argc == 0 || argc == 1);
+  assert(argc == 1);
 
-  js_value_t *result = NULL;
+  bool terminate;
+  if (!bare_app_kit__read_bool(env, argv[0], "should_terminate", &terminate)) return NULL;
 
-  if (argc == 0) {
-    err = js_get_boolean(env, bare_native_terminates_after_last_window_closed, &result);
-    assert(err == 0);
-  } else {
-    bool terminates;
-    if (!bare_app_kit__read_bool(env, argv[0], "should_terminate", &terminates)) return NULL;
-
-    bare_native_terminates_after_last_window_closed = terminates;
+  @autoreleasepool {
+    [[NSApplication sharedApplication] replyToApplicationShouldTerminate:terminate];
   }
 
-  return result;
+  return NULL;
 }
 
 static js_value_t *
@@ -58,7 +153,10 @@ bare_app_kit_application_main_menu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 0) {
       result = bare_foundation_bridge(env, registry, application.mainMenu);
     } else {
-      application.mainMenu = bare_foundation_to_object(env, registry, argv[0]);
+      id main_menu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[0], "mainMenu", [NSMenu class], &main_menu)) return NULL;
+
+      application.mainMenu = main_menu;
     }
   }
 
@@ -67,8 +165,37 @@ bare_app_kit_application_main_menu(js_env_t *env, js_callback_info_t *info) {
 
 static js_value_t *
 bare_app_kit_application_activate(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  if (@available(macOS 14, *)) {
+    @autoreleasepool {
+      [[NSApplication sharedApplication] activate];
+    }
+  } else {
+    err = js_throw_error(env, NULL, "activate requires macOS 14");
+    assert(err == 0);
+  }
+
+  return NULL;
+}
+
+static js_value_t *
+bare_app_kit_application_activate_ignoring_other_apps(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  err = js_get_callback_info(env, info, &argc, argv, NULL, NULL);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  bool flag;
+  if (!bare_app_kit__read_bool(env, argv[0], "flag", &flag)) return NULL;
+
   @autoreleasepool {
-    [[NSApplication sharedApplication] activateIgnoringOtherApps:YES];
+    [[NSApplication sharedApplication] activateIgnoringOtherApps:flag];
   }
 
   return NULL;
@@ -91,12 +218,13 @@ bare_app_kit_application_activation_policy(js_env_t *env, js_callback_info_t *in
   @autoreleasepool {
     if (argc == 0) {
       err = js_create_int32(env, [NSApplication sharedApplication].activationPolicy, &result);
-    assert(err == 0);
+      assert(err == 0);
     } else {
       int32_t activation_policy;
-      if (!bare_app_kit__read_int32(env, argv[0], "activation_policy", &activation_policy)) return NULL;
+      if (!bare_app_kit__read_int32(env, argv[0], "activationPolicy", &activation_policy)) return NULL;
 
-      [NSApplication sharedApplication].activationPolicy = activation_policy;
+      err = js_get_boolean(env, [[NSApplication sharedApplication] setActivationPolicy:activation_policy], &result);
+      assert(err == 0);
     }
   }
 
@@ -120,7 +248,7 @@ bare_app_kit_application_presentation_options(js_env_t *env, js_callback_info_t 
   @autoreleasepool {
     if (argc == 0) {
       err = js_create_int32(env, [NSApplication sharedApplication].presentationOptions, &result);
-    assert(err == 0);
+      assert(err == 0);
     } else {
       int32_t presentation_options;
       if (!bare_app_kit__read_int32(env, argv[0], "presentation_options", &presentation_options)) return NULL;
@@ -151,7 +279,10 @@ bare_app_kit_application_application_icon_image(js_env_t *env, js_callback_info_
     if (argc == 0) {
       result = bare_foundation_bridge(env, registry, [NSApplication sharedApplication].applicationIconImage);
     } else {
-      [NSApplication sharedApplication].applicationIconImage = bare_foundation_to_object(env, registry, argv[0]);
+      id application_icon_image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[0], "applicationIconImage", [NSImage class], &application_icon_image)) return NULL;
+
+      [NSApplication sharedApplication].applicationIconImage = application_icon_image;
     }
   }
 
@@ -253,7 +384,10 @@ bare_app_kit_application_windows_menu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 0) {
       result = bare_foundation_bridge(env, registry, [NSApplication sharedApplication].windowsMenu);
     } else {
-      [NSApplication sharedApplication].windowsMenu = bare_foundation_to_object(env, registry, argv[0]);
+      id windows_menu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[0], "windowsMenu", [NSMenu class], &windows_menu)) return NULL;
+
+      [NSApplication sharedApplication].windowsMenu = windows_menu;
     }
   }
 
@@ -279,7 +413,10 @@ bare_app_kit_application_services_menu(js_env_t *env, js_callback_info_t *info) 
     if (argc == 0) {
       result = bare_foundation_bridge(env, registry, [NSApplication sharedApplication].servicesMenu);
     } else {
-      [NSApplication sharedApplication].servicesMenu = bare_foundation_to_object(env, registry, argv[0]);
+      id services_menu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[0], "servicesMenu", [NSMenu class], &services_menu)) return NULL;
+
+      [NSApplication sharedApplication].servicesMenu = services_menu;
     }
   }
 
@@ -305,7 +442,10 @@ bare_app_kit_application_help_menu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 0) {
       result = bare_foundation_bridge(env, registry, [NSApplication sharedApplication].helpMenu);
     } else {
-      [NSApplication sharedApplication].helpMenu = bare_foundation_to_object(env, registry, argv[0]);
+      id help_menu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[0], "helpMenu", [NSMenu class], &help_menu)) return NULL;
+
+      [NSApplication sharedApplication].helpMenu = help_menu;
     }
   }
 
@@ -348,7 +488,10 @@ bare_app_kit_application_appearance(js_env_t *env, js_callback_info_t *info) {
     if (argc == 0) {
       result = bare_foundation_bridge(env, registry, [NSApplication sharedApplication].appearance);
     } else {
-      [NSApplication sharedApplication].appearance = bare_foundation_to_object(env, registry, argv[0]);
+      id appearance;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[0], "appearance", [NSAppearance class], &appearance)) return NULL;
+
+      [NSApplication sharedApplication].appearance = appearance;
     }
   }
 
@@ -498,47 +641,17 @@ bare_app_kit_application_cancel_user_attention_request(js_env_t *env, js_callbac
 }
 
 static js_value_t *
-bare_app_kit_application_number_of_windows(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_application_windows(js_env_t *env, js_callback_info_t *info) {
   int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  err = js_get_callback_info(env, info, &argc, argv, NULL, NULL);
-  assert(err == 0);
-
-  assert(argc == 0);
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    err = js_create_int32(env, (int32_t) [NSApplication sharedApplication].windows.count, &result);
-    assert(err == 0);
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_app_kit_application_window_at(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
 
   bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &registry);
   assert(err == 0);
-
-  assert(argc == 1);
-
-  int32_t index;
-  if (!bare_app_kit__read_int32(env, argv[0], "index", &index)) return NULL;
 
   js_value_t *result;
 
   @autoreleasepool {
-    result = bare_foundation_bridge(env, registry, [NSApplication sharedApplication].windows[index]);
+    result = bare_app_kit__from_objects(env, registry, [NSApplication sharedApplication].windows);
   }
 
   return result;
@@ -557,7 +670,10 @@ bare_app_kit_application_post_event(js_env_t *env, js_callback_info_t *info) {
 
   assert(argc == 2);
 
-  id event = bare_foundation_to_object(env, registry, argv[0]);
+  void *event_handle;
+  if (bare_foundation_read_type(env, registry, argv[0], "event", [NSEvent class], &event_handle) < 0) return NULL;
+
+  NSEvent *event = (__bridge NSEvent *) event_handle;
 
   bool at_start;
   if (!bare_app_kit__read_bool(env, argv[1], "atStart", &at_start)) return NULL;
@@ -583,8 +699,7 @@ bare_app_kit_application_next_event_matching_mask(js_env_t *env, js_callback_inf
   assert(argc == 4);
 
   int64_t mask;
-  err = js_get_value_int64(env, argv[0], &mask);
-  assert(err == 0);
+  if (!bare_app_kit__read_int64(env, argv[0], "mask", &mask)) return NULL;
 
   js_value_type_t type;
   err = js_typeof(env, argv[1], &type);
@@ -593,8 +708,7 @@ bare_app_kit_application_next_event_matching_mask(js_env_t *env, js_callback_inf
   double until = 0;
 
   if (type != js_null) {
-    err = js_get_value_double(env, argv[1], &until);
-    assert(err == 0);
+    if (!bare_app_kit__read_double(env, argv[1], "until", &until)) return NULL;
   }
 
   bool dequeue;
@@ -605,9 +719,10 @@ bare_app_kit_application_next_event_matching_mask(js_env_t *env, js_callback_inf
   @autoreleasepool {
     NSDate *date = type == js_null ? [NSDate distantPast] : [NSDate dateWithTimeIntervalSince1970:until / 1000];
 
-    NSRunLoopMode mode = bare_app_kit__to_string(env, argv[2]);
+    NSRunLoopMode mode;
+    if (!bare_app_kit__read_string(env, argv[2], "mode", &mode)) return NULL;
 
-    NSEvent *event = [[NSApplication sharedApplication] nextEventMatchingMask:(NSEventMask) mask untilDate:date inMode:mode == nil ? NSDefaultRunLoopMode : mode dequeue:dequeue];
+    NSEvent *event = [[NSApplication sharedApplication] nextEventMatchingMask:(NSEventMask) mask untilDate:date inMode:mode dequeue:dequeue];
 
     if (event == nil) {
       err = js_get_null(env, &result);

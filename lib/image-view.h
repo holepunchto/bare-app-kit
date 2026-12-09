@@ -11,7 +11,6 @@ enum {
   bare_app_kit_image_view_event_will_draw = 1 << 1,
 };
 
-
 @interface BareImageView : NSImageView <BareEventTarget> {
 @public
   js_env_t *env;
@@ -64,20 +63,16 @@ bare_app_kit_image_view_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -125,7 +120,10 @@ bare_app_kit_image_view_image(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, image_view.image);
     } else {
-      image_view.image = bare_foundation_to_object(env, registry, argv[1]);
+      id image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "image", [NSImage class], &image)) return NULL;
+
+      image_view.image = image;
     }
   }
 
@@ -426,7 +424,10 @@ bare_app_kit_image_view_content_tint_color(js_env_t *env, js_callback_info_t *in
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, image_view.contentTintColor);
     } else {
-      image_view.contentTintColor = bare_foundation_to_object(env, registry, argv[1]);
+      id content_tint_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "contentTintColor", [NSColor class], &content_tint_color)) return NULL;
+
+      image_view.contentTintColor = content_tint_color;
     }
   }
 
