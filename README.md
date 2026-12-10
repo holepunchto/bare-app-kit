@@ -11,19 +11,23 @@ npm i bare-app-kit
 ```js
 const { Window, Button, TextField } = require('bare-app-kit')
 
-const window = new Window({
-  width: 400,
-  height: 200,
-  styleMask: Window.StyleMask.Titled | Window.StyleMask.Closable
-})
+const window = new Window(
+  0,
+  0,
+  400,
+  200,
+  Window.StyleMask.Titled | Window.StyleMask.Closable,
+  Window.BackingStoreType.Buffered,
+  false
+)
 
 window.title = 'Hello'
 
-const field = new TextField({ x: 20, y: 140, width: 360, height: 24 })
+const field = new TextField(20, 140, 360, 24)
 
 field.placeholderString = 'Your name'
 
-const button = new Button({ x: 20, y: 100, width: 120, height: 32 })
+const button = new Button(20, 100, 120, 32)
 
 button.title = 'Greet'
 
