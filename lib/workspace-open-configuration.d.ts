@@ -6,6 +6,8 @@ interface AppKitWorkspaceOpenConfiguration {
 
   hides: boolean
 
+  promptsUserIfNeeded: boolean
+
   addsToRecentItems: boolean
 
   createsNewApplicationInstance: boolean

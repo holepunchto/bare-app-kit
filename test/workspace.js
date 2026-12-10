@@ -57,3 +57,23 @@ test('makes a save panel and an open configuration with init', (t) => {
   t.equal(panel.nameFieldStringValue, 'Untitled', 'panel')
   t.equal(configuration.activates, false, 'configuration')
 })
+
+test('opening an application that is missing rejects with its error', async (t) => {
+  const configuration = new WorkspaceOpenConfiguration()
+
+  configuration.activates = false
+  configuration.promptsUserIfNeeded = false
+
+  t.equal(configuration.promptsUserIfNeeded, false, 'without a prompt')
+
+  const err = await Workspace.sharedWorkspace
+    .openApplicationAtURL('file:///Applications/Missing.app', configuration)
+    .then(
+      () => null,
+      (err) => err
+    )
+
+  t.ok(err instanceof Error, 'an error')
+  t.equal(typeof err.code, 'number', 'with a code')
+  t.equal(typeof err.domain, 'string', 'and a domain')
+})

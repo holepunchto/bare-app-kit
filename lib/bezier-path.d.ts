@@ -1,4 +1,5 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
+import CoreGraphicsPath = require('bare-core-graphics/path')
 import EventEmitter from 'bare-events'
 
 /** A bezier path, as an `NSBezierPath`. */
@@ -27,6 +28,10 @@ interface AppKitBezierPath extends EventEmitter<{}> {
   readonly controlPointBounds: { x: number; y: number; width: number; height: number }
 
   readonly currentPoint: { x: number; y: number }
+
+  /** The path as a Core Graphics path. Needs macOS 14. */
+  get CGPath(): CoreGraphicsPath
+  set CGPath(path: Wrapper)
 
   moveToPoint(x: number, y: number): this
 

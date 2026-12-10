@@ -1,6 +1,6 @@
 # Conventions
 
-Each API maps to one AppKit API, under the same name, and does not combine calls or invent names. This document describes how AppKit's API is translated to JavaScript, and where it diverges.
+Each API maps to one AppKit API, under the same name, and does not combine calls or invent names. This document describes how AppKit's API is translated to JavaScript.
 
 ## Classes
 
@@ -137,12 +137,24 @@ A method with out parameters returns an object keyed by their names, with what t
 const { delay, interval } = button.getPeriodicDelay()
 ```
 
-A completion block is a function argument in the same place.
+A completion handler that AppKit calls once, when the work is done, is not an argument. The method returns a promise instead, which resolves with the argument of the handler, and rejects with its `NSError` where it has one. A handler that AppKit calls more than once stays a function argument.
 
 ```js
 // beginSheetModalForWindow:completionHandler:
-alert.beginSheetModalForWindow(window, (response) => {})
+const response = await alert.beginSheetModalForWindow(window)
+
+// addLocalMonitorForEventsMatchingMask:handler:
+const monitor = Event.addLocalMonitorForEventsMatchingMask(Event.Mask.KeyDown, (event) => event)
 ```
+
+A target and selector pair that AppKit calls repeatedly is not an argument. The object it returns emits an event instead, such as `tick` for a display link.
+
+```js
+// displayLinkWithTarget:selector:
+view.displayLinkWithTarget().on('tick', () => {})
+```
+
+A method that needs a newer macOS than the one the app runs on throws.
 
 An instance method that returns nothing in AppKit returns the object it was called on, so calls can be chained.
 
@@ -150,7 +162,7 @@ An instance method that returns nothing in AppKit returns the object it was call
 window.center().makeKeyAndOrderFront()
 ```
 
-An argument of the wrong type throws a `TypeError` before AppKit is called. That includes an object of the wrong class, and `null` where AppKit does not take `nil`, which is wherever Swift's type for it is not optional.
+An argument of the wrong type throws a `TypeError` before AppKit is called. That includes an object of the wrong class, and `null` where AppKit does not take `nil`, which is wherever Swift's type for it is not optional. Only `null` stands for `nil`, so `undefined` throws.
 
 ```js
 field.stringValue = 5 // throws
@@ -202,6 +214,8 @@ table.on('doubleClick', () => table.clickedRow)
 ```
 
 AppKit is only asked to report an event while something listens to it.
+
+A listener that throws is reported as an uncaught exception, which Bare's `uncaughtException` event can catch.
 
 Only an object that this module creates can report events. One that AppKit creates, such as the clip view a scroll view starts with, has nothing to report, so listening to it does nothing.
 
@@ -302,13 +316,28 @@ const string = new MutableAttributedString('Hello')
 string.addAttribute(AttributedStringKey.ForegroundColor, Color.systemRedColor, 0, 5)
 ```
 
-An `NSError` is a JavaScript `Error` with the message, `code` and `domain` of the error. A completion block that gets an error gets `null` instead when there is none.
+The `userInfo` of a tracking area is an exception to the rules above. It crosses as the values of `bare-foundation` do, so a `Date` or an `ArrayBuffer` throws going in, and an `NSDate` or an `NSData` comes back as a `bare-foundation` wrapper. An AppKit object in the user info comes back as its wrapper from this module if one is alive, and otherwise as a `bare-foundation` object.
+
+A layer is the wrapper of `bare-core-animation`, and a path or a color of Core Graphics is the wrapper of `bare-core-graphics`, both ways. A display link is made through the view, window or screen it follows, as AppKit makes it.
+
+```js
+view.wantsLayer = true
+view.layer.cornerRadius = 8
+
+const path = BezierPath.bezierPathWithRect(0, 0, 100, 100).CGPath
+
+view.layer.backgroundColor = Color.systemRedColor.CGColor
+```
+
+An `NSError` is a JavaScript `Error` with the message, `code` and `domain` of the error.
 
 ```js
 // openApplicationAtURL:configuration:completionHandler:
-Workspace.sharedWorkspace.openApplicationAtURL(url, configuration, (application, error) => {
-  if (error) console.error(error.domain, error.code)
-})
+try {
+  await Workspace.sharedWorkspace.openApplicationAtURL(url, configuration)
+} catch (error) {
+  console.error(error.domain, error.code)
+}
 ```
 
 A name keeps AppKit's casing, acronyms included: `URL`, `TIFFRepresentation` and `IBeamCursor`.
@@ -327,9 +356,3 @@ An enum that Swift does not nest in a class, such as `NSTextAlignment`, is expor
 ```js
 const { TextAlignment, VariableStatusItemLength } = require('bare-app-kit')
 ```
-
-## Divergences
-
-Some parts of AppKit are left out:
-
-- A tracking area has no `userInfo`. The wrapper that `Event.trackingArea` returns is always the same object, so data can be kept against it, such as in a `WeakMap`.

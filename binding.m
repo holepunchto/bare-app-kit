@@ -206,6 +206,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
 
 
   V("bezierPathInit", bare_app_kit_bezier_path_init)
+  V("bezierPathCGPath", bare_app_kit_bezier_path_cg_path)
   T(
     "bezierPathLineWidth",
     bare_app_kit_bezier_path_line_width,
@@ -690,6 +691,8 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("colorType", bare_app_kit_color_type)
   V("colorNumberOfComponents", bare_app_kit_color_number_of_components)
   V("colorWithPatternImage", bare_app_kit_color_with_pattern_image)
+  V("colorCGColor", bare_app_kit_color_cg_color)
+  V("colorWithCGColor", bare_app_kit_color_with_cg_color)
   V("colorHighlight", bare_app_kit_color_highlight)
   V("colorShadow", bare_app_kit_color_shadow)
   V("colorWithSystemEffect", bare_app_kit_color_with_system_effect)
@@ -3012,6 +3015,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("workspaceOpenConfigurationInit", bare_app_kit_workspace_open_configuration_init)
   V("workspaceOpenConfigurationActivates", bare_app_kit_workspace_open_configuration_activates)
   V("workspaceOpenConfigurationHides", bare_app_kit_workspace_open_configuration_hides)
+  V("workspaceOpenConfigurationPromptsUserIfNeeded", bare_app_kit_workspace_open_configuration_prompts_user_if_needed)
   V("workspaceOpenConfigurationAddsToRecentItems", bare_app_kit_workspace_open_configuration_adds_to_recent_items)
   V("workspaceOpenConfigurationCreatesNewApplicationInstance", bare_app_kit_workspace_open_configuration_creates_new_application_instance)
   V("workspaceOpenConfigurationArguments", bare_app_kit_workspace_open_configuration_arguments)
@@ -3826,6 +3830,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("toolbarItemGroupSetSubitems", bare_app_kit_toolbar_item_group_set_subitems)
 
   V("trackingAreaInit", bare_app_kit_tracking_area_init)
+  V("trackingAreaUserInfo", bare_app_kit_tracking_area_user_info)
   V("trackingAreaRect", bare_app_kit_tracking_area_rect)
   V("trackingAreaOwner", bare_app_kit_tracking_area_owner)
   V("trackingAreaOptions", bare_app_kit_tracking_area_options)
@@ -3837,6 +3842,8 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
 
 
   V("viewInit", bare_app_kit_view_init)
+  V("viewLayer", bare_app_kit_view_layer)
+  V("displayLinkCheck", bare_app_kit_display_link_check)
   T(
     "viewFrame",
     bare_app_kit_view_frame,
@@ -5023,10 +5030,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
 
 #define S(name, str) \
   { \
-    js_value_t *val; \
-    err = js_create_string_utf8(env, (const utf8_t *) [str UTF8String], -1, &val); \
-    assert(err == 0); \
-    err = js_set_named_property(env, exports, name, val); \
+    err = js_set_named_property(env, exports, name, bare_app_kit__from_string(env, str)); \
     assert(err == 0); \
   }
 

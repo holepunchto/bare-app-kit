@@ -1,5 +1,9 @@
 const { test } = require('bare-tap')
+const CoreAnimationLayer = require('bare-core-animation/layer')
+const CoreGraphicsColor = require('bare-core-graphics/color')
+const CoreGraphicsPath = require('bare-core-graphics/path')
 const {
+  BezierPath,
   Button,
   Color,
   ColorSpace,
@@ -12,8 +16,10 @@ const {
   TextContainer,
   TextField,
   TextView,
+  TrackingArea,
   View
 } = require('..')
+const { collect } = require('./helpers')
 
 test('creates a color', (t) => {
   const color = Color.colorWithSRGBRed(1, 0.5, 0, 0.25)
@@ -183,4 +189,128 @@ test('a struct needs every field', (t) => {
   t.throws(() => {
     view.frame = { x: 0, y: 0, width: 10 }
   })
+})
+
+test('a tracking area keeps its user info', (t) => {
+  const owner = new View()
+  const color = Color.colorWithSRGBRed(1, 0, 0, 1)
+
+  const options = TrackingArea.Options.MouseEnteredAndExited | TrackingArea.Options.ActiveAlways
+
+  const area = new TrackingArea(0, 0, 10, 10, options, owner, { id: 7, tags: ['a', 'b'], color })
+
+  t.strictEqual(area.userInfo.id, 7)
+  t.deepStrictEqual(area.userInfo.tags, ['a', 'b'])
+  t.equal(area.userInfo.color, color, 'a wrapper, as itself')
+
+  const none = new TrackingArea(0, 0, 10, 10, options, owner, null)
+
+  t.equal(none.userInfo, null)
+
+  t.throws(() => new TrackingArea(0, 0, 10, 10, options, owner, 5), TypeError)
+})
+
+test('a bezier path converts to and from a Core Graphics path', (t) => {
+  const path = BezierPath.bezierPathWithRect(1, 2, 3, 4)
+
+  t.deepStrictEqual(path.CGPath.getBoundingBox(), { x: 1, y: 2, width: 3, height: 4 })
+
+  const other = new BezierPath()
+  other.CGPath = CoreGraphicsPath.createWithRect(5, 6, 7, 8, null)
+
+  t.deepStrictEqual(other.bounds, { x: 5, y: 6, width: 7, height: 8 })
+
+  t.throws(() => {
+    other.CGPath = path
+  }, TypeError)
+})
+
+test('a view takes a Core Animation layer', (t) => {
+  const view = new View()
+
+  view.wantsLayer = true
+
+  t.ok(view.layer instanceof CoreAnimationLayer)
+
+  const layer = new CoreAnimationLayer()
+  view.layer = layer
+
+  t.equal(view.layer, layer)
+
+  view.layer = null
+
+  t.throws(() => {
+    view.layer = 5
+  }, TypeError)
+})
+
+test('an AppKit object in a user info keeps the wrapper of its class', async (t) => {
+  const owner = new View()
+  const options = TrackingArea.Options.MouseEnteredAndExited | TrackingArea.Options.ActiveAlways
+
+  const area = new TrackingArea(0, 0, 10, 10, options, owner, { color: Color.systemBrownColor })
+
+  await collect(new WeakRef(Color.systemBrownColor))
+
+  t.notOk(area.userInfo.color instanceof Color, 'without a wrapper, a Foundation object')
+
+  const color = Color.systemBrownColor
+
+  t.ok(color instanceof Color, 'the color is still a color')
+  t.ok(area.userInfo.color === color, 'and the user info has its wrapper')
+})
+
+test('a color converts to and from a Core Graphics color', (t) => {
+  const srgb = Color.systemRedColor.colorUsingColorSpace(ColorSpace.sRGBColorSpace)
+  const components = Color.systemRedColor.CGColor.getComponents()
+
+  t.equal(components.length, 4)
+  t.ok(
+    [srgb.redComponent, srgb.greenComponent, srgb.blueComponent, srgb.alphaComponent].every(
+      (component, i) => Math.abs(component - components[i]) < 1e-6
+    ),
+    'in sRGB'
+  )
+
+  const color = Color.colorWithCGColor(CoreGraphicsColor.createSRGB(0, 0.5, 1, 1))
+
+  t.deepStrictEqual(
+    [color.redComponent, color.greenComponent, color.blueComponent],
+    [0, 0.5, 1],
+    'from a Core Graphics color'
+  )
+
+  t.throws(
+    () => Color.colorWithCGColor(CoreGraphicsPath.createWithRect(0, 0, 1, 1, null)),
+    TypeError
+  )
+})
+
+test('a layer takes the Core Graphics color of a color', (t) => {
+  const view = new View()
+
+  view.wantsLayer = true
+  view.layer.backgroundColor = Color.colorWithSRGBRed(1, 0.5, 0, 1).CGColor
+
+  t.deepStrictEqual(view.layer.backgroundColor.getComponents(), [1, 0.5, 0, 1])
+})
+
+test('only null stands for nil', (t) => {
+  t.throws(
+    () => {
+      new TextField().placeholderString = undefined
+    },
+    TypeError,
+    'for a string'
+  )
+
+  t.throws(() => new View().addSubview(undefined), TypeError, 'for an object')
+})
+
+test('keeps a string with an unpaired surrogate', (t) => {
+  const field = new TextField()
+
+  field.stringValue = 'a\ud800b'
+
+  t.equal(field.stringValue, 'a\ud800b')
 })

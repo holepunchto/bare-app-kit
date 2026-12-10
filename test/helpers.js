@@ -1,4 +1,3 @@
-const DisplayLink = require('bare-core-animation/display-link')
 const RunLoop = require('bare-foundation/run-loop')
 const ProcessInfo = require('bare-foundation/process-info')
 const { Application, Event, Screen, Window } = require('..')
@@ -45,7 +44,7 @@ const links = new Set()
 // screen, until it returns true. A display link ticks before the changes made
 // since the last tick are committed, so they are part of the frame that follows.
 function tick(target, ontick) {
-  const link = new DisplayLink(target)
+  const link = target.displayLinkWithTarget()
 
   links.add(link)
 
@@ -298,6 +297,22 @@ function hidden(view) {
   const window = view.window
 
   return window === null || !window.visible
+}
+
+// There is no `gc()` to call, so garbage is made until the target of `ref` has
+// been collected, and then the finalizers that follow get a turn to run.
+exports.collect = async function collect(ref) {
+  for (let rounds = 0; ref.deref() !== undefined; rounds++) {
+    if (rounds === 100) throw new Error('The object was not collected')
+
+    let garbage = []
+    for (let i = 0; i < 100000; i++) garbage.push({ i })
+    garbage = null
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+
+  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
 // Where an event happened, as `[x, y]` in the coordinates of `view`.

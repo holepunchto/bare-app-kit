@@ -19,12 +19,14 @@ interface AppKitWorkspace {
 
   isFilePackageAtPath(path: string): boolean
 
+  /**
+   * Resolves with the application once it is open, or rejects with the `NSError` as an `Error` with
+   * its `code` and `domain`.
+   */
   openApplicationAtURL(
     url: URL | string,
-    configuration: AppKitWorkspaceOpenConfiguration,
-    completionHandler:
-      ((application: AppKitRunningApplication | null, error: Error | null) => void) | null
-  ): this
+    configuration: AppKitWorkspaceOpenConfiguration
+  ): Promise<AppKitRunningApplication>
 
   hideOtherApplications(): this
 }

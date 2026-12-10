@@ -2812,3 +2812,61 @@ bare_app_kit_view_safe_area_insets_into_typed(js_value_t *receiver, int32_t bare
     out[3] = value.right;
   }
 }
+
+// The layer is a Core Animation object, which crosses as a tag for
+// `bare-core-animation` to wrap.
+static js_value_t *
+bare_app_kit_view_layer(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1 || argc == 2);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result = NULL;
+
+  @autoreleasepool {
+    NSView *view = (__bridge NSView *) handle;
+
+    if (argc == 1) {
+      result = bare_foundation_bridge(env, registry, view.layer);
+    } else {
+      CALayer *layer = nil;
+
+      js_value_type_t type;
+      err = js_typeof(env, argv[1], &type);
+      assert(err == 0);
+
+      if (type != js_null) {
+        void *object;
+        if (bare_foundation_read_type(env, registry, argv[1], "layer", NSClassFromString(@"CALayer"), &object) < 0) return NULL;
+
+        layer = (__bridge CALayer *) object;
+      }
+
+      view.layer = layer;
+    }
+  }
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_display_link_check(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  if (@available(macOS 14, *)) return NULL;
+
+  err = js_throw_error(env, NULL, "displayLinkWithTarget requires macOS 14");
+  assert(err == 0);
+
+  return NULL;
+}

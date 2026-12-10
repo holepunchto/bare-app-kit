@@ -38,18 +38,14 @@ bare_app_kit_gradient_init(js_env_t *env, js_callback_info_t *info) {
 
       if (type != js_null) {
         uint32_t len;
-        err = js_get_array_length(env, argv[1], &len);
-        assert(err == 0);
+        if (!bare_app_kit__read_array(env, argv[1], "locations", &len)) return NULL;
 
         locations = malloc(len * sizeof(CGFloat));
 
         for (uint32_t i = 0; i < len; i++) {
           js_value_t *element;
-          err = js_get_element(env, argv[1], i, &element);
-          assert(err == 0);
-
           double location;
-          if (!bare_app_kit__read_double(env, element, "location", &location)) {
+          if (!bare_app_kit__element(env, argv[1], i, &element) || !bare_app_kit__read_double(env, element, "location", &location)) {
             free(locations);
 
             return NULL;
@@ -60,7 +56,11 @@ bare_app_kit_gradient_init(js_env_t *env, js_callback_info_t *info) {
       }
 
       void *color_space_handle;
-      if (bare_foundation_read_type(env, registry, argv[2], "colorSpace", [NSColorSpace class], &color_space_handle) < 0) return NULL;
+      if (bare_foundation_read_type(env, registry, argv[2], "colorSpace", [NSColorSpace class], &color_space_handle) < 0) {
+        free(locations);
+
+        return NULL;
+      }
 
       NSColorSpace *color_space = (__bridge NSColorSpace *) color_space_handle;
 

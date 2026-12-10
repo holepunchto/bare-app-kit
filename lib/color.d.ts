@@ -1,4 +1,5 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
+import CoreGraphicsColor = require('bare-core-graphics/color')
 import AppKitColorSpace = require('./color-space')
 
 /** A color, as an `NSColor`. */
@@ -26,6 +27,9 @@ interface AppKitColor {
   readonly blueComponent: number
 
   colorUsingColorSpace(colorSpace: AppKitColorSpace): AppKitColor | null
+
+  /** The color as a Core Graphics color. */
+  readonly CGColor: CoreGraphicsColor
 
   colorWithAlphaComponent(alpha: number): AppKitColor
 
@@ -141,6 +145,9 @@ declare class AppKitColor {
   static readonly systemGrayColor: AppKitColor
 
   static colorWithPatternImage(image: Wrapper): AppKitColor | null
+
+  /** Takes a Core Graphics color. */
+  static colorWithCGColor(cgColor: Wrapper): AppKitColor | null
 }
 
 export = AppKitColor

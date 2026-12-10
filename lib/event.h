@@ -781,8 +781,8 @@ bare_app_kit_event_mouse_event(js_env_t *env, js_callback_info_t *info) {
 
 @end
 
-// An exception thrown by the handler is left pending and the event passes
-// through, as AppKit has no way to receive it.
+// A handler that throws, or returns something other than an event or `null`,
+// is reported as an uncaught exception, and the event passes through.
 static NSEvent *
 bare_app_kit__event_monitor_call(BareEventMonitor *handle, bare_foundation_registry_t *registry, NSEvent *event) {
   int err;
@@ -810,7 +810,7 @@ bare_app_kit__event_monitor_call(BareEventMonitor *handle, bare_foundation_regis
   js_value_t *returned;
   err = js_call_function(env, global, fn, 1, argv, &returned);
 
-  if (err == 0) {
+  if (bare_app_kit__settle(env, err)) {
     js_value_type_t type;
     err = js_typeof(env, returned, &type);
     assert(err == 0);
@@ -818,8 +818,8 @@ bare_app_kit__event_monitor_call(BareEventMonitor *handle, bare_foundation_regis
     if (type == js_null) {
       result = nil;
     } else {
-      void *tag;
-      if (bare_foundation_read_tag(env, registry, returned, "event", &tag) == 0) result = (__bridge NSEvent *) tag;
+      void *object;
+      if (bare_app_kit__answered(env, bare_foundation_read_type(env, registry, returned, "event", [NSEvent class], &object) == 0)) result = (__bridge NSEvent *) object;
     }
   }
 
@@ -882,11 +882,11 @@ bare_app_kit_event_remove_monitor(js_env_t *env, js_callback_info_t *info) {
 
   assert(argc == 1);
 
-  void *tag;
-  if (bare_foundation_read_tag(env, registry, argv[0], "monitor", &tag) < 0) return NULL;
+  void *object;
+  if (bare_foundation_read_type(env, registry, argv[0], "monitor", [BareEventMonitor class], &object) < 0) return NULL;
 
   @autoreleasepool {
-    BareEventMonitor *handle = (__bridge BareEventMonitor *) tag;
+    BareEventMonitor *handle = (__bridge BareEventMonitor *) object;
 
     if (handle->monitor != nil) {
       [NSEvent removeMonitor:handle->monitor];

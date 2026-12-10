@@ -1,4 +1,6 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
+import CoreAnimationDisplayLink = require('bare-core-animation/display-link')
+import CoreAnimationLayer = require('bare-core-animation/layer')
 import EventEmitter from 'bare-events'
 import AppKitAppearance = require('./appearance')
 import AppKitEvent = require('./event')
@@ -43,6 +45,16 @@ interface AppKitView<
   translatesAutoresizingMaskIntoConstraints: boolean
 
   wantsLayer: boolean
+
+  /** The Core Animation layer of the view, or `null` until it has one. */
+  get layer(): CoreAnimationLayer | null
+  set layer(layer: Wrapper | null)
+
+  /**
+   * `displayLinkWithTarget:selector:`. A display link that follows the display of this object.
+   * Its target and selector are the `tick` event of the display link. Needs macOS 14.
+   */
+  displayLinkWithTarget(): CoreAnimationDisplayLink
 
   needsDisplay: boolean
 

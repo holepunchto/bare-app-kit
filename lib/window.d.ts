@@ -1,4 +1,5 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
+import CoreAnimationDisplayLink = require('bare-core-animation/display-link')
 import EventEmitter from 'bare-events'
 import AppKitAppearance = require('./appearance')
 import AppKitColor = require('./color')
@@ -11,6 +12,12 @@ import AppKitView = require('./view')
 interface AppKitWindow<
   M extends Record<keyof M, unknown[]> = AppKitWindow.Events
 > extends EventEmitter<M> {
+  /**
+   * `displayLinkWithTarget:selector:`. A display link that follows the display of this object.
+   * Its target and selector are the `tick` event of the display link. Needs macOS 14.
+   */
+  displayLinkWithTarget(): CoreAnimationDisplayLink
+
   title: string
 
   subtitle: string

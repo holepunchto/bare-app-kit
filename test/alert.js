@@ -2,7 +2,7 @@ const { test } = require('bare-tap')
 const { Alert, Application } = require('..')
 const { open, shown } = require('./helpers')
 
-test('a sheet calls its handler with the button that ends it', async (t) => {
+test('a sheet resolves with the button that ends it', async (t) => {
   const window = open(t, 300, 200, 1)
 
   await shown(window)
@@ -11,7 +11,7 @@ test('a sheet calls its handler with the button that ends it', async (t) => {
   alert.addButtonWithTitle('OK')
   alert.addButtonWithTitle('Cancel')
 
-  const returnCode = new Promise((resolve) => alert.beginSheetModalForWindow(window, resolve))
+  const returnCode = alert.beginSheetModalForWindow(window)
 
   alert.buttons[1].performClick()
 

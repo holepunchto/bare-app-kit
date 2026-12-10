@@ -10,6 +10,7 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 #import "registry.h"
+#import "values.h"
 
 @protocol BareEventTarget
 
@@ -122,8 +123,18 @@ bare_app_kit__from_string(js_env_t *env, NSString *string) {
     err = js_get_null(env, &result);
     assert(err == 0);
   } else {
-    err = js_create_string_utf8(env, (const utf8_t *) [string UTF8String], -1, &result);
+    // UTF-16, as `UTF8String` is `NULL` for a string with an unpaired
+    // surrogate.
+    NSUInteger len = string.length;
+
+    unichar *chars = malloc((len > 0 ? len : 1) * sizeof(unichar));
+
+    [string getCharacters:chars range:NSMakeRange(0, len)];
+
+    err = js_create_string_utf16le(env, (const utf16_t *) chars, len, &result);
     assert(err == 0);
+
+    free(chars);
   }
 
   return result;
@@ -137,33 +148,18 @@ bare_app_kit__to_string(js_env_t *env, js_value_t *value) {
   err = js_typeof(env, value, &type);
   assert(err == 0);
 
-  if (type == js_null || type == js_undefined) return nil;
+  if (type == js_null) return nil;
 
-  size_t len;
-  err = js_get_value_string_utf8(env, value, NULL, 0, &len);
-  assert(err == 0);
-
-  len += 1 /* NULL */;
-
-  char *data = malloc(len);
-
-  err = js_get_value_string_utf8(env, value, (utf8_t *) data, len, &len);
-  assert(err == 0);
-
-  NSString *result = [[[NSString alloc] initWithBytes:data length:len encoding:NSUTF8StringEncoding] autorelease];
-
-  free(data);
-
-  return result;
+  return bare_foundation_to_string(env, value);
 }
 
 static bool
-bare_app_kit__is_nullish(js_env_t *env, js_value_t *value) {
+bare_app_kit__is_null(js_env_t *env, js_value_t *value) {
   js_value_type_t type;
   int err = js_typeof(env, value, &type);
   assert(err == 0);
 
-  return type == js_null || type == js_undefined;
+  return type == js_null;
 }
 
 static bool
@@ -189,7 +185,7 @@ bare_app_kit__read_string(js_env_t *env, js_value_t *value, const char *name, NS
 // A string, or `nil` for `null` and `undefined`.
 static bool
 bare_app_kit__read_nullable_string(js_env_t *env, js_value_t *value, const char *name, NSString **result) {
-  if (!bare_app_kit__is_nullish(env, value)) return bare_app_kit__read_string(env, value, name, result);
+  if (!bare_app_kit__is_null(env, value)) return bare_app_kit__read_string(env, value, name, result);
 
   *result = nil;
 
@@ -217,13 +213,10 @@ bare_app_kit__read_array(js_env_t *env, js_value_t *value, const char *name, uin
   return true;
 }
 
-static js_value_t *
-bare_app_kit__element(js_env_t *env, js_value_t *array, uint32_t index) {
-  js_value_t *result;
-  int err = js_get_element(env, array, index, &result);
-  assert(err == 0);
-
-  return result;
+// `false` with an exception pending for an element whose getter throws.
+static bool
+bare_app_kit__element(js_env_t *env, js_value_t *array, uint32_t index, js_value_t **result) {
+  return js_get_element(env, array, index, result) == 0;
 }
 
 // An object that is a `type`.
@@ -240,7 +233,7 @@ bare_app_kit__read_object(js_env_t *env, bare_foundation_registry_t *registry, j
 // An object that is a `type`, or `nil` for `null` and `undefined`.
 static bool
 bare_app_kit__read_nullable_object(js_env_t *env, bare_foundation_registry_t *registry, js_value_t *value, const char *name, Class type, id *result) {
-  if (!bare_app_kit__is_nullish(env, value)) return bare_app_kit__read_object(env, registry, value, name, type, result);
+  if (!bare_app_kit__is_null(env, value)) return bare_app_kit__read_object(env, registry, value, name, type, result);
 
   *result = nil;
 
@@ -307,10 +300,35 @@ bare_app_kit__from_size(js_env_t *env, NSSize size) {
   return result;
 }
 
+// A data source callback that throws must not leave an exception pending while
+// AppKit carries on. It is reported like an uncaught exception from any other
+// callback, and the return value says whether the call succeeded.
+static bool
+bare_app_kit__settle(js_env_t *env, int err) {
+  if (err == 0) return true;
+
+  // Outside of any JavaScript call, the call has reported the exception itself.
+  bool pending;
+  err = js_is_exception_pending(env, &pending);
+  assert(err == 0);
+
+  if (pending) {
+    js_value_t *exception;
+    err = js_get_and_clear_last_exception(env, &exception);
+    assert(err == 0);
+
+    err = js_fatal_exception(env, exception);
+    assert(err == 0);
+  }
+
+  return false;
+}
+
+// A getter of the handler that throws is reported as the handler would be.
 static bool
 bare_app_kit__handler(js_env_t *env, js_value_t *receiver, const char *name, js_value_t **result) {
   int err = js_get_named_property(env, receiver, name, result);
-  assert(err == 0);
+  if (!bare_app_kit__settle(env, err)) return false;
 
   js_value_type_t type;
   err = js_typeof(env, *result, &type);
@@ -348,7 +366,7 @@ bare_app_kit__emit(js_env_t *env, js_ref_t *ctx, const char *name) {
 
   if (receiver != NULL && bare_app_kit__handler(env, receiver, name, &fn)) {
     err = js_call_function(env, receiver, fn, 0, NULL, NULL);
-    (void) err;
+    bare_app_kit__settle(env, err);
   }
 
   err = js_close_handle_scope(env, scope);
@@ -379,8 +397,11 @@ bare_app_kit__read_strings(js_env_t *env, js_value_t *value, const char *name, N
   NSMutableArray<NSString *> *strings = [NSMutableArray arrayWithCapacity:len];
 
   for (uint32_t i = 0; i < len; i++) {
+    js_value_t *element;
+    if (!bare_app_kit__element(env, value, i, &element)) return false;
+
     NSString *string;
-    if (!bare_app_kit__read_string(env, bare_app_kit__element(env, value, i), name, &string)) return false;
+    if (!bare_app_kit__read_string(env, element, name, &string)) return false;
 
     [strings addObject:string];
   }
@@ -457,7 +478,7 @@ bare_app_kit__read_date(js_env_t *env, js_value_t *value, const char *name, NSDa
 
 static bool
 bare_app_kit__read_nullable_date(js_env_t *env, js_value_t *value, const char *name, NSDate **result) {
-  if (!bare_app_kit__is_nullish(env, value)) return bare_app_kit__read_date(env, value, name, result);
+  if (!bare_app_kit__is_null(env, value)) return bare_app_kit__read_date(env, value, name, result);
 
   *result = nil;
 
@@ -484,7 +505,7 @@ bare_app_kit__emit_int32(js_env_t *env, js_ref_t *ctx, const char *name, int32_t
     assert(err == 0);
 
     err = js_call_function(env, receiver, fn, 1, argv, NULL);
-    (void) err;
+    bare_app_kit__settle(env, err);
   }
 
   err = js_close_handle_scope(env, scope);
@@ -509,7 +530,7 @@ bare_app_kit__read_url(js_env_t *env, js_value_t *value, const char *name, NSURL
 
 static bool
 bare_app_kit__read_nullable_url(js_env_t *env, js_value_t *value, const char *name, NSURL **result) {
-  if (!bare_app_kit__is_nullish(env, value)) return bare_app_kit__read_url(env, value, name, result);
+  if (!bare_app_kit__is_null(env, value)) return bare_app_kit__read_url(env, value, name, result);
 
   *result = nil;
 
@@ -524,8 +545,11 @@ bare_app_kit__read_urls(js_env_t *env, js_value_t *value, const char *name, NSAr
   NSMutableArray<NSURL *> *urls = [NSMutableArray arrayWithCapacity:len];
 
   for (uint32_t i = 0; i < len; i++) {
+    js_value_t *element;
+    if (!bare_app_kit__element(env, value, i, &element)) return false;
+
     NSURL *url;
-    if (!bare_app_kit__read_url(env, bare_app_kit__element(env, value, i), name, &url)) return false;
+    if (!bare_app_kit__read_url(env, element, name, &url)) return false;
 
     [urls addObject:url];
   }
@@ -549,25 +573,6 @@ bare_app_kit__from_urls(js_env_t *env, NSArray<NSURL *> *urls) {
   }
 
   return result;
-}
-
-// A data source callback that throws must not leave an exception pending while
-// AppKit carries on. It is reported like an uncaught exception from any other
-// callback, and the return value says whether the call succeeded.
-static bool
-bare_app_kit__settle(js_env_t *env, int err) {
-  if (err == 0) return true;
-
-  js_value_t *exception;
-  err = js_get_and_clear_last_exception(env, &exception);
-  assert(err == 0);
-
-  if (exception != NULL) {
-    err = js_fatal_exception(env, exception);
-    assert(err == 0);
-  }
-
-  return false;
 }
 
 // An `NSError` as a JavaScript error with its `code` and `domain`, or `null`.
@@ -680,7 +685,13 @@ bare_app_kit__answered(js_env_t *env, bool read) {
 // Throws an exception that AppKit raised as a JavaScript error.
 static void
 bare_app_kit__throw_exception(js_env_t *env, NSException *exception) {
-  int err = js_throw_error(env, NULL, exception.reason.UTF8String);
+  int err;
+
+  js_value_t *error;
+  err = js_create_error(env, NULL, bare_app_kit__from_string(env, exception.reason ?: @""), &error);
+  assert(err == 0);
+
+  err = js_throw(env, error);
   assert(err == 0);
 }
 
@@ -728,7 +739,7 @@ bare_app_kit__emit_object(js_env_t *env, js_ref_t *ctx, bare_foundation_registry
     js_value_t *argv[1] = {bare_foundation_bridge(env, registry, object)};
 
     err = js_call_function(env, receiver, fn, 1, argv, NULL);
-    (void) err;
+    bare_app_kit__settle(env, err);
   }
 
   err = js_close_handle_scope(env, scope);
@@ -841,7 +852,7 @@ bare_app_kit__read_data(js_env_t *env, js_value_t *value, const char *name, NSDa
 // An `ArrayBuffer`, or `nil` for `null` and `undefined`.
 static bool
 bare_app_kit__read_nullable_data(js_env_t *env, js_value_t *value, const char *name, NSData **result) {
-  if (!bare_app_kit__is_nullish(env, value)) return bare_app_kit__read_data(env, value, name, result);
+  if (!bare_app_kit__is_null(env, value)) return bare_app_kit__read_data(env, value, name, result);
 
   *result = nil;
 
@@ -896,8 +907,11 @@ bare_app_kit__read_objects(js_env_t *env, bare_foundation_registry_t *registry, 
   NSMutableArray *objects = [NSMutableArray arrayWithCapacity:len];
 
   for (uint32_t i = 0; i < len; i++) {
+    js_value_t *element;
+    if (!bare_app_kit__element(env, value, i, &element)) return false;
+
     void *object;
-    if (bare_foundation_read_type(env, registry, bare_app_kit__element(env, value, i), name, type, &object) < 0) return false;
+    if (bare_foundation_read_type(env, registry, element, name, type, &object) < 0) return false;
 
     [objects addObject:(__bridge id) object];
   }
@@ -1023,7 +1037,10 @@ bare_app_kit__read_index_path(js_env_t *env, js_value_t *value, const char *name
   int32_t values[2];
 
   for (uint32_t i = 0; i < 2; i++) {
-    if (!bare_app_kit__read_int32(env, bare_app_kit__element(env, value, i), i == 0 ? "section" : "item", &values[i])) return false;
+    js_value_t *element;
+    if (!bare_app_kit__element(env, value, i, &element)) return false;
+
+    if (!bare_app_kit__read_int32(env, element, i == 0 ? "section" : "item", &values[i])) return false;
   }
 
   *result = [NSIndexPath indexPathForItem:values[1] inSection:values[0]];
@@ -1057,8 +1074,11 @@ bare_app_kit__read_index_paths(js_env_t *env, js_value_t *value, const char *nam
   NSMutableSet<NSIndexPath *> *paths = [NSMutableSet setWithCapacity:len];
 
   for (uint32_t i = 0; i < len; i++) {
+    js_value_t *element;
+    if (!bare_app_kit__element(env, value, i, &element)) return false;
+
     NSIndexPath *path;
-    if (!bare_app_kit__read_index_path(env, bare_app_kit__element(env, value, i), name, &path)) return false;
+    if (!bare_app_kit__read_index_path(env, element, name, &path)) return false;
 
     [paths addObject:path];
   }
@@ -1099,8 +1119,11 @@ bare_app_kit__read_index_set(js_env_t *env, js_value_t *value, const char *name,
   NSMutableIndexSet *indexes = [NSMutableIndexSet indexSet];
 
   for (uint32_t i = 0; i < len; i++) {
+    js_value_t *element;
+    if (!bare_app_kit__element(env, value, i, &element)) return false;
+
     uint32_t index;
-    if (!bare_app_kit__read_uint32(env, bare_app_kit__element(env, value, i), name, &index)) return false;
+    if (!bare_app_kit__read_uint32(env, element, name, &index)) return false;
 
     [indexes addIndex:index];
   }
@@ -1131,7 +1154,7 @@ bare_app_kit__emit_with(js_env_t *env, js_ref_t *ctx, const char *name, size_t a
     arguments(argv);
 
     err = js_call_function(env, receiver, fn, argc, argv, NULL);
-    (void) err;
+    bare_app_kit__settle(env, err);
   }
 
   err = js_close_handle_scope(env, scope);

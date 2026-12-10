@@ -31,10 +31,8 @@ interface AppKitAlert {
 
   runModal(): number
 
-  beginSheetModalForWindow(
-    sheetWindow: AppKitWindow,
-    handler: ((returnCode: number) => void) | null
-  ): this
+  /** Resolves with the return code once the sheet ends. */
+  beginSheetModalForWindow(sheetWindow: AppKitWindow): Promise<number>
 
   readonly buttons: AppKitButton[]
 

@@ -1,4 +1,4 @@
-import { tag, handle, Handle } from 'bare-foundation-registry'
+import { tag, handle, Dictionary, Handle } from 'bare-foundation-registry'
 import AppKitView = require('./view')
 
 /** A tracking area, as an `NSTrackingArea`. Its owner receives the events, such as `mouseEntered`. */
@@ -10,20 +10,24 @@ interface AppKitTrackingArea {
 
   readonly owner: AppKitView | null
 
+  /** The user info, as Foundation values cross, or `null`. */
+  readonly userInfo: Dictionary | null
+
   readonly [tag]: number
 
   readonly [handle]: Handle
 }
 
 declare class AppKitTrackingArea {
-  /** `initWithRect:options:owner:userInfo:`, without the user info. */
+  /** `initWithRect:options:owner:userInfo:`. */
   constructor(
     x: number,
     y: number,
     width: number,
     height: number,
     options: number,
-    owner: AppKitView | null
+    owner: AppKitView | null,
+    userInfo: Dictionary | null
   )
 
   static readonly Options: {

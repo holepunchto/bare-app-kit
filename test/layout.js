@@ -1,5 +1,4 @@
 const { test } = require('bare-tap')
-const DisplayLink = require('bare-core-animation/display-link')
 const RunLoop = require('bare-foundation/run-loop')
 const { LayoutConstraint, View } = require('..')
 const { open, afterAnimationFrame } = require('./helpers')
@@ -29,7 +28,7 @@ function pin(content) {
 test('waits for a frame to be displayed', async (t) => {
   const window = open(t, 300, 200)
 
-  const link = new DisplayLink(window)
+  const link = window.displayLinkWithTarget()
   t.teardown(() => link.invalidate())
 
   let ticks = 0

@@ -111,6 +111,41 @@ bare_app_kit_workspace_open_configuration_hides(js_env_t *env, js_callback_info_
 }
 
 static js_value_t *
+bare_app_kit_workspace_open_configuration_prompts_user_if_needed(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1 || argc == 2);
+
+  void *handle;
+  if (bare_foundation_read_type(env, registry, argv[0], "handle", [NSWorkspaceOpenConfiguration class], &handle) < 0) return NULL;
+
+  js_value_t *result = NULL;
+
+  @autoreleasepool {
+    NSWorkspaceOpenConfiguration *object = (__bridge NSWorkspaceOpenConfiguration *) handle;
+
+    if (argc == 1) {
+      err = js_get_boolean(env, object.promptsUserIfNeeded, &result);
+      assert(err == 0);
+    } else {
+      bool value;
+      if (!bare_app_kit__read_bool(env, argv[1], "promptsUserIfNeeded", &value)) return NULL;
+
+      object.promptsUserIfNeeded = value;
+    }
+  }
+
+  return result;
+}
+
+static js_value_t *
 bare_app_kit_workspace_open_configuration_adds_to_recent_items(js_env_t *env, js_callback_info_t *info) {
   int err;
 

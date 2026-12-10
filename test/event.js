@@ -1,6 +1,6 @@
 const { test } = require('bare-tap')
 const { Application, Button, Event, View } = require('..')
-const { open, at } = require('./helpers')
+const { open, at, shown } = require('./helpers')
 
 const { Type } = Event
 
@@ -166,4 +166,60 @@ test('a monitor drops an event by returning null', async (t) => {
   })
 
   t.deepStrictEqual(events, [])
+})
+
+test('a monitor that fails lets the event through', async (t) => {
+  const window = open(t, 300, 200)
+  const view = new View(30, 40, 50, 60)
+
+  window.contentView.addSubview(view)
+
+  await shown(window)
+
+  const errors = []
+  const onerror = (err) => errors.push(err)
+
+  Bare.on('uncaughtException', onerror)
+  t.teardown(() => Bare.off('uncaughtException', onerror))
+
+  const answers = [
+    () => {
+      throw new Error('Failed')
+    },
+    () => window,
+    () => undefined
+  ]
+
+  const monitor = Event.addLocalMonitorForEventsMatchingMask(Event.Mask.LeftMouseDown, () =>
+    answers.shift()()
+  )
+
+  t.teardown(() => Event.removeMonitor(monitor))
+
+  const downs = new Promise((resolve) => {
+    let count = 0
+
+    view.on('mouseDown', () => {
+      if (++count === 3) resolve()
+    })
+  })
+
+  const { x, y } = view.convertPointToView(10, 20, null)
+
+  for (let i = 0; i < 3; i++) {
+    Application.sharedApplication.postEvent(mouse(window, Type.LeftMouseDown, x, y))
+  }
+
+  await downs
+
+  t.equal(errors.length, 3, 'each failure is reported')
+  t.equal(errors[0].message, 'Failed', 'a throw as itself')
+  t.ok(
+    errors[1] instanceof TypeError && errors[2] instanceof TypeError,
+    'anything else as a type error'
+  )
+})
+
+test('only a monitor is removed as one', (t) => {
+  t.throws(() => Event.removeMonitor(new View()), TypeError)
 })
