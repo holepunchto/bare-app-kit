@@ -71,6 +71,18 @@ test('emits when resized', (t) => {
   )
 })
 
+test('emits to a listener added after removing every listener', (t) => {
+  const window = open(t, 300, 200)
+
+  let resized = 0
+
+  window.removeAllListeners()
+  window.on('didResize', () => resized++)
+  window.setContentSize(400, 300)
+
+  t.equal(resized, 1)
+})
+
 test('emits when moved', (t) => {
   const window = open(t, 300, 200)
 
