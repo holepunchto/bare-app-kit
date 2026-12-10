@@ -6,7 +6,7 @@ import AppKitControl = require('./control')
 interface AppKitDatePicker<
   M extends Record<keyof M, unknown[]> = AppKitDatePicker.Events
 > extends AppKitControl<M> {
-  dateValue: Date | null
+  dateValue: Date
 
   minDate: Date | null
 
@@ -14,10 +14,10 @@ interface AppKitDatePicker<
 
   timeInterval: number
 
-  /** A `STYLE` constant. */
+  /** A `Style` constant. */
   datePickerStyle: number
 
-  /** A `MODE` constant. */
+  /** A `Mode` constant. */
   datePickerMode: number
 
   datePickerElements: number
@@ -28,31 +28,33 @@ interface AppKitDatePicker<
 
   bezeled: boolean
 
-  get textColor(): AppKitColor | null
+  get textColor(): AppKitColor
   set textColor(value: Wrapper)
 }
 
 declare class AppKitDatePicker<M extends Record<keyof M, unknown[]> = AppKitDatePicker.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly STYLE: {
-    readonly TEXT_FIELD_AND_STEPPER: number
-    readonly CLOCK_AND_CALENDAR: number
-    readonly TEXT_FIELD: number
+  static readonly Style: {
+    readonly TextFieldAndStepper: number
+    readonly ClockAndCalendar: number
+    readonly TextField: number
   }
 
-  static readonly MODE: {
-    readonly SINGLE: number
-    readonly RANGE: number
+  static readonly Mode: {
+    readonly Single: number
+    readonly Range: number
   }
 
-  static readonly ELEMENT_FLAGS: {
-    readonly HOUR_MINUTE: number
-    readonly HOUR_MINUTE_SECOND: number
-    readonly TIME_ZONE: number
-    readonly YEAR_MONTH: number
-    readonly YEAR_MONTH_DAY: number
-    readonly ERA: number
+  static readonly ElementFlags: {
+    readonly HourMinute: number
+    readonly HourMinuteSecond: number
+    readonly TimeZone: number
+    readonly YearMonth: number
+    readonly YearMonthDay: number
+    readonly Era: number
   }
 }
 

@@ -18,7 +18,6 @@ enum {
   bare_app_kit_secure_text_field_event_will_draw = 1 << 8,
 };
 
-
 @interface BareSecureTextField : NSSecureTextField <NSTextFieldDelegate, NSTextViewDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -80,11 +79,9 @@ enum {
 }
 
 - (BOOL)textView:(NSTextView *)view shouldChangeTextInRange:(NSRange)range replacementString:(NSString *)string {
-  if ((mask & bare_app_kit_secure_text_field_event_should_change_text) != 0) {
-    bare_app_kit__emit_replacement(env, ctx, "_onshouldchangetext", (int32_t) range.location, (int32_t) range.length, string);
-  }
+  if ((mask & bare_app_kit_secure_text_field_event_should_change_text) == 0) return YES;
 
-  return YES;
+  return bare_app_kit__answer_replacement(env, ctx, "_shouldchangetext", (int32_t) range.location, (int32_t) range.length, string);
 }
 
 // Editing starting is not the same as the field taking focus, as for a plain
@@ -127,20 +124,16 @@ bare_app_kit_secure_text_field_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 

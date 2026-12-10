@@ -3,11 +3,13 @@ import AppKitView = require('./view')
 
 /** A cell, as an `NSCell`. */
 interface AppKitCell {
-  drawingRectForBounds(bounds: Partial<AppKitView.Rect>): AppKitView.Rect
+  truncatesLastVisibleLine: boolean
 
-  imageRectForBounds(bounds: Partial<AppKitView.Rect>): AppKitView.Rect
+  drawingRectForBounds(x: number, y: number, width: number, height: number): AppKitView.Rect
 
-  titleRectForBounds(bounds: Partial<AppKitView.Rect>): AppKitView.Rect
+  imageRectForBounds(x: number, y: number, width: number, height: number): AppKitView.Rect
+
+  titleRectForBounds(x: number, y: number, width: number, height: number): AppKitView.Rect
 
   readonly [tag]: number
 

@@ -46,7 +46,8 @@ bare_app_kit_appearance_named(js_env_t *env, js_callback_info_t *info) {
 
   assert(argc == 1);
 
-  NSString *name = bare_app_kit__to_string(env, argv[0]);
+  NSString *name;
+  if (!bare_app_kit__read_string(env, argv[0], "name", &name)) return NULL;
 
   js_value_t *result;
 
@@ -95,7 +96,8 @@ bare_app_kit_appearance_best_match(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSArray<NSString *> *names = bare_app_kit__to_strings(env, argv[1]);
+  NSArray<NSString *> *names;
+  if (!bare_app_kit__read_strings(env, argv[1], "names", &names)) return NULL;
 
   js_value_t *result;
 

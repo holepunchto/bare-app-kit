@@ -20,20 +20,16 @@ bare_app_kit_box_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 4);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -71,7 +67,10 @@ bare_app_kit_box_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, box.title);
     } else {
-      box.title = bare_app_kit__to_string(env, argv[1]);
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      box.title = title;
     }
   }
 
@@ -373,12 +372,10 @@ bare_app_kit_box_content_view_margins(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_size(env, box.contentViewMargins);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       box.contentViewMargins = NSMakeSize(width, height);
     }
@@ -498,7 +495,10 @@ bare_app_kit_box_content_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, box.contentView);
     } else {
-      box.contentView = bare_foundation_to_object(env, registry, argv[1]);
+      id content_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "contentView", [NSView class], &content_view)) return NULL;
+
+      box.contentView = content_view;
     }
   }
 
@@ -529,7 +529,10 @@ bare_app_kit_box_fill_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, box.fillColor);
     } else {
-      box.fillColor = bare_foundation_to_object(env, registry, argv[1]);
+      id fill_color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "fillColor", [NSColor class], &fill_color)) return NULL;
+
+      box.fillColor = fill_color;
     }
   }
 
@@ -560,7 +563,10 @@ bare_app_kit_box_border_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, box.borderColor);
     } else {
-      box.borderColor = bare_foundation_to_object(env, registry, argv[1]);
+      id border_color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "borderColor", [NSColor class], &border_color)) return NULL;
+
+      box.borderColor = border_color;
     }
   }
 
@@ -591,7 +597,10 @@ bare_app_kit_box_title_font(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, box.titleFont);
     } else {
-      box.titleFont = bare_foundation_to_object(env, registry, argv[1]);
+      id title_font;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "titleFont", [NSFont class], &title_font)) return NULL;
+
+      box.titleFont = title_font;
     }
   }
 

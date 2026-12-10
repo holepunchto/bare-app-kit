@@ -5,12 +5,12 @@ import AppKitView = require('./view')
 
 /** A box, as an `NSBox`. */
 interface AppKitBox extends AppKitView<AppKitView.Events> {
-  title: string | null
+  title: string
 
-  /** A `TITLE_POSITION` constant. */
+  /** A `TitlePosition` constant. */
   titlePosition: number
 
-  /** A `TYPE` constant. */
+  /** A `Type` constant. */
   boxType: number
 
   borderWidth: number
@@ -20,18 +20,18 @@ interface AppKitBox extends AppKitView<AppKitView.Events> {
   transparent: boolean
 
   get contentViewMargins(): { width: number; height: number }
-  set contentViewMargins(value: Partial<{ width: number; height: number }>)
+  set contentViewMargins(value: { width: number; height: number })
 
   get contentView(): AppKitView | null
-  set contentView(value: Wrapper)
+  set contentView(value: Wrapper | null)
 
-  get fillColor(): AppKitColor | null
+  get fillColor(): AppKitColor
   set fillColor(value: Wrapper)
 
-  get borderColor(): AppKitColor | null
+  get borderColor(): AppKitColor
   set borderColor(value: Wrapper)
 
-  get titleFont(): AppKitFont | null
+  get titleFont(): AppKitFont
   set titleFont(value: Wrapper)
 
   sizeToFit(): this
@@ -40,22 +40,24 @@ interface AppKitBox extends AppKitView<AppKitView.Events> {
 }
 
 declare class AppKitBox {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly TYPE: {
-    readonly PRIMARY: number
-    readonly SEPARATOR: number
-    readonly CUSTOM: number
+  static readonly Type: {
+    readonly Primary: number
+    readonly Separator: number
+    readonly Custom: number
   }
 
-  static readonly TITLE_POSITION: {
-    readonly NONE: number
-    readonly ABOVE_TOP: number
-    readonly AT_TOP: number
-    readonly BELOW_TOP: number
-    readonly ABOVE_BOTTOM: number
-    readonly AT_BOTTOM: number
-    readonly BELOW_BOTTOM: number
+  static readonly TitlePosition: {
+    readonly NoTitle: number
+    readonly AboveTop: number
+    readonly AtTop: number
+    readonly BelowTop: number
+    readonly AboveBottom: number
+    readonly AtBottom: number
+    readonly BelowBottom: number
   }
 }
 

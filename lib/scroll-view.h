@@ -10,7 +10,6 @@ enum {
   bare_app_kit_scroll_view_event_will_draw = 1 << 0,
 };
 
-
 @interface BareScrollView : NSScrollView <BareEventTarget> {
 @public
   js_env_t *env;
@@ -57,20 +56,16 @@ bare_app_kit_scroll_view_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -115,7 +110,10 @@ bare_app_kit_scroll_view_content_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, scroll_view.contentView);
     } else {
-      scroll_view.contentView = bare_foundation_to_object(env, registry, argv[1]);
+      id content_view;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "contentView", [NSClipView class], &content_view)) return NULL;
+
+      scroll_view.contentView = content_view;
     }
   }
 
@@ -141,7 +139,7 @@ bare_app_kit_scroll_view_reflect_scrolled_clip_view(js_env_t *env, js_callback_i
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
   void *clip;
-  if (bare_foundation_read_tag(env, registry, argv[1], "clipView", &clip) < 0) return NULL;
+  if (bare_foundation_read_type(env, registry, argv[1], "clipView", [NSClipView class], &clip) < 0) return NULL;
 
   @autoreleasepool {
     NSScrollView *scroll_view = (__bridge NSScrollView *) handle;
@@ -176,7 +174,10 @@ bare_app_kit_scroll_view_document_view(js_env_t *env, js_callback_info_t *info) 
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, scroll_view.documentView);
     } else {
-      scroll_view.documentView = bare_foundation_to_object(env, registry, argv[1]);
+      id document_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "documentView", [NSView class], &document_view)) return NULL;
+
+      scroll_view.documentView = document_view;
     }
   }
 
@@ -531,7 +532,10 @@ bare_app_kit_scroll_view_background_color(js_env_t *env, js_callback_info_t *inf
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, scroll_view.backgroundColor);
     } else {
-      scroll_view.backgroundColor = bare_foundation_to_object(env, registry, argv[1]);
+      id background_color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "backgroundColor", [NSColor class], &background_color)) return NULL;
+
+      scroll_view.backgroundColor = background_color;
     }
   }
 
@@ -1567,20 +1571,16 @@ bare_app_kit_scroll_view_content_insets(js_env_t *env, js_callback_info_t *info)
       result = bare_app_kit__from_insets(env, scroll_view.contentInsets);
     } else {
       double top;
-      err = js_get_value_double(env, argv[1], &top);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "top", &top)) return NULL;
 
       double left;
-      err = js_get_value_double(env, argv[2], &left);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "left", &left)) return NULL;
 
       double bottom;
-      err = js_get_value_double(env, argv[3], &bottom);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[3], "bottom", &bottom)) return NULL;
 
       double right;
-      err = js_get_value_double(env, argv[4], &right);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[4], "right", &right)) return NULL;
 
       scroll_view.contentInsets = NSEdgeInsetsMake(top, left, bottom, right);
     }
@@ -1705,20 +1705,16 @@ bare_app_kit_scroll_view_scroller_insets(js_env_t *env, js_callback_info_t *info
       result = bare_app_kit__from_insets(env, scroll_view.scrollerInsets);
     } else {
       double top;
-      err = js_get_value_double(env, argv[1], &top);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "top", &top)) return NULL;
 
       double left;
-      err = js_get_value_double(env, argv[2], &left);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "left", &left)) return NULL;
 
       double bottom;
-      err = js_get_value_double(env, argv[3], &bottom);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[3], "bottom", &bottom)) return NULL;
 
       double right;
-      err = js_get_value_double(env, argv[4], &right);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[4], "right", &right)) return NULL;
 
       scroll_view.scrollerInsets = NSEdgeInsetsMake(top, left, bottom, right);
     }

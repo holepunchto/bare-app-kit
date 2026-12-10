@@ -1,7 +1,14 @@
 import { tag, handle, Handle } from 'bare-foundation-registry'
+import CoreAnimationDisplayLink = require('bare-core-animation/display-link')
 
 /** A screen, as an `NSScreen`. */
 interface AppKitScreen {
+  /**
+   * `displayLinkWithTarget:selector:`. A display link that follows the display of this object.
+   * Its target and selector are the `tick` event of the display link. Needs macOS 14.
+   */
+  displayLinkWithTarget(): CoreAnimationDisplayLink
+
   readonly frame: { x: number; y: number; width: number; height: number }
 
   readonly visibleFrame: { x: number; y: number; width: number; height: number }
@@ -34,13 +41,11 @@ interface AppKitScreen {
 declare class AppKitScreen {
   protected constructor()
 
-  static main(): AppKitScreen | null
+  static readonly mainScreen: AppKitScreen | null
 
-  static deepest(): AppKitScreen | null
+  static readonly deepestScreen: AppKitScreen | null
 
-  static count(): number
-
-  static at(index: number): AppKitScreen | null
+  static readonly screens: AppKitScreen[]
 }
 
 export = AppKitScreen

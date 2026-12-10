@@ -741,47 +741,17 @@ bare_app_kit_screen_deepest(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
-bare_app_kit_screen_count(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_screen_screens(js_env_t *env, js_callback_info_t *info) {
   int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  err = js_get_callback_info(env, info, &argc, argv, NULL, NULL);
-  assert(err == 0);
-
-  assert(argc == 0);
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    err = js_create_int32(env, (int32_t) [NSScreen screens].count, &result);
-    assert(err == 0);
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_app_kit_screen_at(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
 
   bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &registry);
   assert(err == 0);
-
-  assert(argc == 1);
-
-  int32_t index;
-  if (!bare_app_kit__read_int32(env, argv[0], "index", &index)) return NULL;
 
   js_value_t *result;
 
   @autoreleasepool {
-    result = bare_foundation_bridge(env, registry, [NSScreen screens][index]);
+    result = bare_app_kit__from_objects(env, registry, [NSScreen screens]);
   }
 
   return result;

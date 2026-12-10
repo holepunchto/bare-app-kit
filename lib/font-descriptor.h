@@ -87,7 +87,8 @@ bare_app_kit_font_descriptor_with_family(js_env_t *env, js_callback_info_t *info
   @autoreleasepool {
     NSFontDescriptor *descriptor = (__bridge NSFontDescriptor *) handle;
 
-    NSString *family = bare_app_kit__to_string(env, argv[1]);
+    NSString *family;
+    if (!bare_app_kit__read_string(env, argv[1], "family", &family)) return NULL;
 
     result = bare_foundation_bridge(env, registry, [descriptor fontDescriptorWithFamily:family]);
   }

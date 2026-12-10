@@ -8,24 +8,28 @@ interface AppKitToolbar<
 > extends EventEmitter<M> {
   readonly items: AppKitToolbarItem[]
 
-  addItem(item: Wrapper): this
+  /**
+   * The answer to `toolbar:itemForItemIdentifier:willBeInsertedIntoToolbar:`. An item only reports
+   * its events while something keeps it, so keep the items a toolbar shows.
+   */
+  itemForItemIdentifier: ((identifier: string, willBeInserted: boolean) => Wrapper | null) | null
 
-  get allowedItemIdentifiers(): string[]
-  set allowedItemIdentifiers(value: string[])
+  /** The answer to `toolbarAllowedItemIdentifiers:`. `null` answers `[]`. */
+  allowedItemIdentifiers: (() => string[]) | null
 
-  get defaultItemIdentifiers(): string[]
-  set defaultItemIdentifiers(value: string[])
+  /** The answer to `toolbarDefaultItemIdentifiers:`. `null` answers `[]`. */
+  defaultItemIdentifiers: (() => string[]) | null
 
-  /** An `ITEM_IDENTIFIER` constant. */
+  /** A `ToolbarItem.Identifier` constant. */
   readonly identifier: string | null
 
-  /** A `DISPLAY_MODE` constant. */
+  /** A `DisplayMode` constant. */
   displayMode: number
 
-  /** An `ITEM_IDENTIFIER` constant. */
+  /** A `ToolbarItem.Identifier` constant. */
   selectedItemIdentifier: string | null
 
-  readonly centeredItemIdentifiers: string[]
+  centeredItemIdentifiers: string[]
 
   visible: boolean
 
@@ -37,7 +41,7 @@ interface AppKitToolbar<
 
   readonly customizationPaletteIsRunning: boolean
 
-  insertItemWithItemIdentifier(identifier: string | null, index: number): this
+  insertItemWithItemIdentifier(identifier: string, index: number): this
 
   removeItemAtIndex(index: number): this
 
@@ -45,32 +49,20 @@ interface AppKitToolbar<
 
   validateVisibleItems(): this
 
-  setCenteredItemIdentifiers(identifiers: string[]): this
-
   readonly [tag]: number
 
   readonly [handle]: Handle
 }
 
 declare class AppKitToolbar<M extends Record<keyof M, unknown[]> = AppKitToolbar.Events> {
-  constructor(opts?: { identifier?: string })
+  /** `initWithIdentifier:`. */
+  constructor(identifier: string)
 
-  static readonly DISPLAY_MODE: {
-    readonly DEFAULT: number
-    readonly ICON_AND_LABEL: number
-    readonly ICON_ONLY: number
-    readonly LABEL_ONLY: number
-  }
-
-  static readonly ITEM_IDENTIFIER: {
-    readonly SPACE: string
-    readonly FLEXIBLE_SPACE: string
-    readonly TOGGLE_SIDEBAR: string
-    readonly SIDEBAR_TRACKING_SEPARATOR: string
-    readonly PRINT: string
-    readonly SHOW_COLORS: string
-    readonly SHOW_FONTS: string
-    readonly CLOUD_SHARING: string
+  static readonly DisplayMode: {
+    readonly Default: number
+    readonly IconAndLabel: number
+    readonly IconOnly: number
+    readonly LabelOnly: number
   }
 }
 

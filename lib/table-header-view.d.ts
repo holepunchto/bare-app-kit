@@ -14,7 +14,9 @@ interface AppKitTableHeaderView extends AppKitView<AppKitView.Events> {
 }
 
 declare class AppKitTableHeaderView {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 export = AppKitTableHeaderView

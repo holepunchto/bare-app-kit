@@ -10,21 +10,21 @@ interface AppKitPasteboard {
 
   clearContents(): number
 
-  /** `type` is a `TYPE` constant. */
-  setString(string: string | null, type: string | null): boolean
+  /** `type` is a `Type` constant. */
+  setString(string: string, type: string): boolean
 
-  /** `type` is a `TYPE` constant. */
-  stringForType(type: string | null): string | null
+  /** `type` is a `Type` constant. */
+  stringForType(type: string): string | null
 
-  /** `type` is a `TYPE` constant. */
-  setData(data: ArrayBuffer, type: string | null): boolean
+  /** `type` is a `Type` constant. */
+  setData(data: ArrayBuffer | null, type: string): boolean
 
-  /** `type` is a `TYPE` constant. */
-  dataForType(type: string | null): ArrayBuffer | null
+  /** `type` is a `Type` constant. */
+  dataForType(type: string): ArrayBuffer | null
 
-  availableTypeFrom(types: string[]): string | null
+  availableTypeFromArray(types: string[]): string | null
 
-  declareTypes(types: string[]): number
+  declareTypes(newTypes: string[], owner: AppKitPasteboard.Owner | null): number
 
   readonly [tag]: number
 
@@ -34,23 +34,34 @@ interface AppKitPasteboard {
 declare class AppKitPasteboard {
   protected constructor()
 
-  static general(): AppKitPasteboard | null
+  static readonly generalPasteboard: AppKitPasteboard
 
-  static withName(name: string | null): AppKitPasteboard | null
+  static pasteboardWithName(name: string): AppKitPasteboard
 
-  static withUniqueName(): AppKitPasteboard | null
+  static pasteboardWithUniqueName(): AppKitPasteboard
 
-  static readonly TYPE: {
-    readonly STRING: string
+  static readonly Type: {
+    readonly String: string
     readonly URL: string
-    readonly FILE_URL: string
+    readonly FileURL: string
     readonly PNG: string
     readonly TIFF: string
     readonly PDF: string
     readonly RTF: string
     readonly HTML: string
-    readonly COLOR: string
-    readonly SOUND: string
+    readonly Color: string
+    readonly Sound: string
+  }
+}
+
+declare namespace AppKitPasteboard {
+  /** An `NSPasteboardTypeOwner`, which gives the data of the types it declared once they are asked for. */
+  export interface Owner {
+    /** `pasteboard:provideDataForType:`. Set the data of the type on the pasteboard. */
+    provideDataForType?(type: string): void
+
+    /** `pasteboardChangedOwner:`. AppKit only says so when another application takes the pasteboard. */
+    changedOwner?(): void
   }
 }
 

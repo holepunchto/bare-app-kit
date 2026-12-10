@@ -12,7 +12,7 @@ interface AppKitProgressIndicator<
 
   indeterminate: boolean
 
-  /** A `STYLE` constant. */
+  /** A `Style` constant. */
   style: number
 
   controlSize: number
@@ -33,17 +33,19 @@ interface AppKitProgressIndicator<
 declare class AppKitProgressIndicator<
   M extends Record<keyof M, unknown[]> = AppKitProgressIndicator.Events
 > {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly STYLE: {
-    readonly BAR: number
-    readonly SPINNING: number
+  static readonly Style: {
+    readonly Bar: number
+    readonly Spinning: number
   }
 }
 
 declare namespace AppKitProgressIndicator {
   export interface Events {
-    willDraw: []
+    viewWillDraw: []
   }
 }
 

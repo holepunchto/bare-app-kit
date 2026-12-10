@@ -31,12 +31,10 @@ bare_app_kit_image_size(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_size(env, image.size);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       image.size = NSMakeSize(width, height);
     }
@@ -374,20 +372,16 @@ bare_app_kit_image_alignment_rect(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_rect(env, image.alignmentRect);
     } else {
       double x;
-      err = js_get_value_double(env, argv[1], &x);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "x", &x)) return NULL;
 
       double y;
-      err = js_get_value_double(env, argv[2], &y);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "y", &y)) return NULL;
 
       double width;
-      err = js_get_value_double(env, argv[3], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[3], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[4], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[4], "height", &height)) return NULL;
 
       image.alignmentRect = NSMakeRect(x, y, width, height);
     }
@@ -608,12 +602,44 @@ bare_app_kit_image_with_contents_of_file(js_env_t *env, js_callback_info_t *info
 
   assert(argc == 1);
 
-  NSString *path = bare_app_kit__to_string(env, argv[0]);
+  NSString *path;
+  if (!bare_app_kit__read_string(env, argv[0], "path", &path)) return NULL;
 
   js_value_t *result;
 
   @autoreleasepool {
     result = bare_foundation_bridge(env, registry, [[[NSImage alloc] initWithContentsOfFile:path] autorelease]);
+  }
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_image_set_name(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 2);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result;
+
+  @autoreleasepool {
+    NSImage *image = (__bridge NSImage *) handle;
+
+    NSString *name;
+    if (!bare_app_kit__read_nullable_string(env, argv[1], "name", &name)) return NULL;
+
+    err = js_get_boolean(env, [image setName:name], &result);
+    assert(err == 0);
   }
 
   return result;
@@ -632,7 +658,8 @@ bare_app_kit_image_named(js_env_t *env, js_callback_info_t *info) {
 
   assert(argc == 1);
 
-  NSString *name = bare_app_kit__to_string(env, argv[0]);
+  NSString *name;
+  if (!bare_app_kit__read_string(env, argv[0], "name", &name)) return NULL;
 
   js_value_t *result;
 
@@ -656,9 +683,11 @@ bare_app_kit_image_with_system_symbol_name(js_env_t *env, js_callback_info_t *in
 
   assert(argc == 2);
 
-  NSString *name = bare_app_kit__to_string(env, argv[0]);
+  NSString *name;
+  if (!bare_app_kit__read_string(env, argv[0], "name", &name)) return NULL;
 
-  NSString *description = bare_app_kit__to_string(env, argv[1]);
+  NSString *description;
+  if (!bare_app_kit__read_nullable_string(env, argv[1], "description", &description)) return NULL;
 
   js_value_t *result;
 
@@ -788,28 +817,39 @@ static js_value_t *
 bare_app_kit_image_draw_at_point(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 3;
-  js_value_t *argv[3];
+  size_t argc = 9;
+  js_value_t *argv[9];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 3);
+  assert(argc == 9);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  double x;
-  if (!bare_app_kit__read_double(env, argv[1], "x", &x)) return NULL;
+  double values[6];
 
-  double y;
-  if (!bare_app_kit__read_double(env, argv[2], "y", &y)) return NULL;
+  const char *names[] = {"x", "y", "fromX", "fromY", "fromWidth", "fromHeight"};
+
+  for (size_t i = 0; i < 6; i++) {
+    if (!bare_app_kit__read_double(env, argv[i + 1], names[i], &values[i])) return NULL;
+  }
+
+  int32_t operation;
+  if (!bare_app_kit__read_int32(env, argv[7], "operation", &operation)) return NULL;
+
+  double fraction;
+  if (!bare_app_kit__read_double(env, argv[8], "fraction", &fraction)) return NULL;
 
   @autoreleasepool {
     NSImage *image = (__bridge NSImage *) handle;
 
-    [image drawAtPoint:NSMakePoint(x, y) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1];
+    [image drawAtPoint:NSMakePoint(values[0], values[1])
+              fromRect:NSMakeRect(values[2], values[3], values[4], values[5])
+             operation:(NSCompositingOperation) operation
+              fraction:fraction];
   }
 
   return NULL;

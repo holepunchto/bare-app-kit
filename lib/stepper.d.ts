@@ -16,7 +16,9 @@ interface AppKitStepper<
 }
 
 declare class AppKitStepper<M extends Record<keyof M, unknown[]> = AppKitStepper.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitStepper {

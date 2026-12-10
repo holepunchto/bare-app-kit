@@ -10,7 +10,6 @@ enum {
   bare_app_kit_color_well_event_change = 1 << 0,
 };
 
-
 @interface BareColorWell : NSColorWell <BareEventTarget> {
 @public
   js_env_t *env;
@@ -61,20 +60,16 @@ bare_app_kit_color_well_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -122,7 +117,10 @@ bare_app_kit_color_well_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, color_well.color);
     } else {
-      color_well.color = bare_foundation_to_object(env, registry, argv[1]);
+      id color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "color", [NSColor class], &color)) return NULL;
+
+      color_well.color = color;
     }
   }
 
@@ -289,7 +287,10 @@ bare_app_kit_color_well_image(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, color_well.image);
     } else {
-      color_well.image = bare_foundation_to_object(env, registry, argv[1]);
+      id image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "image", [NSImage class], &image)) return NULL;
+
+      color_well.image = image;
     }
   }
 

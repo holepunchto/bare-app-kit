@@ -7,20 +7,15 @@ interface AppKitFontPanel extends AppKitPanel<AppKitPanel.Events> {
   enabled: boolean
 
   get accessoryView(): AppKitView | null
-  set accessoryView(value: Wrapper)
+  set accessoryView(value: Wrapper | null)
 
   setPanelFont(font: Wrapper, multiple: boolean): this
 }
 
 declare class AppKitFontPanel {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    styleMask?: number
-    defer?: boolean
-  })
+  private constructor()
+
+  static readonly sharedFontPanel: AppKitFontPanel
 }
 
 export = AppKitFontPanel

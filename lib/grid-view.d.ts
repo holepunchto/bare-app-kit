@@ -17,50 +17,39 @@ interface AppKitGridView extends AppKitView<AppKitView.Events> {
 
   yPlacement: number
 
-  /** A `GRID_ROW_ALIGNMENT` constant. */
+  /** A `GridRow.Alignment` constant. */
   rowAlignment: number
 
-  addRow(views: AppKitView[]): AppKitGridRow | null
+  addRowWithViews(views: AppKitView[]): AppKitGridRow | null
 
-  insertRow(index: number, views: AppKitView[]): AppKitGridRow | null
+  insertRowAtIndex(index: number, views: AppKitView[]): AppKitGridRow | null
 
-  removeRow(index: number): this
+  removeRowAtIndex(index: number): this
 
-  addColumn(views: AppKitView[]): AppKitGridColumn | null
+  addColumnWithViews(views: AppKitView[]): AppKitGridColumn | null
 
-  insertColumn(index: number, views: AppKitView[]): AppKitGridColumn | null
+  insertColumnAtIndex(index: number, views: AppKitView[]): AppKitGridColumn | null
 
-  removeColumn(index: number): this
+  removeColumnAtIndex(index: number): this
 
   rowAtIndex(index: number): AppKitGridRow | null
 
   columnAtIndex(index: number): AppKitGridColumn | null
 
-  cellAt(column: number, row: number): AppKitGridCell | null
+  cellAtColumnIndex(column: number, row: number): AppKitGridCell | null
 
-  mergeCells(column: number, columns: number, row: number, rows: number): this
+  mergeCellsInHorizontalRange(
+    horizontalLocation: number,
+    horizontalLength: number,
+    verticalLocation: number,
+    verticalLength: number
+  ): this
 }
 
 declare class AppKitGridView {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
-
-  static readonly GRID_CELL_PLACEMENT: {
-    readonly INHERITED: number
-    readonly NONE: number
-    readonly LEADING: number
-    readonly TOP: number
-    readonly TRAILING: number
-    readonly BOTTOM: number
-    readonly CENTER: number
-    readonly FILL: number
-  }
-
-  static readonly GRID_ROW_ALIGNMENT: {
-    readonly INHERITED: number
-    readonly NONE: number
-    readonly FIRST_BASELINE: number
-    readonly LAST_BASELINE: number
-  }
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 export = AppKitGridView

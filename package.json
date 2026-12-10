@@ -20,6 +20,7 @@
     "binding.m",
     "binding.js",
     "runtime.js",
+    "harness.js",
     "CMakeLists.txt",
     "lib",
     "prebuilds"
@@ -41,8 +42,12 @@
   },
   "homepage": "https://github.com/holepunchto/bare-app-kit#readme",
   "dependencies": {
+    "bare-core-animation": "^0.2.0",
+    "bare-core-graphics": "^0.1.0",
     "bare-events": "^2.8.2",
-    "bare-foundation-registry": "^0.1.0",
+    "bare-foundation": "^0.2.0",
+    "bare-foundation-registry": "^0.2.0",
+    "bare-uniform-type-identifiers": "^0.1.0",
     "require-asset": "^1.1.0"
   },
   "peerDependencies": {
@@ -54,9 +59,7 @@
     }
   },
   "devDependencies": {
-    "bare-core-animation": "^0.1.0",
-    "bare-foundation": "^0.1.1",
-    "bare-native-test": "^0.2.0",
+    "bare-native-test": "^0.3.0",
     "bare-tap": "^1.1.0",
     "cmake-bare": "^1.17.0",
     "cmake-fetch": "^1.6.0",

@@ -12,19 +12,14 @@ enum {
   bare_app_kit_table_view_event_double_click = 1 << 2,
 };
 
-
-// The row count is pushed from JavaScript, so the most frequent data source
-// call never crosses over. Cell views are pulled when needed, which keeps the
-// table lazy while allowing any view.
+// The table is its own data source and delegate, and asks its wrapper for the
+// answers of the data source and delegate set in JavaScript.
 @interface BareTableView : NSTableView <NSTableViewDataSource, NSTableViewDelegate, BareEventTarget> {
 @public
   bare_foundation_registry_t *registry;
   js_env_t *env;
   js_ref_t *ctx;
-  js_ref_t *make_view;
   int32_t mask;
-
-  NSInteger rows;
 }
 
 @end
@@ -42,9 +37,6 @@ enum {
 - (void)dealloc {
   int err;
 
-  err = js_delete_reference(env, make_view);
-  assert(err == 0);
-
   err = js_delete_reference(env, ctx);
   assert(err == 0);
 
@@ -52,6 +44,23 @@ enum {
 }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
+  int err;
+
+  js_handle_scope_t *scope;
+  err = js_open_handle_scope(env, &scope);
+  assert(err == 0);
+
+  int32_t rows = 0;
+
+  js_value_t *result;
+  int32_t value;
+  if (bare_app_kit__answer(env, ctx, "_numberofrows", 0, NULL, &result) && bare_app_kit__answered(env, bare_app_kit__read_int32(env, result, "numberOfRows", &value))) {
+    rows = value;
+  }
+
+  err = js_close_handle_scope(env, scope);
+  assert(err == 0);
+
   return rows;
 }
 
@@ -64,28 +73,17 @@ enum {
 
   NSView *view = nil;
 
-  js_value_t *receiver;
-  err = js_get_reference_value(env, ctx, &receiver);
+  js_value_t *argv[2];
+
+  argv[0] = bare_foundation_bridge(env, registry, column);
+
+  err = js_create_int32(env, (int32_t) row, &argv[1]);
   assert(err == 0);
 
-  if (receiver != NULL) {
-    js_value_t *fn;
-    err = js_get_reference_value(env, make_view, &fn);
-    assert(err == 0);
-
-    js_value_t *argv[2];
-
-    argv[0] = bare_app_kit__from_string(env, column.identifier);
-
-    err = js_create_int32(env, (int32_t) row, &argv[1]);
-    assert(err == 0);
-
-    js_value_t *result;
-    err = js_call_function(env, receiver, fn, 2, argv, &result);
-
-    if (bare_app_kit__settle(env, err)) {
-      view = bare_foundation_to_object(env, registry, result);
-    }
+  js_value_t *result;
+  id answer;
+  if (bare_app_kit__answer(env, ctx, "_viewfortablecolumn", 2, argv, &result) && bare_app_kit__answered(env, bare_app_kit__read_nullable_object(env, registry, result, "viewForTableColumn", [NSView class], &answer))) {
+    view = answer;
   }
 
   err = js_close_handle_scope(env, scope);
@@ -112,14 +110,14 @@ static js_value_t *
 bare_app_kit_table_view_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 6;
-  js_value_t *argv[6];
+  size_t argc = 5;
+  js_value_t *argv[5];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 6);
+  assert(argc == 5);
 
   double x;
   if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
@@ -149,9 +147,6 @@ bare_app_kit_table_view_init(js_env_t *env, js_callback_info_t *info) {
     err = js_create_reference(env, argv[4], 0, &handle->ctx);
     assert(err == 0);
 
-    err = js_create_reference(env, argv[5], 1, &handle->make_view);
-    assert(err == 0);
-
     [handle setDataSource:handle];
     [handle setDelegate:handle];
 
@@ -167,32 +162,25 @@ static js_value_t *
 bare_app_kit_table_view_number_of_rows(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 1;
+  js_value_t *argv[1];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1 || argc == 2);
+  assert(argc == 1);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  js_value_t *result = NULL;
+  js_value_t *result;
 
   @autoreleasepool {
-    BareTableView *table_view = (__bridge BareTableView *) handle;
+    NSTableView *table_view = (__bridge NSTableView *) handle;
 
-    if (argc == 1) {
-      err = js_create_int32(env, (int32_t) table_view->rows, &result);
-      assert(err == 0);
-    } else {
-      int32_t rows;
-      if (!bare_app_kit__read_int32(env, argv[1], "rows", &rows)) return NULL;
-
-      table_view->rows = rows;
-    }
+    err = js_create_int32(env, (int32_t) table_view.numberOfRows, &result);
+    assert(err == 0);
   }
 
   return result;
@@ -679,7 +667,10 @@ bare_app_kit_table_view_background_color(js_env_t *env, js_callback_info_t *info
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, table_view.backgroundColor);
     } else {
-      table_view.backgroundColor = bare_foundation_to_object(env, registry, argv[1]);
+      id background_color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "backgroundColor", [NSColor class], &background_color)) return NULL;
+
+      table_view.backgroundColor = background_color;
     }
   }
 
@@ -710,7 +701,10 @@ bare_app_kit_table_view_grid_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, table_view.gridColor);
     } else {
-      table_view.gridColor = bare_foundation_to_object(env, registry, argv[1]);
+      id grid_color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "gridColor", [NSColor class], &grid_color)) return NULL;
+
+      table_view.gridColor = grid_color;
     }
   }
 
@@ -741,7 +735,10 @@ bare_app_kit_table_view_header_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, table_view.headerView);
     } else {
-      table_view.headerView = bare_foundation_to_object(env, registry, argv[1]);
+      id header_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "headerView", [NSTableHeaderView class], &header_view)) return NULL;
+
+      table_view.headerView = header_view;
     }
   }
 
@@ -953,7 +950,10 @@ bare_app_kit_table_view_add_table_column(js_env_t *env, js_callback_info_t *info
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id column = bare_foundation_to_object(env, registry, argv[1]);
+  void *column_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "column", [NSTableColumn class], &column_handle) < 0) return NULL;
+
+  NSTableColumn *column = (__bridge NSTableColumn *) column_handle;
 
   @autoreleasepool {
     NSTableView *table_view = (__bridge NSTableView *) handle;
@@ -980,7 +980,10 @@ bare_app_kit_table_view_remove_table_column(js_env_t *env, js_callback_info_t *i
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id column = bare_foundation_to_object(env, registry, argv[1]);
+  void *column_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "column", [NSTableColumn class], &column_handle) < 0) return NULL;
+
+  NSTableColumn *column = (__bridge NSTableColumn *) column_handle;
 
   @autoreleasepool {
     NSTableView *table_view = (__bridge NSTableView *) handle;
@@ -1023,7 +1026,7 @@ bare_app_kit_table_view_move_column(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
-bare_app_kit_table_view_select_row(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_table_view_select_row_indexes(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 3;
@@ -1038,19 +1041,21 @@ bare_app_kit_table_view_select_row(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  int32_t row;
-  if (!bare_app_kit__read_int32(env, argv[1], "row", &row)) return NULL;
+  js_value_t *result = NULL;
 
   bool extend;
-  if (!bare_app_kit__read_bool(env, argv[2], "extend", &extend)) return NULL;
+  if (!bare_app_kit__read_bool(env, argv[2], "byExtendingSelection", &extend)) return NULL;
 
   @autoreleasepool {
+    NSIndexSet *indexes;
+    if (!bare_app_kit__read_index_set(env, argv[1], "indexes", &indexes)) return NULL;
+
     NSTableView *table_view = (__bridge NSTableView *) handle;
 
-    [table_view selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:extend];
+    [table_view selectRowIndexes:indexes byExtendingSelection:extend];
   }
 
-  return NULL;
+  return result;
 }
 
 static js_value_t *
@@ -1191,31 +1196,36 @@ bare_app_kit_table_view_scroll_row_to_visible(js_env_t *env, js_callback_info_t 
 }
 
 static js_value_t *
-bare_app_kit_table_view_reload_row(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_table_view_reload_data_for_row_indexes(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 3;
+  js_value_t *argv[3];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 2);
+  assert(argc == 3);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  int32_t row;
-  if (!bare_app_kit__read_int32(env, argv[1], "row", &row)) return NULL;
+  js_value_t *result = NULL;
 
   @autoreleasepool {
+    NSIndexSet *rows;
+    if (!bare_app_kit__read_index_set(env, argv[1], "rows", &rows)) return NULL;
+
+    NSIndexSet *columns;
+    if (!bare_app_kit__read_index_set(env, argv[2], "columns", &columns)) return NULL;
+
     NSTableView *table_view = (__bridge NSTableView *) handle;
 
-    [table_view reloadDataForRowIndexes:[NSIndexSet indexSetWithIndex:row] columnIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, table_view.numberOfColumns)]];
+    [table_view reloadDataForRowIndexes:rows columnIndexes:columns];
   }
 
-  return NULL;
+  return result;
 }
 
 static js_value_t *
@@ -1290,6 +1300,33 @@ bare_app_kit_table_view_columns(js_env_t *env, js_callback_info_t *info) {
     NSTableView *table_view = (__bridge NSTableView *) handle;
 
     result = bare_app_kit__from_objects(env, registry, table_view.tableColumns);
+  }
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_table_view_selected_row_indexes(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result = NULL;
+
+  @autoreleasepool {
+    NSTableView *table_view = (__bridge NSTableView *) handle;
+
+    result = bare_app_kit__from_index_set(env, table_view.selectedRowIndexes);
   }
 
   return result;

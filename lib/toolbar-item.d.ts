@@ -10,13 +10,13 @@ interface AppKitToolbarItem<
 > extends EventEmitter<M> {
   readonly itemIdentifier: string | null
 
-  label: string | null
+  label: string
 
-  paletteLabel: string | null
+  paletteLabel: string
 
   toolTip: string | null
 
-  title: string | null
+  title: string
 
   tag: number
 
@@ -30,17 +30,17 @@ interface AppKitToolbarItem<
 
   readonly visible: boolean
 
-  /** A `VISIBILITY_PRIORITY` constant. */
+  /** A `VisibilityPriority` constant. */
   visibilityPriority: number
 
   get image(): AppKitImage | null
-  set image(value: Wrapper)
+  set image(value: Wrapper | null)
 
   get view(): AppKitView | null
-  set view(value: Wrapper)
+  set view(value: Wrapper | null)
 
   get menuFormRepresentation(): AppKitMenuItem | null
-  set menuFormRepresentation(value: Wrapper)
+  set menuFormRepresentation(value: Wrapper | null)
 
   readonly [tag]: number
 
@@ -48,13 +48,25 @@ interface AppKitToolbarItem<
 }
 
 declare class AppKitToolbarItem<M extends Record<keyof M, unknown[]> = AppKitToolbarItem.Events> {
-  constructor(opts?: { identifier?: string })
+  /** `initWithItemIdentifier:`. */
+  constructor(identifier: string)
 
-  static readonly VISIBILITY_PRIORITY: {
-    readonly STANDARD: string
-    readonly LOW: string
-    readonly HIGH: string
-    readonly USER: string
+  static readonly VisibilityPriority: {
+    readonly Standard: number
+    readonly Low: number
+    readonly High: number
+    readonly User: number
+  }
+
+  static readonly Identifier: {
+    readonly Space: string
+    readonly FlexibleSpace: string
+    readonly ToggleSidebar: string
+    readonly SidebarTrackingSeparator: string
+    readonly Print: string
+    readonly ShowColors: string
+    readonly ShowFonts: string
+    readonly CloudSharing: string
   }
 }
 

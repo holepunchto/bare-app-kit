@@ -11,11 +11,11 @@ enum {
   bare_app_kit_button_event_click = 1 << 1,
 };
 
-
 @interface BareButton : NSButton <BareEventTarget> {
 @public
   js_env_t *env;
   js_ref_t *ctx;
+  bare_foundation_registry_t *registry;
   int32_t mask;
 }
 
@@ -32,7 +32,7 @@ enum {
 }
 
 - (void)dealloc {
-  int err; 
+  int err;
 
   err = js_delete_reference(env, ctx);
   assert(err == 0);
@@ -41,9 +41,9 @@ enum {
 }
 
 - (void)mouseDown:(NSEvent *)event {
-  if (mask & bare_app_kit_button_event_mouse_down) bare_app_kit__emit(env, ctx, "_onmousedown");
+  if ((mask & bare_app_kit_button_event_mouse_down) == 0) return [super mouseDown:event];
 
-  [super mouseDown:event];
+  bare_app_kit__emit_object(env, ctx, registry, "_onmousedown", event);
 }
 
 - (void)onClick:(id)sender {
@@ -86,6 +86,7 @@ bare_app_kit_button_init(js_env_t *env, js_callback_info_t *info) {
     result = bare_foundation_bridge(env, registry, handle);
 
     handle->env = env;
+    handle->registry = registry;
 
     // Weak, so the native object does not keep its own wrapper alive. Events
     // are dropped once the wrapper is collected.
@@ -123,7 +124,10 @@ bare_app_kit_button_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, [button title]);
     } else {
-      [button setTitle:bare_app_kit__to_string(env, argv[1])];
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      [button setTitle:title];
     }
   }
 
@@ -154,7 +158,10 @@ bare_app_kit_button_alternate_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, [button alternateTitle]);
     } else {
-      [button setAlternateTitle:bare_app_kit__to_string(env, argv[1])];
+      NSString *alternate_title;
+      if (!bare_app_kit__read_string(env, argv[1], "alternateTitle", &alternate_title)) return NULL;
+
+      [button setAlternateTitle:alternate_title];
     }
   }
 
@@ -465,7 +472,10 @@ bare_app_kit_button_key_equivalent(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, button.keyEquivalent);
     } else {
-      button.keyEquivalent = bare_app_kit__to_string(env, argv[1]);
+      NSString *key_equivalent;
+      if (!bare_app_kit__read_string(env, argv[1], "keyEquivalent", &key_equivalent)) return NULL;
+
+      button.keyEquivalent = key_equivalent;
     }
   }
 
@@ -498,8 +508,7 @@ bare_app_kit_button_key_equivalent_modifier_mask(js_env_t *env, js_callback_info
       assert(err == 0);
     } else {
       int64_t key_equivalent_modifier_mask;
-      err = js_get_value_int64(env, argv[1], &key_equivalent_modifier_mask);
-      assert(err == 0);
+      if (!bare_app_kit__read_int64(env, argv[1], "keyEquivalentModifierMask", &key_equivalent_modifier_mask)) return NULL;
 
       button.keyEquivalentModifierMask = key_equivalent_modifier_mask;
     }
@@ -688,7 +697,10 @@ bare_app_kit_button_content_tint_color(js_env_t *env, js_callback_info_t *info) 
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, button.contentTintColor);
     } else {
-      button.contentTintColor = bare_foundation_to_object(env, registry, argv[1]);
+      id content_tint_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "contentTintColor", [NSColor class], &content_tint_color)) return NULL;
+
+      button.contentTintColor = content_tint_color;
     }
   }
 
@@ -719,7 +731,10 @@ bare_app_kit_button_bezel_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, button.bezelColor);
     } else {
-      button.bezelColor = bare_foundation_to_object(env, registry, argv[1]);
+      id bezel_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "bezelColor", [NSColor class], &bezel_color)) return NULL;
+
+      button.bezelColor = bezel_color;
     }
   }
 
@@ -750,7 +765,10 @@ bare_app_kit_button_attributed_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, button.attributedTitle);
     } else {
-      button.attributedTitle = bare_foundation_to_object(env, registry, argv[1]);
+      id attributed_title;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "attributedTitle", [NSAttributedString class], &attributed_title)) return NULL;
+
+      button.attributedTitle = attributed_title;
     }
   }
 

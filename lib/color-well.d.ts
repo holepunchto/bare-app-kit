@@ -7,7 +7,7 @@ import AppKitImage = require('./image')
 interface AppKitColorWell<
   M extends Record<keyof M, unknown[]> = AppKitColorWell.Events
 > extends AppKitControl<M> {
-  get color(): AppKitColor | null
+  get color(): AppKitColor
   set color(value: Wrapper)
 
   bordered: boolean
@@ -17,7 +17,7 @@ interface AppKitColorWell<
   colorWellStyle: number
 
   get image(): AppKitImage | null
-  set image(value: Wrapper)
+  set image(value: Wrapper | null)
 
   activate(exclusive: boolean): this
 
@@ -25,7 +25,9 @@ interface AppKitColorWell<
 }
 
 declare class AppKitColorWell<M extends Record<keyof M, unknown[]> = AppKitColorWell.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitColorWell {

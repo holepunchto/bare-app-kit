@@ -1,5 +1,5 @@
 import { Wrapper } from 'bare-foundation-registry'
-import AppKitAttributedString = require('./attributed-string')
+import FoundationAttributedString = require('bare-foundation/attributed-string')
 import AppKitColor = require('./color')
 import AppKitControl = require('./control')
 
@@ -9,14 +9,14 @@ interface AppKitTextField<
 > extends AppKitControl<M> {
   placeholderString: string | null
 
-  get placeholderAttributedString(): AppKitAttributedString | null
+  get placeholderAttributedString(): FoundationAttributedString | null
   set placeholderAttributedString(value: Wrapper | null)
 
   get textColor(): AppKitColor | null
-  set textColor(value: Wrapper)
+  set textColor(value: Wrapper | null)
 
   get backgroundColor(): AppKitColor | null
-  set backgroundColor(value: Wrapper)
+  set backgroundColor(value: Wrapper | null)
 
   bordered: boolean
 
@@ -28,24 +28,30 @@ interface AppKitTextField<
 
   drawsBackground: boolean
 
-  /** A `BEZEL_STYLE` constant. */
+  /** A `BezelStyle` constant. */
   bezelStyle: number
-
-  truncatesLastVisibleLine: boolean
 
   maximumNumberOfLines: number
 
   preferredMaxLayoutWidth: number
 
+  /**
+   * The answer to `textView:shouldChangeTextInRange:replacementString:`, whether to replace the
+   * text in the range with `string`. `null` answers `true`.
+   */
+  shouldChangeTextInRange: ((location: number, length: number, string: string) => boolean) | null
+
   selectText(): this
 }
 
 declare class AppKitTextField<M extends Record<keyof M, unknown[]> = AppKitTextField.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly BEZEL_STYLE: {
-    readonly SQUARE: number
-    readonly ROUNDED: number
+  static readonly BezelStyle: {
+    readonly SquareBezel: number
+    readonly RoundedBezel: number
   }
 }
 
@@ -58,8 +64,7 @@ declare namespace AppKitTextField {
     becomeFirstResponder: []
     resignFirstResponder: []
     didChangeSelection: []
-    shouldChangeText: [edit: { location: number; length: number; string: string }]
-    willDraw: []
+    viewWillDraw: []
   }
 }
 

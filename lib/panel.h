@@ -22,7 +22,6 @@ enum {
   bare_app_kit_panel_event_did_end_live_resize = 1 << 12,
 };
 
-
 @interface BarePanel : NSPanel <NSWindowDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -135,36 +134,35 @@ static js_value_t *
 bare_app_kit_panel_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 7;
-  js_value_t *argv[7];
+  size_t argc = 8;
+  js_value_t *argv[8];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 7);
+  assert(argc == 8);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   int32_t style_mask;
   if (!bare_app_kit__read_int32(env, argv[4], "style_mask", &style_mask)) return NULL;
 
+  int32_t backing;
+  if (!bare_app_kit__read_int32(env, argv[5], "backing", &backing)) return NULL;
+
   bool defer;
-  if (!bare_app_kit__read_bool(env, argv[5], "defer", &defer)) return NULL;
+  if (!bare_app_kit__read_bool(env, argv[6], "defer", &defer)) return NULL;
 
   js_value_t *result;
 
@@ -172,7 +170,7 @@ bare_app_kit_panel_init(js_env_t *env, js_callback_info_t *info) {
     BarePanel *handle = [[[BarePanel alloc]
       initWithContentRect:NSMakeRect(x, y, width, height)
                 styleMask:style_mask
-                  backing:NSBackingStoreBuffered
+                  backing:backing
                     defer:defer] autorelease];
 
     result = bare_foundation_bridge(env, registry, handle);
@@ -181,7 +179,7 @@ bare_app_kit_panel_init(js_env_t *env, js_callback_info_t *info) {
 
     // Weak, so the native object does not keep its own wrapper alive. Events
     // are dropped once the wrapper is collected.
-    err = js_create_reference(env, argv[6], 0, &handle->ctx);
+    err = js_create_reference(env, argv[7], 0, &handle->ctx);
     assert(err == 0);
 
     [handle setDelegate:handle];

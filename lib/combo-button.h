@@ -10,7 +10,6 @@ enum {
   bare_app_kit_combo_button_event_click = 1 << 0,
 };
 
-
 API_AVAILABLE(macos(13.0))
 @interface BareComboButton : NSComboButton <BareEventTarget> {
 @public
@@ -62,20 +61,16 @@ bare_app_kit_combo_button_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -123,7 +118,10 @@ bare_app_kit_combo_button_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, combo_button.title);
     } else {
-      combo_button.title = bare_app_kit__to_string(env, argv[1]);
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      combo_button.title = title;
     }
   }
 
@@ -154,7 +152,10 @@ bare_app_kit_combo_button_image(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, combo_button.image);
     } else {
-      combo_button.image = bare_foundation_to_object(env, registry, argv[1]);
+      id image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "image", [NSImage class], &image)) return NULL;
+
+      combo_button.image = image;
     }
   }
 
@@ -293,7 +294,10 @@ bare_app_kit_combo_button_menu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, combo_button.menu);
     } else {
-      combo_button.menu = bare_foundation_to_object(env, registry, argv[1]);
+      id menu;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "menu", [NSMenu class], &menu)) return NULL;
+
+      combo_button.menu = menu;
     }
   }
 

@@ -4,6 +4,10 @@ const prebuilds = {}
 
 exports.prebuilds = prebuilds
 
+exports.harness = {
+  darwin: require.resolve('./harness')
+}
+
 prebuilds['darwin-x64'] = () => {
   return {
     type: 'executable',

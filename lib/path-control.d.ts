@@ -8,10 +8,10 @@ import AppKitPathControlItem = require('./path-control-item')
 interface AppKitPathControl<
   M extends Record<keyof M, unknown[]> = AppKitPathControl.Events
 > extends AppKitControl<M> {
-  get url(): string | null
-  set url(value: string)
+  get URL(): URL | null
+  set URL(value: URL | string | null)
 
-  /** A `STYLE` constant. */
+  /** A `PathStyle` constant. */
   pathStyle: number
 
   editable: boolean
@@ -19,29 +19,27 @@ interface AppKitPathControl<
   placeholderString: string | null
 
   get backgroundColor(): AppKitColor | null
-  set backgroundColor(value: Wrapper)
+  set backgroundColor(value: Wrapper | null)
 
   get allowedTypes(): string[]
   set allowedTypes(value: string[])
 
   get menu(): AppKitMenu | null
-  set menu(value: Wrapper)
+  set menu(value: Wrapper | null)
 
-  setPathItems(items: AppKitPathControlItem[]): this
+  pathItems: AppKitPathControlItem[]
 
-  numberOfPathItems(): number
-
-  pathItemAt(index: number): AppKitPathControlItem | null
-
-  clickedPathItem(): AppKitPathControlItem | null
+  readonly clickedPathItem: AppKitPathControlItem | null
 }
 
 declare class AppKitPathControl<M extends Record<keyof M, unknown[]> = AppKitPathControl.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly STYLE: {
-    readonly STANDARD: number
-    readonly POP_UP: number
+  static readonly PathStyle: {
+    readonly Standard: number
+    readonly PopUp: number
   }
 }
 

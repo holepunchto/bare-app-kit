@@ -5,13 +5,25 @@ import AppKitImage = require('./image')
 import AppKitMenu = require('./menu')
 import AppKitWindow = require('./window')
 
-/** The running application, as the shared `NSApplication`. It already exists, so it is not constructed. */
+/** An application, as an `NSApplication`. */
 interface AppKitApplication {
-  shouldTerminateAfterLastWindowClosed: boolean
+  /**
+   * The answer to `applicationShouldTerminate:`, a `TerminateReply` constant. `null` terminates
+   * at once.
+   */
+  shouldTerminate: (() => number) | null
+
+  /** The answer to `applicationShouldTerminateAfterLastWindowClosed:`. `null` answers `false`. */
+  shouldTerminateAfterLastWindowClosed: (() => boolean) | null
+
+  /** Answer a `TerminateReply.TerminateLater`. */
+  replyToApplicationShouldTerminate(shouldTerminate: boolean): this
 
   mainMenu: AppKitMenu | null
 
-  activationPolicy: number
+  activationPolicy(): number
+
+  setActivationPolicy(activationPolicy: number): boolean
 
   presentationOptions: number
 
@@ -51,34 +63,55 @@ interface AppKitApplication {
 
   cancelUserAttentionRequest(request: number): this
 
-  numberOfWindows(): number
+  readonly windows: AppKitWindow[]
 
-  windowAt(index: number): AppKitWindow | null
+  readonly currentEvent: AppKitEvent | null
 
   /** Add `event` to the event queue, at the front if `atStart`. */
   postEvent(event: Wrapper, atStart?: boolean): this
 
   /**
-   * The next event matching `mask`, a combination of `MASK` flags, waiting until `untilDate` for
+   * The next event matching `mask`, a combination of `Mask` flags, waiting until `untilDate` for
    * one. A `null` date does not wait, and with `dequeue` false the event is left in the queue.
    * `mode` is a run loop mode and defaults to the default mode.
    */
   nextEventMatchingMask(
     mask: number,
-    untilDate?: Date | null,
-    mode?: string | null,
-    dequeue?: boolean
+    untilDate: Date | null,
+    inMode: string,
+    dequeue: boolean
   ): AppKitEvent | null
 
   setActivationPolicy(policy: number): boolean
 
+  /** Requires macOS 14. */
   activate(): this
+
+  activateIgnoringOtherApps(flag: boolean): this
 }
 
 declare class AppKitApplication {
-  protected constructor()
+  private constructor()
+
+  /** The running application, which AppKit makes once. */
+  static readonly sharedApplication: AppKitApplication
+
+  static readonly TerminateReply: {
+    readonly TerminateCancel: number
+    readonly TerminateNow: number
+    readonly TerminateLater: number
+  }
+
+  static readonly ModalResponse: {
+    readonly OK: number
+    readonly Cancel: number
+    readonly Stop: number
+    readonly Abort: number
+    readonly Continue: number
+    readonly AlertFirstButtonReturn: number
+    readonly AlertSecondButtonReturn: number
+    readonly AlertThirdButtonReturn: number
+  }
 }
 
-declare const application: AppKitApplication
-
-export = application
+export = AppKitApplication

@@ -1,3 +1,4 @@
+import AppKitEvent = require('./event')
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
 import EventEmitter from 'bare-events'
 import AppKitFont = require('./font')
@@ -7,7 +8,7 @@ import AppKitMenuItem = require('./menu-item')
 interface AppKitMenu<
   M extends Record<keyof M, unknown[]> = AppKitMenu.Events
 > extends EventEmitter<M> {
-  title: string | null
+  title: string
 
   autoenablesItems: boolean
 
@@ -21,14 +22,12 @@ interface AppKitMenu<
 
   readonly highlightedItem: AppKitMenuItem | null
 
-  readonly supermenu: AppKitMenu | null
+  supermenu: AppKitMenu | null
 
   get font(): AppKitFont | null
-  set font(value: Wrapper)
+  set font(value: Wrapper | null)
 
   readonly numberOfItems: number
-
-  popUpContextMenu(view: Wrapper): this
 
   performActionForItemAtIndex(index: number): this
 
@@ -36,11 +35,11 @@ interface AppKitMenu<
 
   update(): this
 
-  indexOfItemWithTitle(title: string | null): number
+  indexOfItemWithTitle(title: string): number
 
   indexOfItemWithTag(tag: number): number
 
-  readonly items: AppKitMenuItem[]
+  itemArray: AppKitMenuItem[]
 
   itemAtIndex(index: number): AppKitMenuItem | null
 
@@ -62,7 +61,11 @@ interface AppKitMenu<
 }
 
 declare class AppKitMenu<M extends Record<keyof M, unknown[]> = AppKitMenu.Events> {
-  constructor(opts?: { title?: string })
+  constructor()
+  /** `initWithTitle:`. */
+  constructor(title: string)
+
+  static popUpContextMenu(menu: AppKitMenu, event: AppKitEvent, view: Wrapper): void
 }
 
 declare namespace AppKitMenu {

@@ -2,32 +2,31 @@ import AppKitToolbarItem = require('./toolbar-item')
 
 /** A toolbar item group, as an `NSToolbarItemGroup`. */
 interface AppKitToolbarItemGroup extends AppKitToolbarItem<AppKitToolbarItem.Events> {
-  /** A `SELECTION_MODE` constant. */
+  /** A `SelectionMode` constant. */
   selectionMode: number
 
-  /** A `CONTROL_REPRESENTATION` constant. */
+  /** A `ControlRepresentation` constant. */
   controlRepresentation: number
 
   selectedIndex: number
 
-  readonly subitems: AppKitToolbarItem[]
-
-  setSubitems(items: AppKitToolbarItem[]): this
+  subitems: AppKitToolbarItem[]
 }
 
 declare class AppKitToolbarItemGroup {
-  constructor(opts?: { identifier?: string })
+  /** `initWithItemIdentifier:`. */
+  constructor(identifier: string)
 
-  static readonly SELECTION_MODE: {
-    readonly SELECT_ONE: string
-    readonly SELECT_ANY: string
-    readonly MOMENTARY: string
+  static readonly SelectionMode: {
+    readonly SelectOne: number
+    readonly SelectAny: number
+    readonly Momentary: number
   }
 
-  static readonly CONTROL_REPRESENTATION: {
-    readonly AUTOMATIC: string
-    readonly EXPANDED: string
-    readonly COLLAPSED: string
+  static readonly ControlRepresentation: {
+    readonly Automatic: number
+    readonly Expanded: number
+    readonly Collapsed: number
   }
 }
 

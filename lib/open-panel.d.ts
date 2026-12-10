@@ -2,7 +2,7 @@ import AppKitSavePanel = require('./save-panel')
 
 /** An open panel, as an `NSOpenPanel`. */
 interface AppKitOpenPanel extends AppKitSavePanel<{}> {
-  readonly urls: string[]
+  readonly URLs: URL[]
 
   canChooseFiles: boolean
 
@@ -14,7 +14,10 @@ interface AppKitOpenPanel extends AppKitSavePanel<{}> {
 }
 
 declare class AppKitOpenPanel {
+  /** `init`. */
   constructor()
+
+  static openPanel(): AppKitOpenPanel
 }
 
 export = AppKitOpenPanel

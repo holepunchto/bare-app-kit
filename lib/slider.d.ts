@@ -14,12 +14,12 @@ interface AppKitSlider<
 
   vertical: boolean
 
-  /** A `TYPE` constant. */
+  /** A `Type` constant. */
   sliderType: number
 
   numberOfTickMarks: number
 
-  /** A `TICK_MARK_POSITION` constant. */
+  /** A `TickMarkPosition` constant. */
   tickMarkPosition: number
 
   allowsTickMarkValuesOnly: boolean
@@ -30,18 +30,20 @@ interface AppKitSlider<
 }
 
 declare class AppKitSlider<M extends Record<keyof M, unknown[]> = AppKitSlider.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly TYPE: {
-    readonly LINEAR: number
-    readonly CIRCULAR: number
+  static readonly Type: {
+    readonly Linear: number
+    readonly Circular: number
   }
 
-  static readonly TICK_MARK_POSITION: {
-    readonly BELOW: number
-    readonly ABOVE: number
-    readonly LEADING: number
-    readonly TRAILING: number
+  static readonly TickMarkPosition: {
+    readonly Below: number
+    readonly Above: number
+    readonly Leading: number
+    readonly Trailing: number
   }
 }
 

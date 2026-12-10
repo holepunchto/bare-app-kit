@@ -5,13 +5,13 @@ import AppKitMenu = require('./menu')
 
 /** A status item, as an `NSStatusItem`. */
 interface AppKitStatusItem extends EventEmitter<{}> {
-  /** A `LENGTH` constant. */
+  /** A number of points, `VariableStatusItemLength` or `SquareStatusItemLength`. */
   length: number
 
   visible: boolean
 
   get menu(): AppKitMenu | null
-  set menu(value: Wrapper)
+  set menu(value: Wrapper | null)
 
   readonly button: AppKitButton | null
 
@@ -20,13 +20,9 @@ interface AppKitStatusItem extends EventEmitter<{}> {
   readonly [handle]: Handle
 }
 
+/** Made by `StatusBar.statusItemWithLength()`. */
 declare class AppKitStatusItem {
-  constructor(opts?: { length?: number })
-
-  static readonly LENGTH: {
-    readonly VARIABLE: number
-    readonly SQUARE: number
-  }
+  private constructor()
 }
 
 export = AppKitStatusItem

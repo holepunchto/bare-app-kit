@@ -5,7 +5,7 @@ const { open, shown, Pointer } = require('./helpers')
 function tabs(t, ...labels) {
   const window = open(t, 300, 200)
 
-  const tabView = new TabView({ width: 300, height: 200 })
+  const tabView = new TabView(0, 0, 300, 200)
 
   const items = labels.map((label) => {
     const item = new TabViewItem()
@@ -45,14 +45,15 @@ test('adds and removes items', (t) => {
 test('selects an item', (t) => {
   const { tabView, items } = tabs(t, 'A', 'B')
 
-  t.equal(tabView.indexOfSelectedTabViewItem, 0, 'first by default')
+  t.ok(tabView.selectedTabViewItem === items[0], 'first by default')
 
-  let selected = 0
+  const selected = []
 
-  tabView.on('didSelect', () => selected++)
+  tabView.on('didSelectTabViewItem', (item) => selected.push(item))
   tabView.selectTabViewItemAtIndex(1)
 
-  t.equal(selected, 1, 'emits')
+  t.equal(selected.length, 1, 'emits')
+  t.ok(selected[0] === items[1], 'with the item')
   t.ok(tabView.selectedTabViewItem === items[1], 'selected item')
   t.ok(items[1].view.window !== null, 'shows its view')
   t.equal(items[0].view.window, null, 'hides the other view')
@@ -67,7 +68,7 @@ test('selects a tab with the pointer', async (t) => {
 
   let selected = 0
 
-  tabView.on('didSelect', () => selected++)
+  tabView.on('didSelectTabViewItem', () => selected++)
 
   const content = tabView.contentRect
   const top = tabView.flipped

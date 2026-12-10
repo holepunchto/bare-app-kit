@@ -1,22 +1,19 @@
-import AppKitCollectionViewFlowLayout = require('./collection-view-flow-layout')
+import AppKitCollectionViewLayout = require('./collection-view-layout')
 import AppKitCollectionViewItem = require('./collection-view-item')
 import AppKitView = require('./view')
 
-/** A grid of items, as an `NSCollectionView`. Items are not stored: `numberOfItems` is asked for the count of each section, and `makeItem` for each item as it is shown. */
+/** A grid of items, as an `NSCollectionView`. Items are not stored: `dataSource` is asked for them as they are shown. */
 interface AppKitCollectionView<
   M extends Record<keyof M, unknown[]> = AppKitCollectionView.Events
 > extends AppKitView<M> {
-  /** Called for the number of items in `section`. */
-  numberOfItems: ((section: number) => number) | null
+  /** The `NSCollectionViewDataSource`, or `null` for a view without items. Setting it reloads the view. */
+  dataSource: AppKitCollectionView.DataSource | null
 
-  /** Called for the item at `item` in `section` as it is shown. Its answer is kept until `reloadData()`. */
-  makeItem: ((section: number, item: number) => AppKitCollectionViewItem | null) | null
-
-  numberOfSections: number
+  readonly numberOfSections: number
 
   reloadData(): this
 
-  collectionViewLayout: AppKitCollectionViewFlowLayout | null
+  collectionViewLayout: AppKitCollectionViewLayout | null
 
   backgroundView: AppKitView | null
 
@@ -28,15 +25,21 @@ interface AppKitCollectionView<
 
   backgroundViewScrollsWithContent: boolean
 
-  readonly selectionIndexPaths: AppKitView.IndexPath[]
+  selectionIndexPaths: AppKitCollectionView.IndexPath[]
 
   deselectAll(): this
 
-  selectItem(section: number, item: number): this
+  selectItemsAtIndexPaths(
+    indexPaths: AppKitCollectionView.IndexPath[],
+    scrollPosition: number
+  ): this
 
-  scrollToItem(section: number, item: number, position: number): this
+  scrollToItemsAtIndexPaths(
+    indexPaths: AppKitCollectionView.IndexPath[],
+    scrollPosition: number
+  ): this
 
-  itemAt(section: number, item: number): AppKitCollectionViewItem | null
+  itemAtIndexPath(indexPath: AppKitCollectionView.IndexPath): AppKitCollectionViewItem | null
 
   numberOfItemsInSection(section: number): number
 }
@@ -44,31 +47,49 @@ interface AppKitCollectionView<
 declare class AppKitCollectionView<
   M extends Record<keyof M, unknown[]> = AppKitCollectionView.Events
 > {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    numberOfSections?: number
-    numberOfItems?: ((section: number) => number) | null
-    makeItem?: ((section: number, item: number) => AppKitCollectionViewItem | null) | null
-  })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly SCROLL_POSITION: {
-    readonly NONE: number
-    readonly TOP: number
-    readonly CENTERED_VERTICALLY: number
-    readonly BOTTOM: number
-    readonly LEFT: number
-    readonly CENTERED_HORIZONTALLY: number
-    readonly RIGHT: number
+  static readonly ScrollPosition: {
+    readonly None: number
+    readonly Top: number
+    readonly CenteredVertically: number
+    readonly Bottom: number
+    readonly Left: number
+    readonly CenteredHorizontally: number
+    readonly Right: number
+  }
+
+  static readonly ScrollDirection: {
+    readonly Vertical: number
+    readonly Horizontal: number
   }
 }
 
 declare namespace AppKitCollectionView {
+  /** An `NSIndexPath` as `[section, item]`. */
+  export type IndexPath = [section: number, item: number]
+
+  export interface DataSource {
+    /** `numberOfSectionsInCollectionView:`. Without it there is one section. */
+    numberOfSections?(): number
+
+    /** `collectionView:numberOfItemsInSection:`. */
+    numberOfItemsInSection?(section: number): number
+
+    /**
+     * `collectionView:itemForRepresentedObjectAtIndexPath:`. An item only reports its events while
+     * something keeps it, so keep the items a view shows.
+     */
+    itemForRepresentedObjectAtIndexPath?(
+      indexPath: AppKitCollectionView.IndexPath
+    ): AppKitCollectionViewItem | null
+  }
+
   export interface Events {
-    didSelectItems: []
-    didDeselectItems: []
+    didSelectItemsAtIndexPaths: [indexPaths: AppKitCollectionView.IndexPath[]]
+    didDeselectItemsAtIndexPaths: [indexPaths: AppKitCollectionView.IndexPath[]]
   }
 }
 

@@ -5,101 +5,20 @@
 #import <AppKit/AppKit.h>
 
 #import "bridging.h"
-
-enum {
-  bare_app_kit_tracking_area_event_mouse_entered = 1 << 0,
-  bare_app_kit_tracking_area_event_mouse_exited = 1 << 1,
-  bare_app_kit_tracking_area_event_mouse_moved = 1 << 2,
-  bare_app_kit_tracking_area_event_cursor_update = 1 << 3,
-};
-
-
-// A tracking area reports to an owner object without retaining it, so the owner
-// is kept alive by the tracking area here.
-@interface BareTrackingAreaOwner : NSObject <BareEventTarget> {
-@public
-  js_env_t *env;
-  js_ref_t *ctx;
-  int32_t mask;
-}
-
-@end
-
-@interface BareTrackingArea : NSTrackingArea <BareEventTarget> {
-@public
-  BareTrackingAreaOwner *owner;
-}
-
-@end
-
-@implementation BareTrackingAreaOwner
-
-- (int32_t)eventMask {
-  return mask;
-}
-
-- (void)setEventMask:(int32_t)value {
-  mask = value;
-}
-
-- (void)dealloc {
-  int err;
-
-  err = js_delete_reference(env, ctx);
-  assert(err == 0);
-
-  [super dealloc];
-}
-
-- (void)mouseEntered:(NSEvent *)event {
-  if (mask & bare_app_kit_tracking_area_event_mouse_entered) bare_app_kit__emit(env, ctx, "_onmouseentered");
-}
-
-- (void)mouseExited:(NSEvent *)event {
-  if (mask & bare_app_kit_tracking_area_event_mouse_exited) bare_app_kit__emit(env, ctx, "_onmouseexited");
-}
-
-- (void)mouseMoved:(NSEvent *)event {
-  if (mask & bare_app_kit_tracking_area_event_mouse_moved) bare_app_kit__emit(env, ctx, "_onmousemoved");
-}
-
-- (void)cursorUpdate:(NSEvent *)event {
-  if (mask & bare_app_kit_tracking_area_event_cursor_update) bare_app_kit__emit(env, ctx, "_oncursorupdate");
-}
-
-@end
-
-@implementation BareTrackingArea
-
-// The callbacks are on the owner, so the mask is too.
-- (int32_t)eventMask {
-  return owner.eventMask;
-}
-
-- (void)setEventMask:(int32_t)value {
-  owner.eventMask = value;
-}
-
-- (void)dealloc {
-  [owner release];
-
-  [super dealloc];
-}
-
-@end
+#import "values.h"
 
 static js_value_t *
 bare_app_kit_tracking_area_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 6;
-  js_value_t *argv[6];
+  size_t argc = 7;
+  js_value_t *argv[7];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 6);
+  assert(argc == 7);
 
   double x;
   if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
@@ -119,24 +38,46 @@ bare_app_kit_tracking_area_init(js_env_t *env, js_callback_info_t *info) {
   js_value_t *result;
 
   @autoreleasepool {
-    BareTrackingAreaOwner *owner = [[BareTrackingAreaOwner alloc] init];
+    id owner;
+    if (!bare_app_kit__read_nullable_object(env, registry, argv[5], "owner", [NSView class], &owner)) return NULL;
 
-    owner->env = env;
+    NSDictionary *user_info;
+    if (bare_foundation_read_nullable_dictionary(env, registry, argv[6], &user_info) < 0) return NULL;
 
-    BareTrackingArea *handle = [[[BareTrackingArea alloc]
+    NSTrackingArea *handle = [[[NSTrackingArea alloc]
       initWithRect:NSMakeRect(x, y, width, height)
            options:options
              owner:owner
-          userInfo:nil] autorelease];
-
-    handle->owner = owner;
+          userInfo:user_info] autorelease];
 
     result = bare_foundation_bridge(env, registry, handle);
+  }
 
-    // Weak, so the native object does not keep its own wrapper alive. Events
-    // are dropped once the wrapper is collected.
-    err = js_create_reference(env, argv[5], 0, &owner->ctx);
-    assert(err == 0);
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_tracking_area_owner(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result;
+
+  @autoreleasepool {
+    NSTrackingArea *area = (__bridge NSTrackingArea *) handle;
+
+    result = bare_foundation_bridge(env, registry, area.owner);
   }
 
   return result;
@@ -192,6 +133,40 @@ bare_app_kit_tracking_area_options(js_env_t *env, js_callback_info_t *info) {
 
     err = js_create_int32(env, tracking_area.options, &result);
     assert(err == 0);
+  }
+
+  return result;
+}
+
+// The user info crosses as Foundation values do. An object in it that has no
+// wrapper is passed to `wrap` as a tag.
+static js_value_t *
+bare_app_kit_tracking_area_user_info(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 2);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result;
+
+  @autoreleasepool {
+    NSDictionary *user_info = ((__bridge NSTrackingArea *) handle).userInfo;
+
+    if (user_info == nil) {
+      err = js_get_null(env, &result);
+      assert(err == 0);
+    } else {
+      result = bare_foundation_from_dictionary(env, registry, user_info, argv[1]);
+    }
   }
 
   return result;

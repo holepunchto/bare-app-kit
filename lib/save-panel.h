@@ -7,7 +7,7 @@
 #import "bridging.h"
 
 static js_value_t *
-bare_app_kit_save_panel_init(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_save_panel_save_panel(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 0;
@@ -23,6 +23,30 @@ bare_app_kit_save_panel_init(js_env_t *env, js_callback_info_t *info) {
 
   @autoreleasepool {
     NSSavePanel *handle = [NSSavePanel savePanel];
+
+    result = bare_foundation_bridge(env, registry, handle);
+  }
+
+  return result;
+}
+
+static js_value_t *
+bare_app_kit_save_panel_init(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 0;
+  js_value_t *argv[0];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 0);
+
+  js_value_t *result;
+
+  @autoreleasepool {
+    NSSavePanel *handle = [[[NSSavePanel alloc] init] autorelease];
 
     result = bare_foundation_bridge(env, registry, handle);
   }
@@ -81,7 +105,10 @@ bare_app_kit_save_panel_directory_url(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_url(env, save_panel.directoryURL);
     } else {
-      save_panel.directoryURL = bare_app_kit__to_url(env, argv[1]);
+      NSURL *directory_url;
+      if (!bare_app_kit__read_nullable_url(env, argv[1], "directoryURL", &directory_url)) return NULL;
+
+      save_panel.directoryURL = directory_url;
     }
   }
 
@@ -112,7 +139,10 @@ bare_app_kit_save_panel_name_field_string_value(js_env_t *env, js_callback_info_
     if (argc == 1) {
       result = bare_app_kit__from_string(env, save_panel.nameFieldStringValue);
     } else {
-      save_panel.nameFieldStringValue = bare_app_kit__to_string(env, argv[1]);
+      NSString *name_field_string_value;
+      if (!bare_app_kit__read_string(env, argv[1], "nameFieldStringValue", &name_field_string_value)) return NULL;
+
+      save_panel.nameFieldStringValue = name_field_string_value;
     }
   }
 
@@ -143,7 +173,10 @@ bare_app_kit_save_panel_name_field_label(js_env_t *env, js_callback_info_t *info
     if (argc == 1) {
       result = bare_app_kit__from_string(env, save_panel.nameFieldLabel);
     } else {
-      save_panel.nameFieldLabel = bare_app_kit__to_string(env, argv[1]);
+      NSString *name_field_label;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "nameFieldLabel", &name_field_label)) return NULL;
+
+      save_panel.nameFieldLabel = name_field_label;
     }
   }
 
@@ -174,7 +207,10 @@ bare_app_kit_save_panel_message(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, save_panel.message);
     } else {
-      save_panel.message = bare_app_kit__to_string(env, argv[1]);
+      NSString *message;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "message", &message)) return NULL;
+
+      save_panel.message = message;
     }
   }
 
@@ -205,7 +241,10 @@ bare_app_kit_save_panel_prompt(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, save_panel.prompt);
     } else {
-      save_panel.prompt = bare_app_kit__to_string(env, argv[1]);
+      NSString *prompt;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "prompt", &prompt)) return NULL;
+
+      save_panel.prompt = prompt;
     }
   }
 
@@ -560,7 +599,10 @@ bare_app_kit_save_panel_accessory_view(js_env_t *env, js_callback_info_t *info) 
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, save_panel.accessoryView);
     } else {
-      save_panel.accessoryView = bare_foundation_to_object(env, registry, argv[1]);
+      id accessory_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "accessoryView", [NSView class], &accessory_view)) return NULL;
+
+      save_panel.accessoryView = accessory_view;
     }
   }
 
@@ -591,7 +633,10 @@ bare_app_kit_save_panel_allowed_content_types(js_env_t *env, js_callback_info_t 
     if (argc == 1) {
       result = bare_app_kit__from_types(env, registry, save_panel.allowedContentTypes);
     } else {
-      save_panel.allowedContentTypes = bare_app_kit__to_types(env, registry, argv[1]);
+      NSArray<UTType *> *allowed_content_types;
+      if (!bare_app_kit__read_types(env, registry, argv[1], "allowedContentTypes", &allowed_content_types)) return NULL;
+
+      save_panel.allowedContentTypes = allowed_content_types;
     }
   }
 

@@ -11,11 +11,11 @@ enum {
   bare_app_kit_pop_up_button_event_change = 1 << 1,
 };
 
-
 @interface BarePopUpButton : NSPopUpButton <BareEventTarget> {
 @public
   js_env_t *env;
   js_ref_t *ctx;
+  bare_foundation_registry_t *registry;
   int32_t mask;
 }
 
@@ -41,11 +41,9 @@ enum {
 }
 
 - (void)mouseDown:(NSEvent *)event {
-  if ((mask & bare_app_kit_pop_up_button_event_mouse_down) == 0) return;
+  if ((mask & bare_app_kit_pop_up_button_event_mouse_down) == 0) return [super mouseDown:event];
 
-  bare_app_kit__emit(env, ctx, "_onmousedown");
-
-  [super mouseDown:event];
+  bare_app_kit__emit_object(env, ctx, registry, "_onmousedown", event);
 }
 
 - (void)onClick:(id)sender {
@@ -70,20 +68,16 @@ bare_app_kit_pop_up_button_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 6);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   bool pulls_down;
   if (!bare_app_kit__read_bool(env, argv[4], "pulls_down", &pulls_down)) return NULL;
@@ -93,11 +87,12 @@ bare_app_kit_pop_up_button_init(js_env_t *env, js_callback_info_t *info) {
   @autoreleasepool {
     BarePopUpButton *handle = [[[BarePopUpButton alloc]
       initWithFrame:NSMakeRect(x, y, width, height)
-      pullsDown:pulls_down] autorelease];
+          pullsDown:pulls_down] autorelease];
 
     result = bare_foundation_bridge(env, registry, handle);
 
     handle->env = env;
+    handle->registry = registry;
 
     // Weak, so the native object does not keep its own wrapper alive. Events
     // are dropped once the wrapper is collected.
@@ -379,7 +374,10 @@ bare_app_kit_pop_up_button_menu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, pop_up_button.menu);
     } else {
-      pop_up_button.menu = bare_foundation_to_object(env, registry, argv[1]);
+      id menu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "menu", [NSMenu class], &menu)) return NULL;
+
+      pop_up_button.menu = menu;
     }
   }
 
@@ -429,7 +427,8 @@ bare_app_kit_pop_up_button_add_item_with_title(js_env_t *env, js_callback_info_t
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *title = bare_app_kit__to_string(env, argv[1]);
+  NSString *title;
+  if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
 
   @autoreleasepool {
     NSPopUpButton *pop_up_button = (__bridge NSPopUpButton *) handle;
@@ -456,7 +455,8 @@ bare_app_kit_pop_up_button_add_items_with_titles(js_env_t *env, js_callback_info
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSArray<NSString *> *titles = bare_app_kit__to_strings(env, argv[1]);
+  NSArray<NSString *> *titles;
+  if (!bare_app_kit__read_strings(env, argv[1], "titles", &titles)) return NULL;
 
   @autoreleasepool {
     NSPopUpButton *pop_up_button = (__bridge NSPopUpButton *) handle;
@@ -483,7 +483,8 @@ bare_app_kit_pop_up_button_insert_item_with_title(js_env_t *env, js_callback_inf
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *title = bare_app_kit__to_string(env, argv[1]);
+  NSString *title;
+  if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
 
   int32_t index;
   if (!bare_app_kit__read_int32(env, argv[2], "index", &index)) return NULL;
@@ -513,7 +514,8 @@ bare_app_kit_pop_up_button_remove_item_with_title(js_env_t *env, js_callback_inf
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *title = bare_app_kit__to_string(env, argv[1]);
+  NSString *title;
+  if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
 
   @autoreleasepool {
     NSPopUpButton *pop_up_button = (__bridge NSPopUpButton *) handle;
@@ -621,7 +623,8 @@ bare_app_kit_pop_up_button_select_item_with_title(js_env_t *env, js_callback_inf
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *title = bare_app_kit__to_string(env, argv[1]);
+  NSString *title;
+  if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
 
   @autoreleasepool {
     NSPopUpButton *pop_up_button = (__bridge NSPopUpButton *) handle;
@@ -678,7 +681,8 @@ bare_app_kit_pop_up_button_index_of_item_with_title(js_env_t *env, js_callback_i
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *title = bare_app_kit__to_string(env, argv[1]);
+  NSString *title;
+  if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
 
   js_value_t *result;
 

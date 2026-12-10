@@ -10,8 +10,9 @@ enum {
   bare_app_kit_outline_view_event_selection_did_change = 1 << 0,
   bare_app_kit_outline_view_event_item_did_expand = 1 << 1,
   bare_app_kit_outline_view_event_item_did_collapse = 1 << 2,
+  bare_app_kit_outline_view_event_click = 1 << 3,
+  bare_app_kit_outline_view_event_double_click = 1 << 4,
 };
-
 
 // An outline view's data source is based on items, not indexes, so the tree is
 // pulled: every question depends on the item asked about. Items cross as
@@ -24,10 +25,6 @@ enum {
   bare_foundation_registry_t *registry;
   js_env_t *env;
   js_ref_t *ctx;
-  js_ref_t *number_of_children;
-  js_ref_t *child;
-  js_ref_t *is_expandable;
-  js_ref_t *make_view;
   int32_t mask;
 }
 
@@ -45,18 +42,6 @@ enum {
 
 - (void)dealloc {
   int err;
-
-  err = js_delete_reference(env, number_of_children);
-  assert(err == 0);
-
-  err = js_delete_reference(env, child);
-  assert(err == 0);
-
-  err = js_delete_reference(env, is_expandable);
-  assert(err == 0);
-
-  err = js_delete_reference(env, make_view);
-  assert(err == 0);
 
   err = js_delete_reference(env, ctx);
   assert(err == 0);
@@ -77,26 +62,14 @@ enum {
 
   int32_t count = 0;
 
-  js_value_t *receiver;
-  err = js_get_reference_value(env, ctx, &receiver);
+  js_value_t *argv[1];
+  err = js_create_int32(env, [self idForItem:item], &argv[0]);
   assert(err == 0);
 
-  if (receiver != NULL) {
-    js_value_t *fn;
-    err = js_get_reference_value(env, number_of_children, &fn);
-    assert(err == 0);
-
-    js_value_t *argv[1];
-    err = js_create_int32(env, [self idForItem:item], &argv[0]);
-    assert(err == 0);
-
-    js_value_t *result;
-    err = js_call_function(env, receiver, fn, 1, argv, &result);
-
-    if (bare_app_kit__settle(env, err)) {
-      err = js_get_value_int32(env, result, &count);
-      if (err != 0) count = 0;
-    }
+  js_value_t *result;
+  int32_t value;
+  if (bare_app_kit__answer(env, ctx, "_numberofchildrenofitem", 1, argv, &result) && bare_app_kit__answered(env, bare_app_kit__read_int32(env, result, "numberOfChildrenOfItem", &value))) {
+    count = value;
   }
 
   err = js_close_handle_scope(env, scope);
@@ -114,30 +87,18 @@ enum {
 
   int32_t id_ = BARE_APP_KIT_OUTLINE_VIEW_ROOT;
 
-  js_value_t *receiver;
-  err = js_get_reference_value(env, ctx, &receiver);
+  js_value_t *argv[2];
+
+  err = js_create_int32(env, (int32_t) index, &argv[0]);
   assert(err == 0);
 
-  if (receiver != NULL) {
-    js_value_t *fn;
-    err = js_get_reference_value(env, child, &fn);
-    assert(err == 0);
+  err = js_create_int32(env, [self idForItem:item], &argv[1]);
+  assert(err == 0);
 
-    js_value_t *argv[2];
-
-    err = js_create_int32(env, (int32_t) index, &argv[0]);
-    assert(err == 0);
-
-    err = js_create_int32(env, [self idForItem:item], &argv[1]);
-    assert(err == 0);
-
-    js_value_t *result;
-    err = js_call_function(env, receiver, fn, 2, argv, &result);
-
-    if (bare_app_kit__settle(env, err)) {
-      err = js_get_value_int32(env, result, &id_);
-      if (err != 0) id_ = BARE_APP_KIT_OUTLINE_VIEW_ROOT;
-    }
+  js_value_t *result;
+  int32_t value;
+  if (bare_app_kit__answer(env, ctx, "_child", 2, argv, &result) && bare_app_kit__answered(env, bare_app_kit__read_int32(env, result, "child", &value))) {
+    id_ = value;
   }
 
   err = js_close_handle_scope(env, scope);
@@ -155,26 +116,14 @@ enum {
 
   bool expandable = false;
 
-  js_value_t *receiver;
-  err = js_get_reference_value(env, ctx, &receiver);
+  js_value_t *argv[1];
+  err = js_create_int32(env, [self idForItem:item], &argv[0]);
   assert(err == 0);
 
-  if (receiver != NULL) {
-    js_value_t *fn;
-    err = js_get_reference_value(env, is_expandable, &fn);
-    assert(err == 0);
-
-    js_value_t *argv[1];
-    err = js_create_int32(env, [self idForItem:item], &argv[0]);
-    assert(err == 0);
-
-    js_value_t *result;
-    err = js_call_function(env, receiver, fn, 1, argv, &result);
-
-    if (bare_app_kit__settle(env, err)) {
-      err = js_get_value_bool(env, result, &expandable);
-      if (err != 0) expandable = false;
-    }
+  js_value_t *result;
+  bool value;
+  if (bare_app_kit__answer(env, ctx, "_isitemexpandable", 1, argv, &result) && bare_app_kit__answered(env, bare_app_kit__read_bool(env, result, "isItemExpandable", &value))) {
+    expandable = value;
   }
 
   err = js_close_handle_scope(env, scope);
@@ -192,28 +141,17 @@ enum {
 
   NSView *view = nil;
 
-  js_value_t *receiver;
-  err = js_get_reference_value(env, ctx, &receiver);
+  js_value_t *argv[2];
+
+  argv[0] = bare_foundation_bridge(env, registry, column);
+
+  err = js_create_int32(env, [self idForItem:item], &argv[1]);
   assert(err == 0);
 
-  if (receiver != NULL) {
-    js_value_t *fn;
-    err = js_get_reference_value(env, make_view, &fn);
-    assert(err == 0);
-
-    js_value_t *argv[2];
-
-    argv[0] = bare_app_kit__from_string(env, column.identifier);
-
-    err = js_create_int32(env, [self idForItem:item], &argv[1]);
-    assert(err == 0);
-
-    js_value_t *result;
-    err = js_call_function(env, receiver, fn, 2, argv, &result);
-
-    if (bare_app_kit__settle(env, err)) {
-      view = bare_foundation_to_object(env, registry, result);
-    }
+  js_value_t *result;
+  id answer;
+  if (bare_app_kit__answer(env, ctx, "_viewfortablecolumn", 2, argv, &result) && bare_app_kit__answered(env, bare_app_kit__read_nullable_object(env, registry, result, "viewForTableColumn", [NSView class], &answer))) {
+    view = answer;
   }
 
   err = js_close_handle_scope(env, scope);
@@ -234,20 +172,28 @@ enum {
   if (mask & bare_app_kit_outline_view_event_item_did_collapse) bare_app_kit__emit(env, ctx, "_onitemdidcollapse");
 }
 
+- (void)onClick:(id)sender {
+  if (mask & bare_app_kit_outline_view_event_click) bare_app_kit__emit(env, ctx, "_onclick");
+}
+
+- (void)onDoubleClick:(id)sender {
+  if (mask & bare_app_kit_outline_view_event_double_click) bare_app_kit__emit(env, ctx, "_ondoubleclick");
+}
+
 @end
 
 static js_value_t *
 bare_app_kit_outline_view_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 9;
-  js_value_t *argv[9];
+  size_t argc = 5;
+  js_value_t *argv[5];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 9);
+  assert(argc == 5);
 
   double x;
   if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
@@ -277,48 +223,11 @@ bare_app_kit_outline_view_init(js_env_t *env, js_callback_info_t *info) {
     err = js_create_reference(env, argv[4], 0, &handle->ctx);
     assert(err == 0);
 
-    err = js_create_reference(env, argv[5], 1, &handle->number_of_children);
-    assert(err == 0);
-
-    err = js_create_reference(env, argv[6], 1, &handle->child);
-    assert(err == 0);
-
-    err = js_create_reference(env, argv[7], 1, &handle->is_expandable);
-    assert(err == 0);
-
-    err = js_create_reference(env, argv[8], 1, &handle->make_view);
-    assert(err == 0);
-
     [handle setDataSource:handle];
     [handle setDelegate:handle];
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_app_kit_outline_view_number_of_rows(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    NSOutlineView *outline_view = (__bridge NSOutlineView *) handle;
-
-    err = js_create_int32(env, outline_view.numberOfRows, &result);
-    assert(err == 0);
+    [handle setTarget:handle];
+    [handle setAction:@selector(onClick:)];
+    [handle setDoubleAction:@selector(onDoubleClick:)];
   }
 
   return result;
@@ -523,7 +432,10 @@ bare_app_kit_outline_view_outline_table_column(js_env_t *env, js_callback_info_t
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, outline_view.outlineTableColumn);
     } else {
-      outline_view.outlineTableColumn = bare_foundation_to_object(env, registry, argv[1]);
+      id outline_table_column;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "outlineTableColumn", [NSTableColumn class], &outline_table_column)) return NULL;
+
+      outline_view.outlineTableColumn = outline_table_column;
     }
   }
 

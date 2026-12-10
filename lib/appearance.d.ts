@@ -14,9 +14,9 @@ interface AppKitAppearance {
 declare class AppKitAppearance {
   protected constructor()
 
-  static named(name: string | null): AppKitAppearance | null
+  static appearanceNamed(name: string): AppKitAppearance | null
 
-  static current(): AppKitAppearance | null
+  static readonly currentDrawingAppearance: AppKitAppearance
 }
 
 export = AppKitAppearance

@@ -10,7 +10,6 @@ enum {
   bare_app_kit_path_control_event_change = 1 << 0,
 };
 
-
 @interface BarePathControl : NSPathControl <BareEventTarget> {
 @public
   js_env_t *env;
@@ -61,20 +60,16 @@ bare_app_kit_path_control_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -122,7 +117,10 @@ bare_app_kit_path_control_url(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_url(env, path_control.URL);
     } else {
-      path_control.URL = bare_app_kit__to_url(env, argv[1]);
+      NSURL *url;
+      if (!bare_app_kit__read_nullable_url(env, argv[1], "URL", &url)) return NULL;
+
+      path_control.URL = url;
     }
   }
 
@@ -261,7 +259,10 @@ bare_app_kit_path_control_placeholder_string(js_env_t *env, js_callback_info_t *
     if (argc == 1) {
       result = bare_app_kit__from_string(env, path_control.placeholderString);
     } else {
-      path_control.placeholderString = bare_app_kit__to_string(env, argv[1]);
+      NSString *placeholder_string;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "placeholderString", &placeholder_string)) return NULL;
+
+      path_control.placeholderString = placeholder_string;
     }
   }
 
@@ -292,7 +293,10 @@ bare_app_kit_path_control_background_color(js_env_t *env, js_callback_info_t *in
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, path_control.backgroundColor);
     } else {
-      path_control.backgroundColor = bare_foundation_to_object(env, registry, argv[1]);
+      id background_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "backgroundColor", [NSColor class], &background_color)) return NULL;
+
+      path_control.backgroundColor = background_color;
     }
   }
 
@@ -323,7 +327,10 @@ bare_app_kit_path_control_allowed_types(js_env_t *env, js_callback_info_t *info)
     if (argc == 1) {
       result = bare_app_kit__from_strings(env, path_control.allowedTypes);
     } else {
-      path_control.allowedTypes = bare_app_kit__to_strings(env, argv[1]);
+      NSArray<NSString *> *allowed_types;
+      if (!bare_app_kit__read_strings(env, argv[1], "allowedTypes", &allowed_types)) return NULL;
+
+      path_control.allowedTypes = allowed_types;
     }
   }
 
@@ -354,7 +361,10 @@ bare_app_kit_path_control_menu(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, path_control.menu);
     } else {
-      path_control.menu = bare_foundation_to_object(env, registry, argv[1]);
+      id menu;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "menu", [NSMenu class], &menu)) return NULL;
+
+      path_control.menu = menu;
     }
   }
 
@@ -377,7 +387,8 @@ bare_app_kit_path_control_set_path_items(js_env_t *env, js_callback_info_t *info
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSArray *items = bare_app_kit__to_objects(env, registry, argv[1]);
+  NSArray *items;
+  if (!bare_app_kit__read_objects(env, registry, argv[1], "items", [NSPathControlItem class], &items)) return NULL;
 
   @autoreleasepool {
     NSPathControl *path_control = (__bridge NSPathControl *) handle;
@@ -389,7 +400,7 @@ bare_app_kit_path_control_set_path_items(js_env_t *env, js_callback_info_t *info
 }
 
 static js_value_t *
-bare_app_kit_path_control_number_of_path_items(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_path_control_path_items(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 1;
@@ -409,38 +420,7 @@ bare_app_kit_path_control_number_of_path_items(js_env_t *env, js_callback_info_t
   @autoreleasepool {
     NSPathControl *path_control = (__bridge NSPathControl *) handle;
 
-    err = js_create_int32(env, (int32_t) path_control.pathItems.count, &result);
-    assert(err == 0);
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_app_kit_path_control_path_item_at(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  int32_t index;
-  if (!bare_app_kit__read_int32(env, argv[1], "index", &index)) return NULL;
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    NSPathControl *path_control = (__bridge NSPathControl *) handle;
-
-    result = bare_foundation_bridge(env, registry, path_control.pathItems[index]);
+    result = bare_app_kit__from_objects(env, registry, path_control.pathItems);
   }
 
   return result;

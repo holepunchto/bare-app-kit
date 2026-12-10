@@ -5,15 +5,15 @@ import AppKitView = require('./view')
 
 /** A tab view item, as an `NSTabViewItem`. */
 interface AppKitTabViewItem extends EventEmitter<{}> {
-  label: string | null
+  label: string
 
   toolTip: string | null
 
   get view(): AppKitView | null
-  set view(value: Wrapper)
+  set view(value: Wrapper | null)
 
   get image(): AppKitImage | null
-  set image(value: Wrapper)
+  set image(value: Wrapper | null)
 
   readonly [tag]: number
 

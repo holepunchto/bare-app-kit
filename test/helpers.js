@@ -1,12 +1,11 @@
-const DisplayLink = require('bare-core-animation/display-link')
 const RunLoop = require('bare-foundation/run-loop')
 const ProcessInfo = require('bare-foundation/process-info')
 const { Application, Event, Screen, Window } = require('..')
 
-const { TYPE, MASK } = Event
+const { Type, Mask } = Event
 
-exports.open = function open(t, width, height, opts = {}) {
-  const window = new Window({ width, height, ...opts })
+exports.open = function open(t, width, height, styleMask = 0) {
+  const window = new Window(0, 0, width, height, styleMask, Window.BackingStoreType.Buffered, false)
 
   t.teardown(() => window.close())
 
@@ -23,7 +22,7 @@ exports.shown = function shown(window) {
 
 // The frame after the next one only starts once the next one, which has every
 // change made before the call, has been laid out and drawn.
-exports.afterAnimationFrame = function afterAnimationFrame(target = Screen.main()) {
+exports.afterAnimationFrame = function afterAnimationFrame(target = Screen.mainScreen) {
   return new Promise((resolve) => {
     let frames = 2
 
@@ -45,7 +44,7 @@ const links = new Set()
 // screen, until it returns true. A display link ticks before the changes made
 // since the last tick are committed, so they are part of the frame that follows.
 function tick(target, ontick) {
-  const link = new DisplayLink(target)
+  const link = target.displayLinkWithTarget()
 
   links.add(link)
 
@@ -53,7 +52,7 @@ function tick(target, ontick) {
     if (ontick()) stop()
   })
 
-  link.addToRunLoop(RunLoop.main, RunLoop.MODE.COMMON)
+  link.addToRunLoop(RunLoop.mainRunLoop, RunLoop.Mode.Common)
 
   return stop
 
@@ -64,7 +63,7 @@ function tick(target, ontick) {
 
 // A run loop mode of its own, so that nothing else runs while the event queue
 // is read.
-const MODE = 'to.holepunch.bare.app.kit.test'
+const Mode = 'to.holepunch.bare.app.kit.test'
 
 // One simulated mouse. Points are in the coordinates of the view they are given
 // for, and default to its middle.
@@ -84,7 +83,7 @@ exports.Pointer = class Pointer {
     await this._reach(view)
 
     this._press++
-    this._send(TYPE.LEFT_MOUSE_DOWN, view, x, y)
+    this._send(Type.LeftMouseDown, view, x, y)
 
     await this._frame(view)
   }
@@ -92,7 +91,7 @@ exports.Pointer = class Pointer {
   async move(view, x, y) {
     if (this._window === null) throw new Error('Pointer is not down')
 
-    this._send(TYPE.LEFT_MOUSE_DRAGGED, view, x, y)
+    this._send(Type.LeftMouseDragged, view, x, y)
 
     await this._frame(view)
   }
@@ -123,7 +122,7 @@ exports.Pointer = class Pointer {
 
     if (this._monitor === null) {
       this._monitor = Event.addLocalMonitorForEventsMatchingMask(
-        MASK.LEFT_MOUSE_DOWN | MASK.LEFT_MOUSE_UP,
+        Mask.LeftMouseDown | Mask.LeftMouseUp,
         this._onevent.bind(this)
       )
     }
@@ -164,7 +163,7 @@ exports.Pointer = class Pointer {
       let frames = 2
 
       const stopFrames = tick(view, () => --frames === 0 && done())
-      const stopWatch = tick(Screen.main(), () => hidden(view) && done())
+      const stopWatch = tick(Screen.mainScreen, () => hidden(view) && done())
 
       function done() {
         stopFrames()
@@ -177,7 +176,7 @@ exports.Pointer = class Pointer {
   }
 
   _release() {
-    this._window.sendEvent(this._event(TYPE.LEFT_MOUSE_UP, this._window, this._point))
+    this._window.sendEvent(this._event(Type.LeftMouseUp, this._window, this._point))
     this._view = null
     this._window = null
   }
@@ -187,10 +186,10 @@ exports.Pointer = class Pointer {
 
     if (window === null || this._tap === null) return this._unmonitor()
 
-    const event = Application.nextEventMatchingMask(
-      MASK.LEFT_MOUSE_DOWN | MASK.LEFT_MOUSE_UP,
+    const event = Application.sharedApplication.nextEventMatchingMask(
+      Mask.LeftMouseDown | Mask.LeftMouseUp,
       null,
-      MODE,
+      Mode,
       false
     )
 
@@ -211,8 +210,8 @@ exports.Pointer = class Pointer {
     this._tap.missed = false
     this._press++
 
-    Application.postEvent(this._event(TYPE.LEFT_MOUSE_UP, window, point), true)
-    Application.postEvent(this._event(TYPE.LEFT_MOUSE_DOWN, window, point), true)
+    Application.sharedApplication.postEvent(this._event(Type.LeftMouseUp, window, point), true)
+    Application.sharedApplication.postEvent(this._event(Type.LeftMouseDown, window, point), true)
   }
 
   _unmonitor() {
@@ -242,14 +241,17 @@ exports.Pointer = class Pointer {
   }
 
   _event(type, window, point) {
-    return Event.mouseEvent(
+    return Event.mouseEventWithType(
       type,
       point.x,
       point.y,
       0,
       ProcessInfo.processInfo.systemUptime,
       window.windowNumber,
-      this._press
+      null,
+      this._press,
+      1,
+      1
     )
   }
 
@@ -260,7 +262,7 @@ exports.Pointer = class Pointer {
 
     if (tap === null || event.windowNumber !== tap.window.windowNumber) return event
 
-    if (event.type === TYPE.LEFT_MOUSE_UP) {
+    if (event.type === Type.LeftMouseUp) {
       if (!tap.dropping) return event
 
       tap.dropping = false
@@ -282,7 +284,9 @@ exports.Pointer = class Pointer {
 function covered(view) {
   const window = view.window
 
-  if (window.keyWindow || !window.canBecomeKeyWindow || !Application.active) return false
+  if (window.keyWindow || !window.canBecomeKeyWindow || !Application.sharedApplication.active) {
+    return false
+  }
 
   window.makeKeyAndOrderFront()
 
@@ -293,4 +297,28 @@ function hidden(view) {
   const window = view.window
 
   return window === null || !window.visible
+}
+
+// There is no `gc()` to call, so garbage is made until the target of `ref` has
+// been collected, and then the finalizers that follow get a turn to run.
+exports.collect = async function collect(ref) {
+  for (let rounds = 0; ref.deref() !== undefined; rounds++) {
+    if (rounds === 100) throw new Error('The object was not collected')
+
+    let garbage = []
+    for (let i = 0; i < 100000; i++) garbage.push({ i })
+    garbage = null
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+
+  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0))
+}
+
+// Where an event happened, as `[x, y]` in the coordinates of `view`.
+exports.at = function at(view, event) {
+  const { x, y } = event.locationInWindow
+  const point = view.convertPointFromView(x, y, null)
+
+  return [point.x, point.y]
 }

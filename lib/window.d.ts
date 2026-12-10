@@ -1,4 +1,5 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
+import CoreAnimationDisplayLink = require('bare-core-animation/display-link')
 import EventEmitter from 'bare-events'
 import AppKitAppearance = require('./appearance')
 import AppKitColor = require('./color')
@@ -11,60 +12,66 @@ import AppKitView = require('./view')
 interface AppKitWindow<
   M extends Record<keyof M, unknown[]> = AppKitWindow.Events
 > extends EventEmitter<M> {
-  title: string | null
+  /**
+   * `displayLinkWithTarget:selector:`. A display link that follows the display of this object.
+   * Its target and selector are the `tick` event of the display link. Needs macOS 14.
+   */
+  displayLinkWithTarget(): CoreAnimationDisplayLink
 
-  subtitle: string | null
+  title: string
 
-  representedFilename: string | null
+  subtitle: string
+
+  representedFilename: string
 
   miniwindowTitle: string | null
 
   readonly frameAutosaveName: string | null
 
   get contentView(): AppKitView | null
-  set contentView(value: Wrapper)
+  set contentView(value: Wrapper | null)
 
   get backgroundColor(): AppKitColor | null
-  set backgroundColor(value: Wrapper)
+  set backgroundColor(value: Wrapper | null)
 
   get miniwindowImage(): AppKitImage | null
-  set miniwindowImage(value: Wrapper)
+  set miniwindowImage(value: Wrapper | null)
 
   get toolbar(): AppKitToolbar | null
-  set toolbar(value: Wrapper)
+  set toolbar(value: Wrapper | null)
 
   get appearance(): AppKitAppearance | null
-  set appearance(value: Wrapper)
+  set appearance(value: Wrapper | null)
 
   readonly effectiveAppearance: AppKitAppearance | null
 
   get parentWindow(): AppKitWindow | null
-  set parentWindow(value: Wrapper)
+  set parentWindow(value: Wrapper | null)
 
   readonly attachedSheet: AppKitWindow | null
 
-  /** `STYLE_MASK` flags combined with `|`. */
+  /** `StyleMask` flags combined with `|`. */
   styleMask: number
 
-  /** A `LEVEL` constant. */
+  /** A `Level` constant. */
   level: number
 
-  /** A `COLLECTION_BEHAVIOR` constant. */
+  /** A `CollectionBehavior` constant. */
   collectionBehavior: number
 
-  /** An `ANIMATION_BEHAVIOR` constant. */
+  /** An `AnimationBehavior` constant. */
   animationBehavior: number
 
-  /** A `TITLE_VISIBILITY` constant. */
+  /** A `TitleVisibility` constant. */
   titleVisibility: number
 
-  /** A `TOOLBAR_STYLE` constant. */
+  /** A `ToolbarStyle` constant. */
   toolbarStyle: number
 
-  /** A `TITLEBAR_SEPARATOR_STYLE` constant. */
+  /** A `TitlebarSeparatorStyle` constant. */
   titlebarSeparatorStyle: number
 
-  /** A `TABBING_MODE` constant. */
+  /** A `TabbingMode` constant. */
   tabbingMode: number
 
   readonly windowNumber: number
@@ -131,28 +138,28 @@ interface AppKitWindow<
   readonly contentLayoutRect: AppKitView.Rect
 
   get minSize(): AppKitView.Size
-  set minSize(value: Partial<{ width: number; height: number }>)
+  set minSize(value: { width: number; height: number })
 
   get maxSize(): AppKitView.Size
-  set maxSize(value: Partial<{ width: number; height: number }>)
+  set maxSize(value: { width: number; height: number })
 
   get contentMinSize(): AppKitView.Size
-  set contentMinSize(value: Partial<{ width: number; height: number }>)
+  set contentMinSize(value: { width: number; height: number })
 
   get contentMaxSize(): AppKitView.Size
-  set contentMaxSize(value: Partial<{ width: number; height: number }>)
+  set contentMaxSize(value: { width: number; height: number })
 
   get resizeIncrements(): AppKitView.Size
-  set resizeIncrements(value: Partial<{ width: number; height: number }>)
+  set resizeIncrements(value: { width: number; height: number })
 
   get aspectRatio(): AppKitView.Size
-  set aspectRatio(value: Partial<{ width: number; height: number }>)
+  set aspectRatio(value: { width: number; height: number })
 
   get contentResizeIncrements(): AppKitView.Size
-  set contentResizeIncrements(value: Partial<{ width: number; height: number }>)
+  set contentResizeIncrements(value: { width: number; height: number })
 
   get contentAspectRatio(): AppKitView.Size
-  set contentAspectRatio(value: Partial<{ width: number; height: number }>)
+  set contentAspectRatio(value: { width: number; height: number })
 
   center(): this
 
@@ -195,20 +202,20 @@ interface AppKitWindow<
 
   setContentSize(width: number, height: number): this
 
-  makeFirstResponder(view: Wrapper): boolean
+  makeFirstResponder(view: Wrapper | null): boolean
 
   /** Dispatch `event` to the view it is for, without going through the event queue. */
   sendEvent(event: Wrapper): this
 
-  setFrameAutosaveName(name: string | null): boolean
+  setFrameAutosaveName(name: string): boolean
 
-  saveFrameUsingName(name: string | null): this
+  saveFrameUsingName(name: string): this
 
-  setFrameUsingName(name: string | null): boolean
+  setFrameUsingName(name: string): boolean
 
   readonly childWindows: AppKitWindow[]
 
-  addChildWindow(child: Wrapper, ordered?: number): this
+  addChildWindow(child: Wrapper, ordered: number): this
 
   removeChildWindow(child: Wrapper): this
 
@@ -226,95 +233,94 @@ interface AppKitWindow<
 }
 
 declare class AppKitWindow<M extends Record<keyof M, unknown[]> = AppKitWindow.Events> {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    styleMask?: number
-    defer?: boolean
-  })
+  /** `initWithContentRect:styleMask:backing:defer:`. */
+  constructor(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    styleMask: number,
+    backing: number,
+    defer: boolean
+  )
 
-  static readonly STYLE_MASK: {
-    readonly BORDERLESS: number
-    readonly TITLED: number
-    readonly CLOSABLE: number
-    readonly MINIATURIZABLE: number
-    readonly RESIZABLE: number
-    readonly UTILITY_WINDOW: number
-    readonly DOC_MODAL_WINDOW: number
-    readonly NONACTIVATING_PANEL: number
-    readonly HUD_WINDOW: number
-    readonly FULL_SCREEN: number
-    readonly FULL_SIZE_CONTENT_VIEW: number
+  static readonly StyleMask: {
+    readonly Borderless: number
+    readonly Titled: number
+    readonly Closable: number
+    readonly Miniaturizable: number
+    readonly Resizable: number
+    readonly UtilityWindow: number
+    readonly DocModalWindow: number
+    readonly NonactivatingPanel: number
+    readonly HUDWindow: number
+    readonly FullScreen: number
+    readonly FullSizeContentView: number
   }
 
-  static readonly LEVEL: {
-    readonly NORMAL: number
-    readonly FLOATING: number
-    readonly SUBMENU: number
-    readonly TORN_OFF_MENU: number
-    readonly MODAL_PANEL: number
-    readonly MAIN_MENU: number
-    readonly STATUS: number
-    readonly POP_UP_MENU: number
-    readonly SCREEN_SAVER: number
+  static readonly Level: {
+    readonly Normal: number
+    readonly Floating: number
+    readonly Submenu: number
+    readonly TornOffMenu: number
+    readonly ModalPanel: number
+    readonly MainMenu: number
+    readonly StatusBar: number
+    readonly PopUpMenu: number
+    readonly ScreenSaver: number
   }
 
-  static readonly TITLE_VISIBILITY: {
-    readonly VISIBLE: number
-    readonly HIDDEN: number
+  static readonly TitleVisibility: {
+    readonly Visible: number
+    readonly Hidden: number
   }
 
-  static readonly TOOLBAR_STYLE: {
-    readonly AUTOMATIC: number
-    readonly EXPANDED: number
-    readonly PREFERENCE: number
-    readonly UNIFIED: number
-    readonly UNIFIED_COMPACT: number
+  static readonly ToolbarStyle: {
+    readonly Automatic: number
+    readonly Expanded: number
+    readonly Preference: number
+    readonly Unified: number
+    readonly UnifiedCompact: number
   }
 
-  static readonly TITLEBAR_SEPARATOR_STYLE: {
-    readonly AUTOMATIC: number
-    readonly NONE: number
-    readonly LINE: number
-    readonly SHADOW: number
+  static readonly CollectionBehavior: {
+    readonly Default: number
+    readonly CanJoinAllSpaces: number
+    readonly MoveToActiveSpace: number
+    readonly Managed: number
+    readonly Transient: number
+    readonly Stationary: number
+    readonly ParticipatesInCycle: number
+    readonly IgnoresCycle: number
+    readonly FullScreenPrimary: number
+    readonly FullScreenAuxiliary: number
+    readonly FullScreenNone: number
+    readonly FullScreenAllowsTiling: number
+    readonly FullScreenDisallowsTiling: number
   }
 
-  static readonly COLLECTION_BEHAVIOR: {
-    readonly DEFAULT: number
-    readonly CAN_JOIN_ALL_SPACES: number
-    readonly MOVE_TO_ACTIVE_SPACE: number
-    readonly MANAGED: number
-    readonly TRANSIENT: number
-    readonly STATIONARY: number
-    readonly PARTICIPATES_IN_CYCLE: number
-    readonly IGNORES_CYCLE: number
-    readonly FULL_SCREEN_PRIMARY: number
-    readonly FULL_SCREEN_AUXILIARY: number
-    readonly FULL_SCREEN_NONE: number
-    readonly ALLOWS_TILING: number
-    readonly DISALLOWS_TILING: number
+  static readonly AnimationBehavior: {
+    readonly Default: number
+    readonly None: number
+    readonly DocumentWindow: number
+    readonly UtilityWindow: number
+    readonly AlertPanel: number
   }
 
-  static readonly ANIMATION_BEHAVIOR: {
-    readonly DEFAULT: number
-    readonly NONE: number
-    readonly DOCUMENT_WINDOW: number
-    readonly UTILITY_WINDOW: number
-    readonly ALERT_PANEL: number
+  static readonly TabbingMode: {
+    readonly Automatic: number
+    readonly Preferred: number
+    readonly Disallowed: number
   }
 
-  static readonly TABBING_MODE: {
-    readonly AUTOMATIC: number
-    readonly PREFERRED: number
-    readonly DISALLOWED: number
+  static readonly BackingStoreType: {
+    readonly Buffered: number
   }
 
-  static readonly WINDOW_ORDERING_MODE: {
-    readonly ABOVE: number
-    readonly BELOW: number
-    readonly OUT: number
+  static readonly OrderingMode: {
+    readonly Above: number
+    readonly Below: number
+    readonly Out: number
   }
 }
 

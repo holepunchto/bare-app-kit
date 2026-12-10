@@ -54,7 +54,10 @@ bare_app_kit_collection_view_item_view(js_env_t *env, js_callback_info_t *info) 
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, collection_view_item.view);
     } else {
-      collection_view_item.view = bare_foundation_to_object(env, registry, argv[1]);
+      id view;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "view", [NSView class], &view)) return NULL;
+
+      collection_view_item.view = view;
     }
   }
 
@@ -193,7 +196,10 @@ bare_app_kit_collection_view_item_image_view(js_env_t *env, js_callback_info_t *
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, collection_view_item.imageView);
     } else {
-      collection_view_item.imageView = bare_foundation_to_object(env, registry, argv[1]);
+      id image_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "imageView", [NSImageView class], &image_view)) return NULL;
+
+      collection_view_item.imageView = image_view;
     }
   }
 
@@ -224,7 +230,10 @@ bare_app_kit_collection_view_item_text_field(js_env_t *env, js_callback_info_t *
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, collection_view_item.textField);
     } else {
-      collection_view_item.textField = bare_foundation_to_object(env, registry, argv[1]);
+      id text_field;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "textField", [NSTextField class], &text_field)) return NULL;
+
+      collection_view_item.textField = text_field;
     }
   }
 

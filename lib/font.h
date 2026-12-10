@@ -600,18 +600,20 @@ bare_app_kit_font_system_font(js_env_t *env, js_callback_info_t *info) {
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 2);
+  assert(argc == 1 || argc == 2);
 
   double size;
   if (!bare_app_kit__read_double(env, argv[0], "size", &size)) return NULL;
 
   double weight;
-  if (!bare_app_kit__read_double(env, argv[1], "weight", &weight)) return NULL;
+  if (argc == 2 && !bare_app_kit__read_double(env, argv[1], "weight", &weight)) return NULL;
 
   js_value_t *result;
 
   @autoreleasepool {
-    result = bare_foundation_bridge(env, registry, [NSFont systemFontOfSize:size weight:weight]);
+    NSFont *font = argc == 1 ? [NSFont systemFontOfSize:size] : [NSFont systemFontOfSize:size weight:weight];
+
+    result = bare_foundation_bridge(env, registry, font);
   }
 
   return result;
@@ -711,7 +713,8 @@ bare_app_kit_font_with_name(js_env_t *env, js_callback_info_t *info) {
 
   assert(argc == 2);
 
-  NSString *name = bare_app_kit__to_string(env, argv[0]);
+  NSString *name;
+  if (!bare_app_kit__read_string(env, argv[0], "name", &name)) return NULL;
 
   double size;
   if (!bare_app_kit__read_double(env, argv[1], "size", &size)) return NULL;

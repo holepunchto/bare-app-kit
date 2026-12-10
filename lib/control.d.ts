@@ -1,4 +1,4 @@
-import AppKitAttributedString = require('./attributed-string')
+import FoundationAttributedString = require('bare-foundation/attributed-string')
 import AppKitCell = require('./cell')
 import AppKitFont = require('./font')
 import AppKitText = require('./text')
@@ -8,9 +8,10 @@ import AppKitView = require('./view')
 interface AppKitControl<
   M extends Record<keyof M, unknown[]> = AppKitView.Events
 > extends AppKitView<M> {
-  readonly cell: AppKitCell | null
+  get cell(): AppKitCell | null
+  set cell(value: AppKitCell | null)
 
-  readonly currentEditor: AppKitText | null
+  currentEditor(): AppKitText | null
 
   enabled: boolean
 
@@ -24,13 +25,13 @@ interface AppKitControl<
 
   tag: number
 
-  /** A `SIZE` constant. */
+  /** A `Size` constant. */
   controlSize: number
 
-  stringValue: string | null
+  stringValue: string
 
-  get attributedStringValue(): AppKitAttributedString | null
-  set attributedStringValue(value: AppKitAttributedString)
+  get attributedStringValue(): FoundationAttributedString
+  set attributedStringValue(value: FoundationAttributedString)
 
   intValue: number
 
@@ -42,50 +43,47 @@ interface AppKitControl<
 
   sizeToFit(): this
 
+  sizeThatFits(width: number, height: number): AppKitView.Size
+
   performClick(): this
 
   font: AppKitFont | null
 
-  /** A `TEXT_ALIGNMENT` constant. */
+  /** A `TextAlignment` constant. */
   alignment: number
 
-  /** A `LINE_BREAK_MODE` constant. */
+  /** A `LineBreakMode` constant. */
   lineBreakMode: number
 
   usesSingleLineMode: boolean
 }
 
 declare class AppKitControl<M extends Record<keyof M, unknown[]> = AppKitView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  protected constructor()
 
-  static readonly SIZE: {
-    readonly REGULAR: number
-    readonly SMALL: number
-    readonly MINI: number
-    readonly LARGE: number
+  static readonly Size: {
+    readonly Regular: number
+    readonly Small: number
+    readonly Mini: number
+    readonly Large: number
   }
 
-  static readonly STATE_VALUE: {
-    readonly MIXED: number
-    readonly OFF: number
-    readonly ON: number
+  static readonly StateValue: {
+    readonly Mixed: number
+    readonly Off: number
+    readonly On: number
   }
 
-  static readonly TEXT_ALIGNMENT: {
-    readonly LEFT: number
-    readonly RIGHT: number
-    readonly CENTER: number
-    readonly JUSTIFIED: number
-    readonly NATURAL: number
-  }
-
-  static readonly LINE_BREAK_MODE: {
-    readonly WORD_WRAPPING: number
-    readonly CHAR_WRAPPING: number
-    readonly CLIPPING: number
-    readonly TRUNCATING_HEAD: number
-    readonly TRUNCATING_TAIL: number
-    readonly TRUNCATING_MIDDLE: number
+  static readonly CellImagePosition: {
+    readonly NoImage: number
+    readonly ImageOnly: number
+    readonly ImageLeft: number
+    readonly ImageRight: number
+    readonly ImageBelow: number
+    readonly ImageAbove: number
+    readonly ImageOverlaps: number
+    readonly ImageLeading: number
+    readonly ImageTrailing: number
   }
 }
 

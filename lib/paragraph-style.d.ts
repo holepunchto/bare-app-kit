@@ -27,7 +27,7 @@ interface AppKitParagraphStyle extends EventEmitter<{}> {
 
   hyphenationFactor: number
 
-  /** A `LINE_BREAK_MODE` constant. */
+  /** A `LineBreakMode` constant. */
   lineBreakMode: number
 
   baseWritingDirection: number
@@ -41,15 +41,6 @@ interface AppKitParagraphStyle extends EventEmitter<{}> {
 
 declare class AppKitParagraphStyle {
   constructor()
-
-  static readonly LINE_BREAK_MODE: {
-    readonly WORD_WRAPPING: number
-    readonly CHAR_WRAPPING: number
-    readonly CLIPPING: number
-    readonly TRUNCATING_HEAD: number
-    readonly TRUNCATING_TAIL: number
-    readonly TRUNCATING_MIDDLE: number
-  }
 }
 
 export = AppKitParagraphStyle

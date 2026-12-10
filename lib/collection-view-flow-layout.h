@@ -55,12 +55,10 @@ bare_app_kit_collection_view_flow_layout_item_size(js_env_t *env, js_callback_in
       result = bare_app_kit__from_size(env, collection_view_flow_layout.itemSize);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       collection_view_flow_layout.itemSize = NSMakeSize(width, height);
     }
@@ -181,12 +179,10 @@ bare_app_kit_collection_view_flow_layout_estimated_item_size(js_env_t *env, js_c
       result = bare_app_kit__from_size(env, collection_view_flow_layout.estimatedItemSize);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       collection_view_flow_layout.estimatedItemSize = NSMakeSize(width, height);
     }
@@ -415,20 +411,16 @@ bare_app_kit_collection_view_flow_layout_section_inset(js_env_t *env, js_callbac
       result = bare_app_kit__from_insets(env, collection_view_flow_layout.sectionInset);
     } else {
       double top;
-      err = js_get_value_double(env, argv[1], &top);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "top", &top)) return NULL;
 
       double left;
-      err = js_get_value_double(env, argv[2], &left);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "left", &left)) return NULL;
 
       double bottom;
-      err = js_get_value_double(env, argv[3], &bottom);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[3], "bottom", &bottom)) return NULL;
 
       double right;
-      err = js_get_value_double(env, argv[4], &right);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[4], "right", &right)) return NULL;
 
       collection_view_flow_layout.sectionInset = NSEdgeInsetsMake(top, left, bottom, right);
     }
@@ -607,12 +599,10 @@ bare_app_kit_collection_view_flow_layout_header_reference_size(js_env_t *env, js
       result = bare_app_kit__from_size(env, collection_view_flow_layout.headerReferenceSize);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       collection_view_flow_layout.headerReferenceSize = NSMakeSize(width, height);
     }
@@ -733,12 +723,10 @@ bare_app_kit_collection_view_flow_layout_footer_reference_size(js_env_t *env, js
       result = bare_app_kit__from_size(env, collection_view_flow_layout.footerReferenceSize);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       collection_view_flow_layout.footerReferenceSize = NSMakeSize(width, height);
     }

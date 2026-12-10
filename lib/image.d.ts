@@ -3,11 +3,13 @@ import { tag, handle, Handle } from 'bare-foundation-registry'
 /** An image, as an `NSImage`. */
 interface AppKitImage {
   get size(): { width: number; height: number }
-  set size(value: Partial<{ width: number; height: number }>)
+  set size(value: { width: number; height: number })
 
   template: boolean
 
-  readonly name: string | null
+  name(): string | null
+
+  setName(name: string | null): boolean
 
   readonly valid: boolean
 
@@ -16,7 +18,7 @@ interface AppKitImage {
   resizingMode: number
 
   get alignmentRect(): { x: number; y: number; width: number; height: number }
-  set alignmentRect(value: Partial<{ x: number; y: number; width: number; height: number }>)
+  set alignmentRect(value: { x: number; y: number; width: number; height: number })
 
   matchesOnMultipleResolution: boolean
 
@@ -28,9 +30,19 @@ interface AppKitImage {
 
   drawInRect(x: number, y: number, width: number, height: number): this
 
-  drawAtPoint(x: number, y: number): this
+  /** `operation` is a `CompositingOperation` constant. */
+  drawAtPoint(
+    x: number,
+    y: number,
+    fromX: number,
+    fromY: number,
+    fromWidth: number,
+    fromHeight: number,
+    operation: number,
+    fraction: number
+  ): this
 
-  tiffRepresentation(): ArrayBuffer | null
+  readonly TIFFRepresentation: ArrayBuffer | null
 
   recommendedLayerContentsScale(scale: number): number
 
@@ -40,15 +52,17 @@ interface AppKitImage {
 }
 
 declare class AppKitImage {
-  protected constructor()
+  /** `initWithSize:`. */
+  constructor(width: number, height: number)
 
-  static withContentsOfFile(path: string | null): AppKitImage | null
+  static initWithContentsOfFile(path: string): AppKitImage | null
 
-  static named(name: string | null): AppKitImage | null
+  static imageNamed(name: string): AppKitImage | null
 
-  static withSystemSymbolName(name: string | null, description?: string | null): AppKitImage | null
-
-  static withSize(width: number, height: number): AppKitImage | null
+  static imageWithSystemSymbolNameAccessibilityDescription(
+    name: string,
+    description: string | null
+  ): AppKitImage | null
 }
 
 export = AppKitImage

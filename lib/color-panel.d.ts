@@ -5,10 +5,10 @@ import AppKitView = require('./view')
 
 /** A color panel, as an `NSColorPanel`. */
 interface AppKitColorPanel extends AppKitPanel<AppKitPanel.Events> {
-  get color(): AppKitColor | null
+  get color(): AppKitColor
   set color(value: Wrapper)
 
-  /** A `MODE` constant. */
+  /** A `Mode` constant. */
   mode: number
 
   showsAlpha: boolean
@@ -16,28 +16,23 @@ interface AppKitColorPanel extends AppKitPanel<AppKitPanel.Events> {
   continuous: boolean
 
   get accessoryView(): AppKitView | null
-  set accessoryView(value: Wrapper)
+  set accessoryView(value: Wrapper | null)
 }
 
 declare class AppKitColorPanel {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    styleMask?: number
-    defer?: boolean
-  })
+  private constructor()
 
-  static readonly MODE: {
-    readonly GRAY: number
+  static readonly sharedColorPanel: AppKitColorPanel
+
+  static readonly Mode: {
+    readonly Gray: number
     readonly RGB: number
     readonly CMYK: number
     readonly HSB: number
-    readonly CUSTOM_PALETTE: number
-    readonly COLOR_LIST: number
-    readonly WHEEL: number
-    readonly CRAYON: number
+    readonly CustomPalette: number
+    readonly ColorList: number
+    readonly Wheel: number
+    readonly Crayon: number
   }
 }
 

@@ -18,7 +18,6 @@ enum {
   bare_app_kit_text_field_event_will_draw = 1 << 8,
 };
 
-
 @interface BareTextField : NSTextField <NSTextFieldDelegate, NSTextViewDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -80,11 +79,9 @@ enum {
 }
 
 - (BOOL)textView:(NSTextView *)view shouldChangeTextInRange:(NSRange)range replacementString:(NSString *)string {
-  if ((mask & bare_app_kit_text_field_event_should_change_text) != 0) {
-    bare_app_kit__emit_replacement(env, ctx, "_onshouldchangetext", (int32_t) range.location, (int32_t) range.length, string);
-  }
+  if ((mask & bare_app_kit_text_field_event_should_change_text) == 0) return YES;
 
-  return YES;
+  return bare_app_kit__answer_replacement(env, ctx, "_shouldchangetext", (int32_t) range.location, (int32_t) range.length, string);
 }
 
 // Editing starting is not the same as the field taking focus: AppKit reports
@@ -129,20 +126,16 @@ bare_app_kit_text_field_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 5);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -191,7 +184,10 @@ bare_app_kit_text_field_placeholder_string(js_env_t *env, js_callback_info_t *in
     if (argc == 1) {
       result = bare_app_kit__from_string(env, text_field.placeholderString);
     } else {
-      text_field.placeholderString = bare_app_kit__to_string(env, argv[1]);
+      NSString *placeholder_string;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "placeholderString", &placeholder_string)) return NULL;
+
+      text_field.placeholderString = placeholder_string;
     }
   }
 
@@ -222,7 +218,10 @@ bare_app_kit_text_field_placeholder_attributed_string(js_env_t *env, js_callback
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, text_field.placeholderAttributedString);
     } else {
-      text_field.placeholderAttributedString = bare_foundation_to_object(env, registry, argv[1]);
+      id placeholder_attributed_string;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "placeholderAttributedString", [NSAttributedString class], &placeholder_attributed_string)) return NULL;
+
+      text_field.placeholderAttributedString = placeholder_attributed_string;
     }
   }
 
@@ -253,7 +252,10 @@ bare_app_kit_text_field_text_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, text_field.textColor);
     } else {
-      text_field.textColor = bare_foundation_to_object(env, registry, argv[1]);
+      id text_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "textColor", [NSColor class], &text_color)) return NULL;
+
+      text_field.textColor = text_color;
     }
   }
 
@@ -284,7 +286,10 @@ bare_app_kit_text_field_background_color(js_env_t *env, js_callback_info_t *info
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, text_field.backgroundColor);
     } else {
-      text_field.backgroundColor = bare_foundation_to_object(env, registry, argv[1]);
+      id background_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "backgroundColor", [NSColor class], &background_color)) return NULL;
+
+      text_field.backgroundColor = background_color;
     }
   }
 
@@ -613,44 +618,6 @@ bare_app_kit_text_field_bezel_style_typed(js_value_t *receiver, int32_t bare_tag
 
     text_field.bezelStyle = bezel_style;
   }
-}
-
-// Whether a field that wraps puts an ellipsis on the last line it shows.
-// Truncation in a paragraph style stops the text wrapping at all, and the
-// string style overrides the cell break mode, so this is what does it.
-static js_value_t *
-bare_app_kit_text_field_truncates_last_visible_line(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1 || argc == 2);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  js_value_t *result = NULL;
-
-  @autoreleasepool {
-    NSTextField *text_field = (__bridge NSTextField *) handle;
-
-    if (argc == 1) {
-      err = js_get_boolean(env, text_field.cell.truncatesLastVisibleLine, &result);
-      assert(err == 0);
-    } else {
-      bool truncates;
-      if (!bare_app_kit__read_bool(env, argv[1], "truncates_last_visible_line", &truncates)) return NULL;
-
-      text_field.cell.truncatesLastVisibleLine = truncates;
-    }
-  }
-
-  return result;
 }
 
 static js_value_t *

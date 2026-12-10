@@ -8,14 +8,16 @@ interface AppKitClipView<
 > extends AppKitView<M> {
   drawsBackground: boolean
 
-  get backgroundColor(): AppKitColor | null
+  get backgroundColor(): AppKitColor
   set backgroundColor(value: Wrapper)
 
   scrollToPoint(x: number, y: number): this
 }
 
 declare class AppKitClipView<M extends Record<keyof M, unknown[]> = AppKitClipView.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitClipView {

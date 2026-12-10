@@ -30,7 +30,10 @@ bare_app_kit_grid_cell_content_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, grid_cell.contentView);
     } else {
-      grid_cell.contentView = bare_foundation_to_object(env, registry, argv[1]);
+      id content_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "contentView", [NSView class], &content_view)) return NULL;
+
+      grid_cell.contentView = content_view;
     }
   }
 

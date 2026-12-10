@@ -9,14 +9,12 @@ npm i bare-app-kit
 ## Usage
 
 ```js
-const { Application, Window, Button, TextField, defaultMenu } = require('bare-app-kit')
-
-Application.mainMenu = defaultMenu('Hello')
+const { Window, Button, TextField } = require('bare-app-kit')
 
 const window = new Window({
   width: 400,
   height: 200,
-  styleMask: Window.STYLE_MASK.TITLED | Window.STYLE_MASK.CLOSABLE
+  styleMask: Window.StyleMask.Titled | Window.StyleMask.Closable
 })
 
 window.title = 'Hello'

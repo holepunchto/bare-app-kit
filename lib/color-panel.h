@@ -54,7 +54,10 @@ bare_app_kit_color_panel_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, color_panel.color);
     } else {
-      color_panel.color = bare_foundation_to_object(env, registry, argv[1]);
+      id color;
+      if (!bare_app_kit__read_object(env, registry, argv[1], "color", [NSColor class], &color)) return NULL;
+
+      color_panel.color = color;
     }
   }
 
@@ -247,7 +250,10 @@ bare_app_kit_color_panel_accessory_view(js_env_t *env, js_callback_info_t *info)
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, color_panel.accessoryView);
     } else {
-      color_panel.accessoryView = bare_foundation_to_object(env, registry, argv[1]);
+      id accessory_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "accessoryView", [NSView class], &accessory_view)) return NULL;
+
+      color_panel.accessoryView = accessory_view;
     }
   }
 

@@ -20,20 +20,16 @@ bare_app_kit_stack_view_init(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 4);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
@@ -288,20 +284,16 @@ bare_app_kit_stack_view_edge_insets(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_insets(env, stack_view.edgeInsets);
     } else {
       double top;
-      err = js_get_value_double(env, argv[1], &top);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "top", &top)) return NULL;
 
       double left;
-      err = js_get_value_double(env, argv[2], &left);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "left", &left)) return NULL;
 
       double bottom;
-      err = js_get_value_double(env, argv[3], &bottom);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[3], "bottom", &bottom)) return NULL;
 
       double right;
-      err = js_get_value_double(env, argv[4], &right);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[4], "right", &right)) return NULL;
 
       stack_view.edgeInsets = NSEdgeInsetsMake(top, left, bottom, right);
     }
@@ -471,7 +463,10 @@ bare_app_kit_stack_view_add_arranged_subview(js_env_t *env, js_callback_info_t *
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id view = bare_foundation_to_object(env, registry, argv[1]);
+  void *view_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "view", [NSView class], &view_handle) < 0) return NULL;
+
+  NSView *view = (__bridge NSView *) view_handle;
 
   @autoreleasepool {
     NSStackView *stack_view = (__bridge NSStackView *) handle;
@@ -498,7 +493,10 @@ bare_app_kit_stack_view_insert_arranged_subview(js_env_t *env, js_callback_info_
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id view = bare_foundation_to_object(env, registry, argv[1]);
+  void *view_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "view", [NSView class], &view_handle) < 0) return NULL;
+
+  NSView *view = (__bridge NSView *) view_handle;
 
   int32_t index;
   if (!bare_app_kit__read_int32(env, argv[2], "index", &index)) return NULL;
@@ -528,7 +526,10 @@ bare_app_kit_stack_view_remove_arranged_subview(js_env_t *env, js_callback_info_
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id view = bare_foundation_to_object(env, registry, argv[1]);
+  void *view_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "view", [NSView class], &view_handle) < 0) return NULL;
+
+  NSView *view = (__bridge NSView *) view_handle;
 
   @autoreleasepool {
     NSStackView *stack_view = (__bridge NSStackView *) handle;
@@ -555,7 +556,10 @@ bare_app_kit_stack_view_remove_view(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id view = bare_foundation_to_object(env, registry, argv[1]);
+  void *view_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "view", [NSView class], &view_handle) < 0) return NULL;
+
+  NSView *view = (__bridge NSView *) view_handle;
 
   @autoreleasepool {
     NSStackView *stack_view = (__bridge NSStackView *) handle;
@@ -585,7 +589,10 @@ bare_app_kit_stack_view_set_visibility_priority(js_env_t *env, js_callback_info_
   double priority;
   if (!bare_app_kit__read_double(env, argv[1], "priority", &priority)) return NULL;
 
-  id view = bare_foundation_to_object(env, registry, argv[2]);
+  void *view_handle;
+  if (bare_foundation_read_type(env, registry, argv[2], "view", [NSView class], &view_handle) < 0) return NULL;
+
+  NSView *view = (__bridge NSView *) view_handle;
 
   @autoreleasepool {
     NSStackView *stack_view = (__bridge NSStackView *) handle;
@@ -615,7 +622,10 @@ bare_app_kit_stack_view_set_custom_spacing(js_env_t *env, js_callback_info_t *in
   double spacing;
   if (!bare_app_kit__read_double(env, argv[1], "spacing", &spacing)) return NULL;
 
-  id view = bare_foundation_to_object(env, registry, argv[2]);
+  void *view_handle;
+  if (bare_foundation_read_type(env, registry, argv[2], "view", [NSView class], &view_handle) < 0) return NULL;
+
+  NSView *view = (__bridge NSView *) view_handle;
 
   @autoreleasepool {
     NSStackView *stack_view = (__bridge NSStackView *) handle;

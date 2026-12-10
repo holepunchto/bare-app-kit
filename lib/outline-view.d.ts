@@ -2,25 +2,17 @@ import AppKitTableColumn = require('./table-column')
 import AppKitTableView = require('./table-view')
 import AppKitView = require('./view')
 
-/** A table of rows that can expand into children, as an `NSOutlineView`. Items are not stored: `numberOfChildren`, `child` and `isExpandable` are asked about each item as it is shown, and `makeView` for the view of each cell. An item can be any value, and `null` stands for the root. */
+/** A table of rows that can expand into children, as an `NSOutlineView`. Items are not stored: `dataSource` is asked about each item as it is shown, and `viewForTableColumn` for the view of each cell. An item can be any value, and `null` stands for the root. */
 interface AppKitOutlineView<
   M extends Record<keyof M, unknown[]> = AppKitOutlineView.Events
 > extends AppKitTableView<M> {
-  /** Called for the number of children of `item`, which is `null` for the root. */
-  numberOfChildren: ((item: unknown) => number) | null
+  /** The `NSOutlineViewDataSource`, or `null` for an outline without items. */
+  dataSource: AppKitOutlineView.DataSource | null
 
-  /** Called for the child at `index` of `item`, which is `null` for the root. Return any value to stand for it. */
-  child: ((index: number, item: unknown) => unknown) | null
-
-  /** Called for whether `item` can be expanded. */
-  isExpandable: ((item: unknown) => boolean) | null
-
-  /** Called for the view of each cell as it is shown. Its answer is kept until `reloadData()`. */
-  makeView: ((identifier: string, item: unknown) => AppKitView | null) | null
+  /** The answer to `outlineView:viewForTableColumn:item:`. */
+  viewForTableColumn: ((column: AppKitTableColumn, item: unknown) => AppKitView | null) | null
 
   reloadData(): this
-
-  readonly numberOfRows: number
 
   indentationPerLevel: number
 
@@ -52,23 +44,30 @@ interface AppKitOutlineView<
 }
 
 declare class AppKitOutlineView<M extends Record<keyof M, unknown[]> = AppKitOutlineView.Events> {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    numberOfChildren?: ((item: unknown) => number) | null
-    child?: ((index: number, item: unknown) => unknown) | null
-    isExpandable?: ((item: unknown) => boolean) | null
-    makeView?: ((identifier: string, item: unknown) => AppKitView | null) | null
-  })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitOutlineView {
+  /** An item is any value, and `null` stands for the root. */
+  export interface DataSource {
+    /** `outlineView:numberOfChildrenOfItem:`. */
+    numberOfChildrenOfItem?(item: unknown): number
+
+    /** `outlineView:child:ofItem:`. Return any value to stand for the child. */
+    child?(index: number, item: unknown): unknown
+
+    /** `outlineView:isItemExpandable:`. */
+    isItemExpandable?(item: unknown): boolean
+  }
+
   export interface Events {
     selectionDidChange: []
     itemDidExpand: []
     itemDidCollapse: []
+    click: []
+    doubleClick: []
   }
 }
 

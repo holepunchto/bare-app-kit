@@ -20,45 +20,43 @@ interface AppKitCursor {
 declare class AppKitCursor {
   protected constructor()
 
-  static readonly arrow: AppKitCursor | null
+  static readonly arrowCursor: AppKitCursor | null
 
-  static readonly ibeam: AppKitCursor | null
+  static readonly IBeamCursor: AppKitCursor | null
 
-  static readonly ibeamVertical: AppKitCursor | null
+  static readonly IBeamCursorForVerticalLayout: AppKitCursor | null
 
-  static readonly crosshair: AppKitCursor | null
+  static readonly crosshairCursor: AppKitCursor | null
 
-  static readonly pointingHand: AppKitCursor | null
+  static readonly pointingHandCursor: AppKitCursor | null
 
-  static readonly closedHand: AppKitCursor | null
+  static readonly closedHandCursor: AppKitCursor | null
 
-  static readonly openHand: AppKitCursor | null
+  static readonly openHandCursor: AppKitCursor | null
 
-  static readonly resizeLeft: AppKitCursor | null
+  static readonly resizeLeftCursor: AppKitCursor | null
 
-  static readonly resizeRight: AppKitCursor | null
+  static readonly resizeRightCursor: AppKitCursor | null
 
-  static readonly resizeLeftRight: AppKitCursor | null
+  static readonly resizeLeftRightCursor: AppKitCursor | null
 
-  static readonly resizeUp: AppKitCursor | null
+  static readonly resizeUpCursor: AppKitCursor | null
 
-  static readonly resizeDown: AppKitCursor | null
+  static readonly resizeDownCursor: AppKitCursor | null
 
-  static readonly resizeUpDown: AppKitCursor | null
+  static readonly resizeUpDownCursor: AppKitCursor | null
 
-  static readonly disappearingItem: AppKitCursor | null
+  static readonly disappearingItemCursor: AppKitCursor | null
 
-  static readonly operationNotAllowed: AppKitCursor | null
+  static readonly operationNotAllowedCursor: AppKitCursor | null
 
-  static readonly dragLink: AppKitCursor | null
+  static readonly dragLinkCursor: AppKitCursor | null
 
-  static readonly dragCopy: AppKitCursor | null
+  static readonly dragCopyCursor: AppKitCursor | null
 
-  static readonly contextualMenu: AppKitCursor | null
+  static readonly contextualMenuCursor: AppKitCursor | null
 
-  static readonly current: AppKitCursor | null
-
-  static system(id: number): AppKitCursor | null
+  static readonly currentCursor: AppKitCursor
 
   static hide(): void
 

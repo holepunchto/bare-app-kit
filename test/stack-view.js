@@ -1,14 +1,14 @@
 const { test } = require('bare-tap')
-const { StackView, View } = require('..')
+const { StackView, UserInterfaceLayoutOrientation, View } = require('..')
 const { open, afterAnimationFrame } = require('./helpers')
 
-const { USER_INTERFACE_LAYOUT_ORIENTATION, DISTRIBUTION } = StackView
+const { Distribution } = StackView
 
 function stack(t, opts = {}) {
   const {
     width = 300,
     height = 100,
-    orientation = USER_INTERFACE_LAYOUT_ORIENTATION.HORIZONTAL,
+    orientation = UserInterfaceLayoutOrientation.Horizontal,
     spacing = 0,
     count = 3
   } = opts
@@ -17,7 +17,7 @@ function stack(t, opts = {}) {
 
   const stack = new StackView()
   stack.orientation = orientation
-  stack.distribution = DISTRIBUTION.FILL_EQUALLY
+  stack.distribution = Distribution.FillEqually
   stack.spacing = spacing
 
   const views = []
@@ -65,7 +65,7 @@ test('stacks vertically from the top', async (t) => {
   const { views } = stack(t, {
     width: 100,
     height: 300,
-    orientation: USER_INTERFACE_LAYOUT_ORIENTATION.VERTICAL
+    orientation: UserInterfaceLayoutOrientation.Vertical
   })
 
   await afterAnimationFrame()

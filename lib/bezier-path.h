@@ -1056,7 +1056,10 @@ bare_app_kit_bezier_path_append(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id other = bare_foundation_to_object(env, registry, argv[1]);
+  void *other_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "other", [NSBezierPath class], &other_handle) < 0) return NULL;
+
+  NSBezierPath *other = (__bridge NSBezierPath *) other_handle;
 
   @autoreleasepool {
     NSBezierPath *bezier_path = (__bridge NSBezierPath *) handle;
@@ -1199,4 +1202,54 @@ bare_app_kit_bezier_path_contains_point(js_env_t *env, js_callback_info_t *info)
   }
 
   return result;
+}
+
+// The path is a Core Graphics object, which crosses as a tag for
+// `bare-core-graphics` to wrap.
+static js_value_t *
+bare_app_kit_bezier_path_cg_path(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1 || argc == 2);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  if (@available(macOS 14, *)) {
+    js_value_t *result = NULL;
+
+    @autoreleasepool {
+      NSBezierPath *bezier_path = (__bridge NSBezierPath *) handle;
+
+      if (argc == 1) {
+        result = bare_foundation_bridge(env, registry, (__bridge id) bezier_path.CGPath);
+      } else {
+        void *path;
+        if (bare_foundation_read_tag(env, registry, argv[1], "CGPath", &path) < 0) return NULL;
+
+        if (CFGetTypeID((CFTypeRef) path) != CGPathGetTypeID()) {
+          err = js_throw_type_error(env, NULL, "Expected 'CGPath' to be a path");
+          assert(err == 0);
+
+          return NULL;
+        }
+
+        bezier_path.CGPath = (CGPathRef) path;
+      }
+    }
+
+    return result;
+  } else {
+    err = js_throw_error(env, NULL, "CGPath requires macOS 14");
+    assert(err == 0);
+
+    return NULL;
+  }
 }

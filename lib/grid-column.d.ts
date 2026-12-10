@@ -17,7 +17,7 @@ interface AppKitGridColumn {
 
   cellAtIndex(index: number): AppKitGridCell | null
 
-  mergeCells(index: number, count: number): this
+  mergeCellsInRange(location: number, length: number): this
 
   readonly [tag]: number
 

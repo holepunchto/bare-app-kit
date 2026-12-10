@@ -10,7 +10,8 @@ interface AppKitTextContainer {
 }
 
 declare class AppKitTextContainer {
-  protected constructor()
+  /** `initWithSize:`. */
+  constructor(width: number, height: number)
 }
 
 export = AppKitTextContainer

@@ -18,7 +18,7 @@ interface AppKitComboBox<
   itemHeight: number
 
   get intercellSpacing(): AppKitView.Size
-  set intercellSpacing(value: Partial<{ width: number; height: number }>)
+  set intercellSpacing(value: { width: number; height: number })
 
   readonly numberOfItems: number
 
@@ -28,11 +28,11 @@ interface AppKitComboBox<
 
   readonly objectValues: string[]
 
-  addItemWithObjectValue(value: string | null): this
+  addItemWithObjectValue(value: string): this
 
-  insertItemWithObjectValue(value: string | null, index: number): this
+  insertItemWithObjectValue(value: string, index: number): this
 
-  removeItemWithObjectValue(value: string | null): this
+  removeItemWithObjectValue(value: string): this
 
   removeItemAtIndex(index: number): this
 
@@ -42,11 +42,11 @@ interface AppKitComboBox<
 
   deselectItemAtIndex(index: number): this
 
-  selectItemWithObjectValue(value: string | null): this
+  selectItemWithObjectValue(value: string): this
 
   itemObjectValueAtIndex(index: number): string | null
 
-  indexOfItemWithObjectValue(value: string | null): number
+  indexOfItemWithObjectValue(value: string): number
 
   reloadData(): this
 
@@ -58,7 +58,9 @@ interface AppKitComboBox<
 }
 
 declare class AppKitComboBox<M extends Record<keyof M, unknown[]> = AppKitComboBox.Events> {
-  constructor(opts?: { x?: number; y?: number; width?: number; height?: number })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 }
 
 declare namespace AppKitComboBox {

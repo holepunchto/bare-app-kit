@@ -3,16 +3,22 @@ import AppKitColor = require('./color')
 import AppKitTableColumn = require('./table-column')
 import AppKitView = require('./view')
 
-/** A table, as an `NSTableView`. Rows are not stored: set `numberOfRows`, and `makeView` is asked for the view of each cell as it is shown. Call `reloadData()` after the data changes. */
+/** A table, as an `NSTableView`. Rows are not stored: `dataSource` is asked for them, and `viewForTableColumn` for the view of each cell as it is shown. Call `reloadData()` after the data changes. */
 interface AppKitTableView<
   M extends Record<keyof M, unknown[]> = AppKitTableView.Events
 > extends AppKitView<M> {
-  /** Called for the view of each cell as it is shown. Its answer is kept until `reloadData()`. */
-  makeView: ((identifier: string, row: number) => AppKitView | null) | null
+  /** The `NSTableViewDataSource`, or `null` for a table without rows. Setting it reloads the table. */
+  dataSource: AppKitTableView.DataSource | null
 
-  numberOfRows: number
+  /**
+   * The answer to `tableView:viewForTableColumn:row:`. A view only reports its events while
+   * something keeps it, so keep the views a table shows.
+   */
+  viewForTableColumn: ((column: AppKitTableColumn, row: number) => AppKitView | null) | null
 
-  readonly columns: AppKitTableColumn[]
+  readonly numberOfRows: number
+
+  readonly tableColumns: AppKitTableColumn[]
 
   addTableColumn(column: Wrapper): this
 
@@ -23,7 +29,7 @@ interface AppKitTableView<
   rowHeight: number
 
   get intercellSpacing(): AppKitView.Size
-  set intercellSpacing(value: Partial<{ width: number; height: number }>)
+  set intercellSpacing(value: { width: number; height: number })
 
   usesAlternatingRowBackgroundColors: boolean
 
@@ -39,20 +45,20 @@ interface AppKitTableView<
 
   allowsColumnSelection: boolean
 
-  /** A `STYLE` constant. */
+  /** A `Style` constant. */
   style: number
 
   gridStyleMask: number
 
-  /** A `STYLE` constant. */
+  /** A `RowSizeStyle` constant. */
   rowSizeStyle: number
 
-  /** A `STYLE` constant. */
+  /** A `ColumnAutoresizingStyle` constant. */
   columnAutoresizingStyle: number
 
-  backgroundColor: AppKitColor | null
+  backgroundColor: AppKitColor
 
-  gridColor: AppKitColor | null
+  gridColor: AppKitColor
 
   headerView: AppKitView | null
 
@@ -70,7 +76,9 @@ interface AppKitTableView<
 
   moveColumn(column: number, index: number): this
 
-  selectRow(row: number, extend: boolean): this
+  readonly selectedRowIndexes: number[]
+
+  selectRowIndexes(indexes: number[], byExtendingSelection: boolean): this
 
   deselectRow(row: number): this
 
@@ -82,7 +90,7 @@ interface AppKitTableView<
 
   scrollRowToVisible(row: number): this
 
-  reloadRow(row: number): this
+  reloadDataForRowIndexes(rowIndexes: number[], columnIndexes: number[]): this
 
   sizeToFit(): this
 
@@ -90,49 +98,49 @@ interface AppKitTableView<
 }
 
 declare class AppKitTableView<M extends Record<keyof M, unknown[]> = AppKitTableView.Events> {
-  constructor(opts?: {
-    x?: number
-    y?: number
-    width?: number
-    height?: number
-    makeView?: ((identifier: string, row: number) => AppKitView | null) | null
-    numberOfRows?: number
-  })
+  constructor()
+  /** `initWithFrame:`. */
+  constructor(x: number, y: number, width: number, height: number)
 
-  static readonly STYLE: {
-    readonly AUTOMATIC: number
-    readonly FULL_WIDTH: number
-    readonly INSET: number
-    readonly SOURCE_LIST: number
-    readonly PLAIN: number
+  static readonly Style: {
+    readonly Automatic: number
+    readonly FullWidth: number
+    readonly Inset: number
+    readonly SourceList: number
+    readonly Plain: number
   }
 
-  static readonly GRID_LINE_STYLE: {
-    readonly NONE: number
-    readonly SOLID_VERTICAL: number
-    readonly SOLID_HORIZONTAL: number
-    readonly DASHED_HORIZONTAL: number
+  static readonly GridLineStyle: {
+    readonly GridNone: number
+    readonly SolidVerticalGridLineMask: number
+    readonly SolidHorizontalGridLineMask: number
+    readonly DashedHorizontalGridLineMask: number
   }
 
-  static readonly ROW_SIZE_STYLE: {
-    readonly DEFAULT: number
-    readonly CUSTOM: number
-    readonly SMALL: number
-    readonly MEDIUM: number
-    readonly LARGE: number
+  static readonly RowSizeStyle: {
+    readonly Default: number
+    readonly Custom: number
+    readonly Small: number
+    readonly Medium: number
+    readonly Large: number
   }
 
-  static readonly COLUMN_AUTORESIZING_STYLE: {
-    readonly NONE: number
-    readonly UNIFORM: number
-    readonly SEQUENTIAL: number
-    readonly REVERSE_SEQUENTIAL: number
-    readonly LAST_COLUMN_ONLY: number
-    readonly FIRST_COLUMN_ONLY: number
+  static readonly ColumnAutoresizingStyle: {
+    readonly NoColumnAutoresizing: number
+    readonly UniformColumnAutoresizingStyle: number
+    readonly SequentialColumnAutoresizingStyle: number
+    readonly ReverseSequentialColumnAutoresizingStyle: number
+    readonly LastColumnOnlyAutoresizingStyle: number
+    readonly FirstColumnOnlyAutoresizingStyle: number
   }
 }
 
 declare namespace AppKitTableView {
+  export interface DataSource {
+    /** `numberOfRowsInTableView:`. */
+    numberOfRows?(): number
+  }
+
   export interface Events {
     selectionDidChange: []
     click: []

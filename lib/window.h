@@ -24,7 +24,6 @@ enum {
   bare_app_kit_window_event_did_change_backing_properties = 1 << 14,
 };
 
-
 @interface BareWindow : NSWindow <NSWindowDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -149,36 +148,35 @@ static js_value_t *
 bare_app_kit_window_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 7;
-  js_value_t *argv[7];
+  size_t argc = 8;
+  js_value_t *argv[8];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 7);
+  assert(argc == 8);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   int32_t style_mask;
   if (!bare_app_kit__read_int32(env, argv[4], "style_mask", &style_mask)) return NULL;
 
+  int32_t backing;
+  if (!bare_app_kit__read_int32(env, argv[5], "backing", &backing)) return NULL;
+
   bool defer;
-  if (!bare_app_kit__read_bool(env, argv[5], "defer", &defer)) return NULL;
+  if (!bare_app_kit__read_bool(env, argv[6], "defer", &defer)) return NULL;
 
   js_value_t *result;
 
@@ -186,7 +184,7 @@ bare_app_kit_window_init(js_env_t *env, js_callback_info_t *info) {
     BareWindow *handle = [[[BareWindow alloc]
       initWithContentRect:NSMakeRect(x, y, width, height)
                 styleMask:style_mask
-                  backing:NSBackingStoreBuffered
+                  backing:backing
                     defer:defer] autorelease];
 
     result = bare_foundation_bridge(env, registry, handle);
@@ -195,7 +193,7 @@ bare_app_kit_window_init(js_env_t *env, js_callback_info_t *info) {
 
     // Weak, so the native object does not keep its own wrapper alive. Events
     // are dropped once the wrapper is collected.
-    err = js_create_reference(env, argv[6], 0, &handle->ctx);
+    err = js_create_reference(env, argv[7], 0, &handle->ctx);
     assert(err == 0);
 
     [handle setDelegate:handle];
@@ -231,7 +229,10 @@ bare_app_kit_window_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, window.title);
     } else {
-      window.title = bare_app_kit__to_string(env, argv[1]);
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      window.title = title;
     }
   }
 
@@ -262,7 +263,10 @@ bare_app_kit_window_subtitle(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, window.subtitle);
     } else {
-      window.subtitle = bare_app_kit__to_string(env, argv[1]);
+      NSString *subtitle;
+      if (!bare_app_kit__read_string(env, argv[1], "subtitle", &subtitle)) return NULL;
+
+      window.subtitle = subtitle;
     }
   }
 
@@ -293,7 +297,10 @@ bare_app_kit_window_represented_filename(js_env_t *env, js_callback_info_t *info
     if (argc == 1) {
       result = bare_app_kit__from_string(env, window.representedFilename);
     } else {
-      window.representedFilename = bare_app_kit__to_string(env, argv[1]);
+      NSString *represented_filename;
+      if (!bare_app_kit__read_string(env, argv[1], "representedFilename", &represented_filename)) return NULL;
+
+      window.representedFilename = represented_filename;
     }
   }
 
@@ -324,7 +331,10 @@ bare_app_kit_window_miniwindow_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, window.miniwindowTitle);
     } else {
-      window.miniwindowTitle = bare_app_kit__to_string(env, argv[1]);
+      NSString *miniwindow_title;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "miniwindowTitle", &miniwindow_title)) return NULL;
+
+      window.miniwindowTitle = miniwindow_title;
     }
   }
 
@@ -385,7 +395,10 @@ bare_app_kit_window_initial_first_responder(js_env_t *env, js_callback_info_t *i
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, window.initialFirstResponder);
     } else {
-      window.initialFirstResponder = bare_foundation_to_object(env, registry, argv[1]);
+      id initial_first_responder;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "initialFirstResponder", [NSView class], &initial_first_responder)) return NULL;
+
+      window.initialFirstResponder = initial_first_responder;
     }
   }
 
@@ -416,7 +429,10 @@ bare_app_kit_window_content_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, window.contentView);
     } else {
-      window.contentView = bare_foundation_to_object(env, registry, argv[1]);
+      id content_view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "contentView", [NSView class], &content_view)) return NULL;
+
+      window.contentView = content_view;
     }
   }
 
@@ -447,7 +463,10 @@ bare_app_kit_window_background_color(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, window.backgroundColor);
     } else {
-      window.backgroundColor = bare_foundation_to_object(env, registry, argv[1]);
+      id background_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "backgroundColor", [NSColor class], &background_color)) return NULL;
+
+      window.backgroundColor = background_color;
     }
   }
 
@@ -478,7 +497,10 @@ bare_app_kit_window_miniwindow_image(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, window.miniwindowImage);
     } else {
-      window.miniwindowImage = bare_foundation_to_object(env, registry, argv[1]);
+      id miniwindow_image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "miniwindowImage", [NSImage class], &miniwindow_image)) return NULL;
+
+      window.miniwindowImage = miniwindow_image;
     }
   }
 
@@ -509,7 +531,10 @@ bare_app_kit_window_toolbar(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, window.toolbar);
     } else {
-      window.toolbar = bare_foundation_to_object(env, registry, argv[1]);
+      id toolbar;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "toolbar", [NSToolbar class], &toolbar)) return NULL;
+
+      window.toolbar = toolbar;
     }
   }
 
@@ -540,7 +565,10 @@ bare_app_kit_window_appearance(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, window.appearance);
     } else {
-      window.appearance = bare_foundation_to_object(env, registry, argv[1]);
+      id appearance;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "appearance", [NSAppearance class], &appearance)) return NULL;
+
+      window.appearance = appearance;
     }
   }
 
@@ -598,7 +626,10 @@ bare_app_kit_window_parent_window(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, window.parentWindow);
     } else {
-      window.parentWindow = bare_foundation_to_object(env, registry, argv[1]);
+      id parent_window;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "parentWindow", [NSWindow class], &parent_window)) return NULL;
+
+      window.parentWindow = parent_window;
     }
   }
 
@@ -1872,12 +1903,10 @@ bare_app_kit_window_min_size(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_size(env, window.minSize);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       window.minSize = NSMakeSize(width, height);
     }
@@ -1911,12 +1940,10 @@ bare_app_kit_window_max_size(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_size(env, window.maxSize);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       window.maxSize = NSMakeSize(width, height);
     }
@@ -1950,12 +1977,10 @@ bare_app_kit_window_content_min_size(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_size(env, window.contentMinSize);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       window.contentMinSize = NSMakeSize(width, height);
     }
@@ -1989,12 +2014,10 @@ bare_app_kit_window_content_max_size(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_size(env, window.contentMaxSize);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       window.contentMaxSize = NSMakeSize(width, height);
     }
@@ -2028,12 +2051,10 @@ bare_app_kit_window_resize_increments(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_size(env, window.resizeIncrements);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       window.resizeIncrements = NSMakeSize(width, height);
     }
@@ -2067,12 +2088,10 @@ bare_app_kit_window_aspect_ratio(js_env_t *env, js_callback_info_t *info) {
       result = bare_app_kit__from_size(env, window.aspectRatio);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       window.aspectRatio = NSMakeSize(width, height);
     }
@@ -2106,12 +2125,10 @@ bare_app_kit_window_content_resize_increments(js_env_t *env, js_callback_info_t 
       result = bare_app_kit__from_size(env, window.contentResizeIncrements);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       window.contentResizeIncrements = NSMakeSize(width, height);
     }
@@ -2145,12 +2162,10 @@ bare_app_kit_window_content_aspect_ratio(js_env_t *env, js_callback_info_t *info
       result = bare_app_kit__from_size(env, window.contentAspectRatio);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       window.contentAspectRatio = NSMakeSize(width, height);
     }
@@ -2736,7 +2751,8 @@ bare_app_kit_window_make_first_responder(js_env_t *env, js_callback_info_t *info
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id view = bare_foundation_to_object(env, registry, argv[1]);
+  id view;
+  if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "view", [NSResponder class], &view)) return NULL;
 
   js_value_t *result;
 
@@ -2766,7 +2782,10 @@ bare_app_kit_window_send_event(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id event = bare_foundation_to_object(env, registry, argv[1]);
+  void *event_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "event", [NSEvent class], &event_handle) < 0) return NULL;
+
+  NSEvent *event = (__bridge NSEvent *) event_handle;
 
   @autoreleasepool {
     NSWindow *window = (__bridge NSWindow *) handle;
@@ -2793,7 +2812,8 @@ bare_app_kit_window_set_frame_autosave_name(js_env_t *env, js_callback_info_t *i
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *name = bare_app_kit__to_string(env, argv[1]);
+  NSString *name;
+  if (!bare_app_kit__read_string(env, argv[1], "name", &name)) return NULL;
 
   js_value_t *result;
 
@@ -2823,7 +2843,8 @@ bare_app_kit_window_save_frame_using_name(js_env_t *env, js_callback_info_t *inf
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *name = bare_app_kit__to_string(env, argv[1]);
+  NSString *name;
+  if (!bare_app_kit__read_string(env, argv[1], "name", &name)) return NULL;
 
   @autoreleasepool {
     NSWindow *window = (__bridge NSWindow *) handle;
@@ -2850,7 +2871,8 @@ bare_app_kit_window_set_frame_using_name(js_env_t *env, js_callback_info_t *info
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *name = bare_app_kit__to_string(env, argv[1]);
+  NSString *name;
+  if (!bare_app_kit__read_string(env, argv[1], "name", &name)) return NULL;
 
   js_value_t *result;
 
@@ -2880,7 +2902,10 @@ bare_app_kit_window_add_child_window(js_env_t *env, js_callback_info_t *info) {
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id child = bare_foundation_to_object(env, registry, argv[1]);
+  void *child_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "child", [NSWindow class], &child_handle) < 0) return NULL;
+
+  NSWindow *child = (__bridge NSWindow *) child_handle;
 
   int32_t ordered;
   if (!bare_app_kit__read_int32(env, argv[2], "ordered", &ordered)) return NULL;
@@ -2910,7 +2935,10 @@ bare_app_kit_window_remove_child_window(js_env_t *env, js_callback_info_t *info)
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id child = bare_foundation_to_object(env, registry, argv[1]);
+  void *child_handle;
+  if (bare_foundation_read_type(env, registry, argv[1], "child", [NSWindow class], &child_handle) < 0) return NULL;
+
+  NSWindow *child = (__bridge NSWindow *) child_handle;
 
   @autoreleasepool {
     NSWindow *window = (__bridge NSWindow *) handle;

@@ -10,7 +10,6 @@ enum {
   bare_app_kit_slider_event_change = 1 << 0,
 };
 
-
 @interface BareSlider : NSSlider <BareEventTarget> {
 @public
   js_env_t *env;
@@ -321,8 +320,7 @@ bare_app_kit_slider_number_of_tick_marks(js_env_t *env, js_callback_info_t *info
       assert(err == 0);
     } else {
       int64_t number_of_tick_marks;
-      err = js_get_value_int64(env, argv[1], &number_of_tick_marks);
-      assert(err == 0);
+      if (!bare_app_kit__read_int64(env, argv[1], "numberOfTickMarks", &number_of_tick_marks)) return NULL;
 
       slider.numberOfTickMarks = number_of_tick_marks;
     }
@@ -418,8 +416,7 @@ bare_app_kit_slider_tick_mark_value_at_index(js_env_t *env, js_callback_info_t *
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
   int64_t index;
-  err = js_get_value_int64(env, argv[1], &index);
-  assert(err == 0);
+  if (!bare_app_kit__read_int64(env, argv[1], "index", &index)) return NULL;
 
   js_value_t *result;
 

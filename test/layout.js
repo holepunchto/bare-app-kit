@@ -1,5 +1,4 @@
 const { test } = require('bare-tap')
-const DisplayLink = require('bare-core-animation/display-link')
 const RunLoop = require('bare-foundation/run-loop')
 const { LayoutConstraint, View } = require('..')
 const { open, afterAnimationFrame } = require('./helpers')
@@ -16,11 +15,11 @@ function constrain(content) {
 function pin(content) {
   const child = constrain(content)
 
-  LayoutConstraint.activate([
-    child.topAnchor.equalTo(content.topAnchor, 10),
-    child.leadingAnchor.equalTo(content.leadingAnchor, 20),
-    child.trailingAnchor.equalTo(content.trailingAnchor, -20),
-    child.heightAnchor.equalToConstant(50)
+  LayoutConstraint.activateConstraints([
+    child.topAnchor.constraintEqualToAnchorConstant(content.topAnchor, 10),
+    child.leadingAnchor.constraintEqualToAnchorConstant(content.leadingAnchor, 20),
+    child.trailingAnchor.constraintEqualToAnchorConstant(content.trailingAnchor, -20),
+    child.heightAnchor.constraintEqualToConstant(50)
   ])
 
   return child
@@ -29,13 +28,13 @@ function pin(content) {
 test('waits for a frame to be displayed', async (t) => {
   const window = open(t, 300, 200)
 
-  const link = new DisplayLink(window)
+  const link = window.displayLinkWithTarget()
   t.teardown(() => link.invalidate())
 
   let ticks = 0
 
   link.on('tick', () => ticks++)
-  link.addToRunLoop(RunLoop.main, RunLoop.MODE.COMMON)
+  link.addToRunLoop(RunLoop.mainRunLoop, RunLoop.Mode.Common)
 
   await afterAnimationFrame()
 
@@ -76,13 +75,13 @@ test('follows a changed constant', async (t) => {
 
   const child = constrain(content)
 
-  const width = child.widthAnchor.equalToConstant(100)
+  const width = child.widthAnchor.constraintEqualToConstant(100)
 
-  LayoutConstraint.activate([
+  LayoutConstraint.activateConstraints([
     width,
-    child.heightAnchor.equalToConstant(50),
-    child.leadingAnchor.equalTo(content.leadingAnchor, 0),
-    child.bottomAnchor.equalTo(content.bottomAnchor, 0)
+    child.heightAnchor.constraintEqualToConstant(50),
+    child.leadingAnchor.constraintEqualToAnchor(content.leadingAnchor),
+    child.bottomAnchor.constraintEqualToAnchor(content.bottomAnchor)
   ])
 
   await afterAnimationFrame()
@@ -98,12 +97,12 @@ test('describes a constraint', (t) => {
   const a = new View()
   const b = new View()
 
-  const constraint = a.widthAnchor.equalToMultiple(b.widthAnchor, 0.5, 10)
+  const constraint = a.widthAnchor.constraintEqualToAnchorMultiplier(b.widthAnchor, 0.5, 10)
 
   t.equal(constraint.multiplier, 0.5, 'multiplier')
   t.equal(constraint.constant, 10, 'constant')
-  t.equal(constraint.relation, LayoutConstraint.LAYOUT_RELATION.EQUAL, 'relation')
-  t.equal(constraint.priority, LayoutConstraint.LAYOUT_PRIORITY.REQUIRED, 'priority')
+  t.equal(constraint.relation, LayoutConstraint.LayoutRelation.Equal, 'relation')
+  t.equal(constraint.priority, LayoutConstraint.LayoutPriority.Required, 'priority')
   t.equal(constraint.active, false, 'inactive')
 
   constraint.identifier = 'half'
@@ -111,13 +110,13 @@ test('describes a constraint', (t) => {
   t.equal(constraint.identifier, 'half', 'identifier')
 
   t.equal(
-    a.widthAnchor.greaterThanOrEqualToConstant(10).relation,
-    LayoutConstraint.LAYOUT_RELATION.GREATER_THAN_OR_EQUAL,
+    a.widthAnchor.constraintGreaterThanOrEqualToConstant(10).relation,
+    LayoutConstraint.LayoutRelation.GreaterThanOrEqual,
     'greater than or equal'
   )
   t.equal(
-    a.widthAnchor.lessThanOrEqualToConstant(10).relation,
-    LayoutConstraint.LAYOUT_RELATION.LESS_THAN_OR_EQUAL,
+    a.widthAnchor.constraintLessThanOrEqualToConstant(10).relation,
+    LayoutConstraint.LayoutRelation.LessThanOrEqual,
     'less than or equal'
   )
 })
@@ -128,14 +127,14 @@ test('activates and deactivates', async (t) => {
 
   const child = constrain(content)
 
-  const narrow = child.widthAnchor.equalToConstant(100)
-  const wide = child.widthAnchor.equalToConstant(200)
+  const narrow = child.widthAnchor.constraintEqualToConstant(100)
+  const wide = child.widthAnchor.constraintEqualToConstant(200)
 
-  LayoutConstraint.activate([
+  LayoutConstraint.activateConstraints([
     narrow,
-    child.heightAnchor.equalToConstant(50),
-    child.leadingAnchor.equalTo(content.leadingAnchor, 0),
-    child.bottomAnchor.equalTo(content.bottomAnchor, 0)
+    child.heightAnchor.constraintEqualToConstant(50),
+    child.leadingAnchor.constraintEqualToAnchor(content.leadingAnchor),
+    child.bottomAnchor.constraintEqualToAnchor(content.bottomAnchor)
   ])
 
   t.equal(narrow.active, true, 'activated')
@@ -144,7 +143,7 @@ test('activates and deactivates', async (t) => {
 
   t.equal(child.frame.width, 100, 'first width')
 
-  LayoutConstraint.deactivate([narrow])
+  LayoutConstraint.deactivateConstraints([narrow])
   wide.active = true
 
   t.equal(narrow.active, false, 'deactivated')
@@ -160,15 +159,15 @@ test('yields to a higher priority', async (t) => {
 
   const child = constrain(content)
 
-  const weak = child.widthAnchor.equalToConstant(250)
-  weak.priority = LayoutConstraint.LAYOUT_PRIORITY.DEFAULT_LOW
+  const weak = child.widthAnchor.constraintEqualToConstant(250)
+  weak.priority = LayoutConstraint.LayoutPriority.DefaultLow
 
-  LayoutConstraint.activate([
+  LayoutConstraint.activateConstraints([
     weak,
-    child.widthAnchor.lessThanOrEqualToConstant(120),
-    child.heightAnchor.equalToConstant(50),
-    child.leadingAnchor.equalTo(content.leadingAnchor, 0),
-    child.bottomAnchor.equalTo(content.bottomAnchor, 0)
+    child.widthAnchor.constraintLessThanOrEqualToConstant(120),
+    child.heightAnchor.constraintEqualToConstant(50),
+    child.leadingAnchor.constraintEqualToAnchor(content.leadingAnchor),
+    child.bottomAnchor.constraintEqualToAnchor(content.bottomAnchor)
   ])
 
   await afterAnimationFrame()
@@ -182,11 +181,11 @@ test('centers and scales relative to another view', async (t) => {
 
   const child = constrain(content)
 
-  LayoutConstraint.activate([
-    child.centerXAnchor.equalTo(content.centerXAnchor, 0),
-    child.centerYAnchor.equalTo(content.centerYAnchor, 0),
-    child.widthAnchor.equalToMultiple(content.widthAnchor, 0.5, 0),
-    child.heightAnchor.equalToMultiple(content.heightAnchor, 0.25, 10)
+  LayoutConstraint.activateConstraints([
+    child.centerXAnchor.constraintEqualToAnchor(content.centerXAnchor),
+    child.centerYAnchor.constraintEqualToAnchor(content.centerYAnchor),
+    child.widthAnchor.constraintEqualToAnchorMultiplier(content.widthAnchor, 0.5),
+    child.heightAnchor.constraintEqualToAnchorMultiplier(content.heightAnchor, 0.25, 10)
   ])
 
   await afterAnimationFrame()

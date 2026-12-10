@@ -1,16 +1,16 @@
-import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
-import EventEmitter from 'bare-events'
-import AppKitContentType = require('./content-type')
+import { Wrapper } from 'bare-foundation-registry'
+import AppKitPanel = require('./panel')
+import UniformTypeIdentifiersType = require('bare-uniform-type-identifiers/type')
 import AppKitView = require('./view')
 
-/** A save panel, as an `NSSavePanel`. */
-interface AppKitSavePanel<M extends Record<keyof M, unknown[]> = {}> extends EventEmitter<M> {
-  readonly url: string | null
+/** A save panel, as an `NSSavePanel`. It reports no window events. */
+interface AppKitSavePanel<M extends Record<keyof M, unknown[]> = {}> extends AppKitPanel<M> {
+  readonly URL: URL | null
 
-  get directoryURL(): string | null
-  set directoryURL(value: string)
+  get directoryURL(): URL | null
+  set directoryURL(value: URL | string | null)
 
-  nameFieldStringValue: string | null
+  nameFieldStringValue: string
 
   nameFieldLabel: string | null
 
@@ -31,10 +31,9 @@ interface AppKitSavePanel<M extends Record<keyof M, unknown[]> = {}> extends Eve
   treatsFilePackagesAsDirectories: boolean
 
   get accessoryView(): AppKitView | null
-  set accessoryView(value: Wrapper)
+  set accessoryView(value: Wrapper | null)
 
-  get allowedContentTypes(): AppKitContentType[]
-  set allowedContentTypes(value: AppKitContentType[])
+  allowedContentTypes: UniformTypeIdentifiersType[]
 
   runModal(): number
 
@@ -43,19 +42,13 @@ interface AppKitSavePanel<M extends Record<keyof M, unknown[]> = {}> extends Eve
   cancel(): this
 
   validateVisibleColumns(): this
-
-  readonly [tag]: number
-
-  readonly [handle]: Handle
 }
 
 declare class AppKitSavePanel<M extends Record<keyof M, unknown[]> = {}> {
+  /** `init`. */
   constructor()
 
-  static readonly MODAL_RESPONSE: {
-    readonly OK: number
-    readonly CANCEL: number
-  }
+  static savePanel(): AppKitSavePanel
 }
 
 export = AppKitSavePanel

@@ -16,7 +16,6 @@ enum {
   bare_app_kit_text_view_event_will_draw = 1 << 6,
 };
 
-
 @interface BareTextView : NSTextView <NSTextViewDelegate, BareEventTarget> {
 @public
   js_env_t *env;
@@ -70,11 +69,9 @@ enum {
 }
 
 - (BOOL)textView:(NSTextView *)view shouldChangeTextInRange:(NSRange)range replacementString:(NSString *)string {
-  if (mask & bare_app_kit_text_view_event_should_change_text) {
-    bare_app_kit__emit_replacement(env, ctx, "_onshouldchangetext", (int32_t) range.location, (int32_t) range.length, string);
-  }
+  if ((mask & bare_app_kit_text_view_event_should_change_text) == 0) return YES;
 
-  return YES;
+  return bare_app_kit__answer_replacement(env, ctx, "_shouldchangetext", (int32_t) range.location, (int32_t) range.length, string);
 }
 
 - (BOOL)becomeFirstResponder {
@@ -95,36 +92,40 @@ static js_value_t *
 bare_app_kit_text_view_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 5;
-  js_value_t *argv[5];
+  size_t argc = 6;
+  js_value_t *argv[6];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 5);
+  assert(argc == 5 || argc == 6);
 
   double x;
-  err = js_get_value_double(env, argv[0], &x);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[0], "x", &x)) return NULL;
 
   double y;
-  err = js_get_value_double(env, argv[1], &y);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[1], "y", &y)) return NULL;
 
   double width;
-  err = js_get_value_double(env, argv[2], &width);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[2], "width", &width)) return NULL;
 
   double height;
-  err = js_get_value_double(env, argv[3], &height);
-  assert(err == 0);
+  if (!bare_app_kit__read_double(env, argv[3], "height", &height)) return NULL;
 
   js_value_t *result;
 
   @autoreleasepool {
-    BareTextView *handle = [[[BareTextView alloc]
-      initWithFrame:NSMakeRect(x, y, width, height)] autorelease];
+    BareTextView *handle;
+
+    if (argc == 5) {
+      handle = [[[BareTextView alloc] initWithFrame:NSMakeRect(x, y, width, height)] autorelease];
+    } else {
+      id text_container;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[5], "textContainer", [NSTextContainer class], &text_container)) return NULL;
+
+      handle = [[[BareTextView alloc] initWithFrame:NSMakeRect(x, y, width, height) textContainer:text_container] autorelease];
+    }
 
     result = bare_foundation_bridge(env, registry, handle);
 
@@ -140,7 +141,6 @@ bare_app_kit_text_view_init(js_env_t *env, js_callback_info_t *info) {
 
   return result;
 }
-
 
 static js_value_t *
 bare_app_kit_text_view_text_container_inset(js_env_t *env, js_callback_info_t *info) {
@@ -167,12 +167,10 @@ bare_app_kit_text_view_text_container_inset(js_env_t *env, js_callback_info_t *i
       result = bare_app_kit__from_size(env, text_view.textContainerInset);
     } else {
       double width;
-      err = js_get_value_double(env, argv[1], &width);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[1], "width", &width)) return NULL;
 
       double height;
-      err = js_get_value_double(env, argv[2], &height);
-      assert(err == 0);
+      if (!bare_app_kit__read_double(env, argv[2], "height", &height)) return NULL;
 
       text_view.textContainerInset = NSMakeSize(width, height);
     }
@@ -292,7 +290,10 @@ bare_app_kit_text_view_insertion_point_color(js_env_t *env, js_callback_info_t *
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, text_view.insertionPointColor);
     } else {
-      text_view.insertionPointColor = bare_foundation_to_object(env, registry, argv[1]);
+      id insertion_point_color;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "insertionPointColor", [NSColor class], &insertion_point_color)) return NULL;
+
+      text_view.insertionPointColor = insertion_point_color;
     }
   }
 
@@ -1221,27 +1222,61 @@ static js_value_t *
 bare_app_kit_text_view_insert_text(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 4;
+  js_value_t *argv[4];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 2);
+  assert(argc == 4);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  NSString *string = bare_app_kit__to_string(env, argv[1]);
+  NSString *string;
+  if (!bare_app_kit__read_string(env, argv[1], "string", &string)) return NULL;
+
+  int32_t location;
+  if (!bare_app_kit__read_int32(env, argv[2], "location", &location)) return NULL;
+
+  int32_t length;
+  if (!bare_app_kit__read_int32(env, argv[3], "length", &length)) return NULL;
 
   @autoreleasepool {
     NSTextView *text_view = (__bridge NSTextView *) handle;
 
-    [text_view insertText:string replacementRange:text_view.selectedRange];
+    [text_view insertText:string replacementRange:NSMakeRange(location < 0 ? NSNotFound : location, length)];
   }
 
   return NULL;
+}
+
+static js_value_t *
+bare_app_kit_text_view_text_storage(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_foundation_registry_t *registry;
+  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  void *handle;
+  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
+
+  js_value_t *result;
+
+  @autoreleasepool {
+    NSTextView *text_view = (__bridge NSTextView *) handle;
+
+    result = bare_foundation_bridge(env, registry, text_view.textStorage);
+  }
+
+  return result;
 }
 
 static js_value_t *
@@ -1401,34 +1436,7 @@ bare_app_kit_text_view_check_text_in_document(js_env_t *env, js_callback_info_t 
 }
 
 static js_value_t *
-bare_app_kit_text_view_attributed_string(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    NSTextView *text_view = (__bridge NSTextView *) handle;
-
-    result = bare_foundation_bridge(env, registry, [[[NSMutableAttributedString alloc] initWithAttributedString:[text_view attributedString]] autorelease]);
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_app_kit_text_view_set_attributed_string(js_env_t *env, js_callback_info_t *info) {
+bare_app_kit_text_view_text_container(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 2;
@@ -1438,44 +1446,24 @@ bare_app_kit_text_view_set_attributed_string(js_env_t *env, js_callback_info_t *
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 2);
+  assert(argc == 1 || argc == 2);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
-  id string = bare_foundation_to_object(env, registry, argv[1]);
+  js_value_t *result = NULL;
 
   @autoreleasepool {
     NSTextView *text_view = (__bridge NSTextView *) handle;
 
-    [[text_view textStorage] setAttributedString:string];
-  }
+    if (argc == 1) {
+      result = bare_foundation_bridge(env, registry, text_view.textContainer);
+    } else {
+      id text_container;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "textContainer", [NSTextContainer class], &text_container)) return NULL;
 
-  return NULL;
-}
-
-static js_value_t *
-bare_app_kit_text_view_text_container(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  bare_foundation_registry_t *registry;
-  err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  void *handle;
-  if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
-
-  js_value_t *result;
-
-  @autoreleasepool {
-    NSTextView *text_view = (__bridge NSTextView *) handle;
-
-    result = bare_foundation_bridge(env, registry, text_view.textContainer);
+      text_view.textContainer = text_container;
+    }
   }
 
   return result;

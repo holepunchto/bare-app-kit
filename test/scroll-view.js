@@ -1,12 +1,12 @@
 const { test } = require('bare-tap')
-const { ScrollView, View } = require('..')
+const { ClipView, ScrollView, View } = require('..')
 const { open } = require('./helpers')
 
 function scroll(t) {
   const window = open(t, 200, 100)
 
-  const scrollView = new ScrollView({ width: 200, height: 100 })
-  const document = new View({ width: 200, height: 1000 })
+  const scrollView = new ScrollView(0, 0, 200, 100)
+  const document = new View(0, 0, 200, 1000)
 
   scrollView.documentView = document
   window.contentView = scrollView
@@ -24,8 +24,13 @@ test('holds a document view', (t) => {
 })
 
 test('scrolls the clip view', (t) => {
-  const { scrollView } = scroll(t)
-  const clipView = scrollView.contentView
+  const { scrollView, document } = scroll(t)
+
+  // AppKit's own clip view cannot report its bounds changing.
+  const clipView = new ClipView()
+
+  scrollView.contentView = clipView
+  scrollView.documentView = document
 
   let changes = 0
 
@@ -41,7 +46,7 @@ test('scrolls the clip view', (t) => {
 test('scrolls a point into view', (t) => {
   const { scrollView, document } = scroll(t)
 
-  document.scrollPointToVisible(0, 600)
+  document.scrollPoint(0, 600)
 
   t.equal(scrollView.contentView.bounds.y, 600, 'clip view')
   t.equal(document.visibleRect.y, 600, 'visible rect')

@@ -1,18 +1,17 @@
 import { tag, handle, Handle, Wrapper } from 'bare-foundation-registry'
-import EventEmitter from 'bare-events'
-import AppKitAttributedString = require('./attributed-string')
+import FoundationAttributedString = require('bare-foundation/attributed-string')
 import AppKitImage = require('./image')
 
 /** A path control item, as an `NSPathControlItem`. */
-interface AppKitPathControlItem extends EventEmitter<{}> {
-  title: string | null
+interface AppKitPathControlItem {
+  title: string
 
   get image(): AppKitImage | null
-  set image(value: Wrapper)
+  set image(value: Wrapper | null)
 
-  readonly url: string | null
+  readonly URL: URL | null
 
-  get attributedTitle(): AppKitAttributedString | null
+  get attributedTitle(): FoundationAttributedString
   set attributedTitle(value: Wrapper)
 
   readonly [tag]: number

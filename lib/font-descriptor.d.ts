@@ -2,12 +2,12 @@ import { tag, handle, Handle } from 'bare-foundation-registry'
 
 /** A font descriptor, as an `NSFontDescriptor`. */
 interface AppKitFontDescriptor {
-  /** `SYMBOLIC_TRAITS` flags combined with `|`. */
+  /** `SymbolicTraits` flags combined with `|`. */
   readonly symbolicTraits: number
 
-  withSymbolicTraits(traits: number): AppKitFontDescriptor | null
+  fontDescriptorWithSymbolicTraits(traits: number): AppKitFontDescriptor | null
 
-  withFamily(family: string | null): AppKitFontDescriptor | null
+  fontDescriptorWithFamily(family: string): AppKitFontDescriptor | null
 
   readonly [tag]: number
 
@@ -17,12 +17,12 @@ interface AppKitFontDescriptor {
 declare class AppKitFontDescriptor {
   protected constructor()
 
-  static readonly SYMBOLIC_TRAITS: {
-    readonly ITALIC: number
-    readonly BOLD: number
-    readonly EXPANDED: number
-    readonly CONDENSED: number
-    readonly MONO_SPACE: number
+  static readonly SymbolicTraits: {
+    readonly Italic: number
+    readonly Bold: number
+    readonly Expanded: number
+    readonly Condensed: number
+    readonly MonoSpace: number
   }
 }
 

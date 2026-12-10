@@ -10,7 +10,6 @@ enum {
   bare_app_kit_toolbar_item_event_click = 1 << 0,
 };
 
-
 @interface BareToolbarItem : NSToolbarItem <BareEventTarget> {
 @public
   js_env_t *env;
@@ -63,7 +62,8 @@ bare_app_kit_toolbar_item_init(js_env_t *env, js_callback_info_t *info) {
   js_value_t *result;
 
   @autoreleasepool {
-    NSString *identifier = bare_app_kit__to_string(env, argv[0]);
+    NSString *identifier;
+    if (!bare_app_kit__read_string(env, argv[0], "identifier", &identifier)) return NULL;
 
     BareToolbarItem *handle = [[[BareToolbarItem alloc] initWithItemIdentifier:identifier] autorelease];
 
@@ -134,7 +134,10 @@ bare_app_kit_toolbar_item_label(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, toolbar_item.label);
     } else {
-      toolbar_item.label = bare_app_kit__to_string(env, argv[1]);
+      NSString *label;
+      if (!bare_app_kit__read_string(env, argv[1], "label", &label)) return NULL;
+
+      toolbar_item.label = label;
     }
   }
 
@@ -165,7 +168,10 @@ bare_app_kit_toolbar_item_palette_label(js_env_t *env, js_callback_info_t *info)
     if (argc == 1) {
       result = bare_app_kit__from_string(env, toolbar_item.paletteLabel);
     } else {
-      toolbar_item.paletteLabel = bare_app_kit__to_string(env, argv[1]);
+      NSString *palette_label;
+      if (!bare_app_kit__read_string(env, argv[1], "paletteLabel", &palette_label)) return NULL;
+
+      toolbar_item.paletteLabel = palette_label;
     }
   }
 
@@ -196,7 +202,10 @@ bare_app_kit_toolbar_item_tool_tip(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, toolbar_item.toolTip);
     } else {
-      toolbar_item.toolTip = bare_app_kit__to_string(env, argv[1]);
+      NSString *tool_tip;
+      if (!bare_app_kit__read_nullable_string(env, argv[1], "toolTip", &tool_tip)) return NULL;
+
+      toolbar_item.toolTip = tool_tip;
     }
   }
 
@@ -227,7 +236,10 @@ bare_app_kit_toolbar_item_title(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_app_kit__from_string(env, toolbar_item.title);
     } else {
-      toolbar_item.title = bare_app_kit__to_string(env, argv[1]);
+      NSString *title;
+      if (!bare_app_kit__read_string(env, argv[1], "title", &title)) return NULL;
+
+      toolbar_item.title = title;
     }
   }
 
@@ -610,7 +622,10 @@ bare_app_kit_toolbar_item_image(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, toolbar_item.image);
     } else {
-      toolbar_item.image = bare_foundation_to_object(env, registry, argv[1]);
+      id image;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "image", [NSImage class], &image)) return NULL;
+
+      toolbar_item.image = image;
     }
   }
 
@@ -641,7 +656,10 @@ bare_app_kit_toolbar_item_view(js_env_t *env, js_callback_info_t *info) {
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, toolbar_item.view);
     } else {
-      toolbar_item.view = bare_foundation_to_object(env, registry, argv[1]);
+      id view;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "view", [NSView class], &view)) return NULL;
+
+      toolbar_item.view = view;
     }
   }
 
@@ -672,7 +690,10 @@ bare_app_kit_toolbar_item_menu_form_representation(js_env_t *env, js_callback_in
     if (argc == 1) {
       result = bare_foundation_bridge(env, registry, toolbar_item.menuFormRepresentation);
     } else {
-      toolbar_item.menuFormRepresentation = bare_foundation_to_object(env, registry, argv[1]);
+      id menu_form_representation;
+      if (!bare_app_kit__read_nullable_object(env, registry, argv[1], "menuFormRepresentation", [NSMenuItem class], &menu_form_representation)) return NULL;
+
+      toolbar_item.menuFormRepresentation = menu_form_representation;
     }
   }
 

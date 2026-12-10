@@ -1,32 +1,40 @@
+import UniformTypeIdentifiersType = require('bare-uniform-type-identifiers/type')
 import AppKitImage = require('./image')
+import AppKitRunningApplication = require('./running-application')
+import AppKitWorkspaceOpenConfiguration = require('./workspace-open-configuration')
 
-/** Opens files, URLs and applications, as the shared `NSWorkspace`. It already exists, so it is not constructed. */
+/** Opens files, URLs and applications, as an `NSWorkspace`. */
 interface AppKitWorkspace {
-  openURL(url: string | null): boolean
+  openURL(url: URL | string): boolean
 
-  openFile(path: string): boolean
+  activateFileViewerSelectingURLs(urls: (URL | string)[]): this
 
-  selectFile(path: string): this
+  iconForFile(path: string): AppKitImage
 
-  iconForFile(path: string | null): AppKitImage | null
+  iconForContentType(contentType: UniformTypeIdentifiersType): AppKitImage
 
-  urlForApplication(identifier: string | null): string | null
+  URLForApplicationWithBundleIdentifier(bundleIdentifier: string): URL | null
 
-  iconForContentType(identifier: string | null): AppKitImage | null
+  URLForApplicationToOpenURL(url: URL | string): URL | null
 
-  isFilePackage(path: string | null): boolean
+  isFilePackageAtPath(path: string): boolean
 
-  openApplication(path: string): this
+  /**
+   * Resolves with the application once it is open, or rejects with the `NSError` as an `Error` with
+   * its `code` and `domain`.
+   */
+  openApplicationAtURL(
+    url: URL | string,
+    configuration: AppKitWorkspaceOpenConfiguration
+  ): Promise<AppKitRunningApplication>
 
   hideOtherApplications(): this
-
-  urlForApplicationToOpenFile(path: string): string | null
 }
 
 declare class AppKitWorkspace {
-  protected constructor()
+  private constructor()
+
+  static readonly sharedWorkspace: AppKitWorkspace
 }
 
-declare const workspace: AppKitWorkspace
-
-export = workspace
+export = AppKitWorkspace

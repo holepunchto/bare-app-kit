@@ -8,20 +8,21 @@
 #import "lib/alert.h"
 #import "lib/appearance.h"
 #import "lib/application.h"
-#import "lib/attributed-string.h"
 #import "lib/bezier-path.h"
 #import "lib/box.h"
 #import "lib/button.h"
+#import "lib/cell.h"
 #import "lib/clip-view.h"
 #import "lib/collection-view-flow-layout.h"
 #import "lib/collection-view-item.h"
+#import "lib/collection-view-layout.h"
 #import "lib/collection-view.h"
 #import "lib/color-panel.h"
+#import "lib/color-space.h"
 #import "lib/color-well.h"
 #import "lib/color.h"
 #import "lib/combo-box.h"
 #import "lib/combo-button.h"
-#import "lib/content-type.h"
 #import "lib/control.h"
 #import "lib/cursor.h"
 #import "lib/date-picker.h"
@@ -39,6 +40,7 @@
 #import "lib/image.h"
 #import "lib/layout-anchor.h"
 #import "lib/layout-constraint.h"
+#import "lib/layout-dimension.h"
 #import "lib/level-indicator.h"
 #import "lib/menu-item.h"
 #import "lib/menu.h"
@@ -51,15 +53,18 @@
 #import "lib/path-control.h"
 #import "lib/pop-up-button.h"
 #import "lib/progress-indicator.h"
+#import "lib/running-application.h"
 #import "lib/save-panel.h"
 #import "lib/screen.h"
 #import "lib/scroll-view.h"
+#import "lib/scroller.h"
 #import "lib/search-field.h"
 #import "lib/secure-text-field.h"
 #import "lib/segmented-control.h"
 #import "lib/slider.h"
 #import "lib/split-view.h"
 #import "lib/stack-view.h"
+#import "lib/status-bar.h"
 #import "lib/status-item.h"
 #import "lib/stepper.h"
 #import "lib/switch.h"
@@ -68,22 +73,20 @@
 #import "lib/table-column.h"
 #import "lib/table-header-view.h"
 #import "lib/table-view.h"
-#import "lib/text-field.h"
-#import "lib/cell.h"
 #import "lib/text-container.h"
+#import "lib/text-field.h"
 #import "lib/text-view.h"
-#import "lib/text-measurer.h"
 #import "lib/text.h"
 #import "lib/token-field.h"
-#import "lib/toolbar-item.h"
 #import "lib/toolbar-item-group.h"
+#import "lib/toolbar-item.h"
 #import "lib/toolbar.h"
-#import "lib/tracking-separator-toolbar-item.h"
 #import "lib/tracking-area.h"
-#import "lib/undo-manager.h"
+#import "lib/tracking-separator-toolbar-item.h"
 #import "lib/view.h"
 #import "lib/visual-effect-view.h"
 #import "lib/window.h"
+#import "lib/workspace-open-configuration.h"
 #import "lib/workspace.h"
 
 static js_value_t *
@@ -119,33 +122,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "alertAlertStyle",
     bare_app_kit_alert_alert_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_alert_alert_style_typed
   )
   T(
     "alertShowsHelp",
     bare_app_kit_alert_shows_help,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_alert_shows_help_typed
   )
   T(
     "alertShowsSuppressionButton",
     bare_app_kit_alert_shows_suppression_button,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_alert_shows_suppression_button_typed
   )
@@ -157,19 +160,25 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("alertButtons", bare_app_kit_alert_buttons)
   V("alertAddButtonWithTitle", bare_app_kit_alert_add_button_with_title)
   V("alertRunModal", bare_app_kit_alert_run_modal)
-  V("alertBeginSheetModal", bare_app_kit_alert_begin_sheet_modal)
+  V("alertBeginSheetModalForWindow", bare_app_kit_alert_begin_sheet_modal_for_window)
 
   V("appearanceName", bare_app_kit_appearance_name)
   V("appearanceNamed", bare_app_kit_appearance_named)
   V("appearanceCurrent", bare_app_kit_appearance_current)
   V("appearanceBestMatch", bare_app_kit_appearance_best_match)
 
+  V("applicationShouldTerminate", bare_app_kit_application_should_terminate)
   V(
     "applicationShouldTerminateAfterLastWindowClosed",
     bare_app_kit_application_should_terminate_after_last_window_closed
   )
+  V(
+    "applicationReplyToApplicationShouldTerminate",
+    bare_app_kit_application_reply_to_application_should_terminate
+  )
   V("applicationMainMenu", bare_app_kit_application_main_menu)
   V("applicationActivate", bare_app_kit_application_activate)
+  V("applicationActivateIgnoringOtherApps", bare_app_kit_application_activate_ignoring_other_apps)
   V("applicationActivationPolicy", bare_app_kit_application_activation_policy)
   V("applicationPresentationOptions", bare_app_kit_application_presentation_options)
   V("applicationApplicationIconImage", bare_app_kit_application_application_icon_image)
@@ -190,90 +199,77 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("applicationArrangeInFront", bare_app_kit_application_arrange_in_front)
   V("applicationRequestUserAttention", bare_app_kit_application_request_user_attention)
   V("applicationCancelUserAttentionRequest", bare_app_kit_application_cancel_user_attention_request)
-  V("applicationNumberOfWindows", bare_app_kit_application_number_of_windows)
-  V("applicationWindowAt", bare_app_kit_application_window_at)
+  V("applicationWindows", bare_app_kit_application_windows)
   V("applicationPostEvent", bare_app_kit_application_post_event)
   V("applicationNextEventMatchingMask", bare_app_kit_application_next_event_matching_mask)
   V("applicationSetActivationPolicy", bare_app_kit_application_set_activation_policy)
 
-  V("attributedStringInit", bare_app_kit_attributed_string_init)
-  V("attributedStringString", bare_app_kit_attributed_string_string)
-  V("attributedStringLength", bare_app_kit_attributed_string_length)
-  V("attributedStringAttributesAt", bare_app_kit_attributed_string_attributes_at)
-  V("attributedStringSetAttributes", bare_app_kit_attributed_string_set_attributes)
-  V("attributedStringAddAttributes", bare_app_kit_attributed_string_add_attributes)
-  V("attributedStringRemoveAttributes", bare_app_kit_attributed_string_remove_attributes)
-  V("attributedStringAppend", bare_app_kit_attributed_string_append)
-  V("attributedStringAppendString", bare_app_kit_attributed_string_append_string)
-  V("attributedStringReplaceCharacters", bare_app_kit_attributed_string_replace_characters)
-  V("attributedStringSubstring", bare_app_kit_attributed_string_substring)
-  V("attributedStringBoundingRect", bare_app_kit_attributed_string_bounding_rect)
-  V("attributedStringMeasure", bare_app_kit_attributed_string_measure)
 
   V("bezierPathInit", bare_app_kit_bezier_path_init)
+  V("bezierPathCGPath", bare_app_kit_bezier_path_cg_path)
   T(
     "bezierPathLineWidth",
     bare_app_kit_bezier_path_line_width,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_bezier_path_line_width_typed
   )
   T(
     "bezierPathLineCapStyle",
     bare_app_kit_bezier_path_line_cap_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_bezier_path_line_cap_style_typed
   )
   T(
     "bezierPathLineJoinStyle",
     bare_app_kit_bezier_path_line_join_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_bezier_path_line_join_style_typed
   )
   T(
     "bezierPathWindingRule",
     bare_app_kit_bezier_path_winding_rule,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_bezier_path_winding_rule_typed
   )
   T(
     "bezierPathMiterLimit",
     bare_app_kit_bezier_path_miter_limit,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_bezier_path_miter_limit_typed
   )
   T(
     "bezierPathFlatness",
     bare_app_kit_bezier_path_flatness,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_bezier_path_flatness_typed
   )
@@ -301,33 +297,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "bezierPathBoundsInto",
     bare_app_kit_bezier_path_bounds_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_bezier_path_bounds_into_typed
   )
   T(
     "bezierPathControlPointBoundsInto",
     bare_app_kit_bezier_path_control_point_bounds_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_bezier_path_control_point_bounds_into_typed
   )
   T(
     "bezierPathCurrentPointInto",
     bare_app_kit_bezier_path_current_point_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_bezier_path_current_point_into_typed
   )
@@ -337,66 +333,66 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "boxTitlePosition",
     bare_app_kit_box_title_position,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_box_title_position_typed
   )
   T(
     "boxType",
     bare_app_kit_box_type,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_box_type_typed
   )
   T(
     "boxBorderWidth",
     bare_app_kit_box_border_width,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_box_border_width_typed
   )
   T(
     "boxCornerRadius",
     bare_app_kit_box_corner_radius,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_box_corner_radius_typed
   )
   T(
     "boxTransparent",
     bare_app_kit_box_transparent,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_box_transparent_typed
   )
   T(
     "boxContentViewMargins",
     bare_app_kit_box_content_view_margins,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_box_content_view_margins_typed
   )
@@ -409,11 +405,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "boxContentViewMarginsInto",
     bare_app_kit_box_content_view_margins_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_box_content_view_margins_into_typed
   )
@@ -442,22 +438,22 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "buttonImagePosition",
     bare_app_kit_button_image_position,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_button_image_position_typed
   )
   T(
     "buttonImageScaling",
     bare_app_kit_button_image_scaling,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_button_image_scaling_typed
   )
@@ -478,174 +474,175 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("collectionViewSelectionIndexPaths", bare_app_kit_collection_view_selection_index_paths)
   V("collectionViewReloadData", bare_app_kit_collection_view_reload_data)
   V("collectionViewDeselectAll", bare_app_kit_collection_view_deselect_all)
-  V("collectionViewSelectItem", bare_app_kit_collection_view_select_item)
-  V("collectionViewScrollToItem", bare_app_kit_collection_view_scroll_to_item)
-  V("collectionViewItemAt", bare_app_kit_collection_view_item_at)
+  V("collectionViewSelectItemsAtIndexPaths", bare_app_kit_collection_view_select_items_at_index_paths)
+  V("collectionViewScrollToItemsAtIndexPaths", bare_app_kit_collection_view_scroll_to_items_at_index_paths)
+  V("collectionViewItemAtIndexPath", bare_app_kit_collection_view_item_at_index_path)
   V("collectionViewNumberOfItemsInSection", bare_app_kit_collection_view_number_of_items_in_section)
 
+  V("collectionViewLayoutInvalidateLayout", bare_app_kit_collection_view_layout_invalidate_layout)
   V("collectionViewFlowLayoutInit", bare_app_kit_collection_view_flow_layout_init)
   T(
     "collectionViewFlowLayoutItemSize",
     bare_app_kit_collection_view_flow_layout_item_size,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_collection_view_flow_layout_item_size_typed
   )
   T(
     "collectionViewFlowLayoutEstimatedItemSize",
     bare_app_kit_collection_view_flow_layout_estimated_item_size,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_collection_view_flow_layout_estimated_item_size_typed
   )
   T(
     "collectionViewFlowLayoutMinimumLineSpacing",
     bare_app_kit_collection_view_flow_layout_minimum_line_spacing,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_collection_view_flow_layout_minimum_line_spacing_typed
   )
   T(
     "collectionViewFlowLayoutMinimumInteritemSpacing",
     bare_app_kit_collection_view_flow_layout_minimum_interitem_spacing,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_collection_view_flow_layout_minimum_interitem_spacing_typed
   )
   T(
     "collectionViewFlowLayoutSectionInset",
     bare_app_kit_collection_view_flow_layout_section_inset,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 6,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
     }),
     bare_app_kit_collection_view_flow_layout_section_inset_typed
   )
   T(
     "collectionViewFlowLayoutScrollDirection",
     bare_app_kit_collection_view_flow_layout_scroll_direction,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_collection_view_flow_layout_scroll_direction_typed
   )
   T(
     "collectionViewFlowLayoutHeaderReferenceSize",
     bare_app_kit_collection_view_flow_layout_header_reference_size,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_collection_view_flow_layout_header_reference_size_typed
   )
   T(
     "collectionViewFlowLayoutFooterReferenceSize",
     bare_app_kit_collection_view_flow_layout_footer_reference_size,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_collection_view_flow_layout_footer_reference_size_typed
   )
   T(
     "collectionViewFlowLayoutSectionHeadersPinToVisibleBounds",
     bare_app_kit_collection_view_flow_layout_section_headers_pin_to_visible_bounds,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_collection_view_flow_layout_section_headers_pin_to_visible_bounds_typed
   )
   T(
     "collectionViewFlowLayoutSectionFootersPinToVisibleBounds",
     bare_app_kit_collection_view_flow_layout_section_footers_pin_to_visible_bounds,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_collection_view_flow_layout_section_footers_pin_to_visible_bounds_typed
   )
   T(
     "collectionViewFlowLayoutItemSizeInto",
     bare_app_kit_collection_view_flow_layout_item_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_collection_view_flow_layout_item_size_into_typed
   )
   T(
     "collectionViewFlowLayoutEstimatedItemSizeInto",
     bare_app_kit_collection_view_flow_layout_estimated_item_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_collection_view_flow_layout_estimated_item_size_into_typed
   )
   T(
     "collectionViewFlowLayoutSectionInsetInto",
     bare_app_kit_collection_view_flow_layout_section_inset_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_collection_view_flow_layout_section_inset_into_typed
   )
   T(
     "collectionViewFlowLayoutHeaderReferenceSizeInto",
     bare_app_kit_collection_view_flow_layout_header_reference_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_collection_view_flow_layout_header_reference_size_into_typed
   )
   T(
     "collectionViewFlowLayoutFooterReferenceSizeInto",
     bare_app_kit_collection_view_flow_layout_footer_reference_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_collection_view_flow_layout_footer_reference_size_into_typed
   )
@@ -655,22 +652,22 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "collectionViewItemSelected",
     bare_app_kit_collection_view_item_selected,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_collection_view_item_selected_typed
   )
   T(
     "collectionViewItemHighlightState",
     bare_app_kit_collection_view_item_highlight_state,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_collection_view_item_highlight_state_typed
   )
@@ -681,13 +678,21 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("colorRGB", bare_app_kit_color_rgb)
   V("colorHSB", bare_app_kit_color_hsb)
   V("colorWhite", bare_app_kit_color_white)
-  V("colorComponents", bare_app_kit_color_components)
+  V("colorRedComponent", bare_app_kit_color_red_component)
+  V("colorGreenComponent", bare_app_kit_color_green_component)
+  V("colorBlueComponent", bare_app_kit_color_blue_component)
+  V("colorUsingColorSpace", bare_app_kit_color_using_color_space)
+  V("colorSpaceNamed", bare_app_kit_color_space_named)
+  V("colorSpaceLocalizedName", bare_app_kit_color_space_localized_name)
+  V("colorSpaceNumberOfColorComponents", bare_app_kit_color_space_number_of_color_components)
   V("colorAlphaComponent", bare_app_kit_color_alpha_component)
   V("colorWithAlphaComponent", bare_app_kit_color_with_alpha_component)
   V("colorBlendedColor", bare_app_kit_color_blended_color)
   V("colorType", bare_app_kit_color_type)
   V("colorNumberOfComponents", bare_app_kit_color_number_of_components)
   V("colorWithPatternImage", bare_app_kit_color_with_pattern_image)
+  V("colorCGColor", bare_app_kit_color_cg_color)
+  V("colorWithCGColor", bare_app_kit_color_with_cg_color)
   V("colorHighlight", bare_app_kit_color_highlight)
   V("colorShadow", bare_app_kit_color_shadow)
   V("colorWithSystemEffect", bare_app_kit_color_with_system_effect)
@@ -697,33 +702,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "colorPanelMode",
     bare_app_kit_color_panel_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_color_panel_mode_typed
   )
   T(
     "colorPanelShowsAlpha",
     bare_app_kit_color_panel_shows_alpha,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_color_panel_shows_alpha_typed
   )
   T(
     "colorPanelContinuous",
     bare_app_kit_color_panel_continuous,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_color_panel_continuous_typed
   )
@@ -734,11 +739,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "colorWellBordered",
     bare_app_kit_color_well_bordered,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_color_well_bordered_typed
   )
@@ -746,11 +751,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "colorWellColorWellStyle",
     bare_app_kit_color_well_color_well_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_color_well_color_well_style_typed
   )
@@ -791,39 +796,26 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "comboButtonImageScaling",
     bare_app_kit_combo_button_image_scaling,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_combo_button_image_scaling_typed
   )
   T(
     "comboButtonStyle",
     bare_app_kit_combo_button_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_combo_button_style_typed
   )
   V("comboButtonMenu", bare_app_kit_combo_button_menu)
-
-  V("contentTypeSystem", bare_app_kit_content_type_system)
-  V("contentTypeIdentifier", bare_app_kit_content_type_identifier)
-  V("contentTypePreferredFilenameExtension", bare_app_kit_content_type_preferred_filename_extension)
-  V("contentTypePreferredMIMEType", bare_app_kit_content_type_preferred_mime_type)
-  V("contentTypeLocalizedDescription", bare_app_kit_content_type_localized_description)
-  V("contentTypeDynamic", bare_app_kit_content_type_dynamic)
-  V("contentTypeDeclared", bare_app_kit_content_type_declared)
-  V("contentTypePublicType", bare_app_kit_content_type_public_type)
-  V("contentTypeWithIdentifier", bare_app_kit_content_type_with_identifier)
-  V("contentTypeWithFilenameExtension", bare_app_kit_content_type_with_filename_extension)
-  V("contentTypeWithMIMEType", bare_app_kit_content_type_with_mime_type)
-  V("contentTypeConformsTo", bare_app_kit_content_type_conforms_to)
 
   V("controlCurrentEditor", bare_app_kit_control_current_editor)
   V("controlEnabled", bare_app_kit_control_enabled)
@@ -845,33 +837,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "controlAlignment",
     bare_app_kit_control_alignment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_control_alignment_typed
   )
   T(
     "controlLineBreakMode",
     bare_app_kit_control_line_break_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_control_line_break_mode_typed
   )
   T(
     "controlUsesSingleLineMode",
     bare_app_kit_control_uses_single_line_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_control_uses_single_line_mode_typed
   )
@@ -892,77 +884,77 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "datePickerTimeInterval",
     bare_app_kit_date_picker_time_interval,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_date_picker_time_interval_typed
   )
   T(
     "datePickerDatePickerStyle",
     bare_app_kit_date_picker_date_picker_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_date_picker_date_picker_style_typed
   )
   T(
     "datePickerDatePickerMode",
     bare_app_kit_date_picker_date_picker_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_date_picker_date_picker_mode_typed
   )
   T(
     "datePickerDatePickerElements",
     bare_app_kit_date_picker_date_picker_elements,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_date_picker_date_picker_elements_typed
   )
   T(
     "datePickerDrawsBackground",
     bare_app_kit_date_picker_draws_background,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_date_picker_draws_background_typed
   )
   T(
     "datePickerBordered",
     bare_app_kit_date_picker_bordered,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_date_picker_bordered_typed
   )
   T(
     "datePickerBezeled",
     bare_app_kit_date_picker_bezeled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_date_picker_bezeled_typed
   )
@@ -982,6 +974,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("eventScrollingDeltaY", bare_app_kit_event_scrolling_delta_y)
   V("eventMagnification", bare_app_kit_event_magnification)
   V("eventCharacters", bare_app_kit_event_characters)
+  V("eventTrackingArea", bare_app_kit_event_tracking_area)
   V("eventCharactersIgnoringModifiers", bare_app_kit_event_characters_ignoring_modifiers)
   V("eventKeyCode", bare_app_kit_event_key_code)
   V("eventRepeat", bare_app_kit_event_repeat)
@@ -996,11 +989,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "eventLocationInWindowInto",
     bare_app_kit_event_location_in_window_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_event_location_in_window_into_typed
   )
@@ -1035,22 +1028,22 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "fontBoundingRectForFontInto",
     bare_app_kit_font_bounding_rect_for_font_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_font_bounding_rect_for_font_into_typed
   )
   T(
     "fontMaximumAdvancementInto",
     bare_app_kit_font_maximum_advancement_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_font_maximum_advancement_into_typed
   )
@@ -1059,11 +1052,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "fontPanelEnabled",
     bare_app_kit_font_panel_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_font_panel_enabled_typed
   )
@@ -1079,33 +1072,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "graphicsContextShouldAntialias",
     bare_app_kit_graphics_context_should_antialias,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_graphics_context_should_antialias_typed
   )
   T(
     "graphicsContextImageInterpolation",
     bare_app_kit_graphics_context_image_interpolation,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_graphics_context_image_interpolation_typed
   )
   T(
     "graphicsContextCompositingOperation",
     bare_app_kit_graphics_context_compositing_operation,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_graphics_context_compositing_operation_typed
   )
@@ -1119,33 +1112,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "gridCellXPlacement",
     bare_app_kit_grid_cell_x_placement,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_cell_x_placement_typed
   )
   T(
     "gridCellYPlacement",
     bare_app_kit_grid_cell_y_placement,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_cell_y_placement_typed
   )
   T(
     "gridCellRowAlignment",
     bare_app_kit_grid_cell_row_alignment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_cell_row_alignment_typed
   )
@@ -1154,55 +1147,55 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "gridColumnWidth",
     bare_app_kit_grid_column_width,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_grid_column_width_typed
   )
   T(
     "gridColumnLeadingPadding",
     bare_app_kit_grid_column_leading_padding,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_grid_column_leading_padding_typed
   )
   T(
     "gridColumnTrailingPadding",
     bare_app_kit_grid_column_trailing_padding,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_grid_column_trailing_padding_typed
   )
   T(
     "gridColumnXPlacement",
     bare_app_kit_grid_column_x_placement,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_column_x_placement_typed
   )
   T(
     "gridColumnHidden",
     bare_app_kit_grid_column_hidden,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_grid_column_hidden_typed
   )
@@ -1213,66 +1206,66 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "gridRowHeight",
     bare_app_kit_grid_row_height,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_grid_row_height_typed
   )
   T(
     "gridRowTopPadding",
     bare_app_kit_grid_row_top_padding,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_grid_row_top_padding_typed
   )
   T(
     "gridRowBottomPadding",
     bare_app_kit_grid_row_bottom_padding,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_grid_row_bottom_padding_typed
   )
   T(
     "gridRowYPlacement",
     bare_app_kit_grid_row_y_placement,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_row_y_placement_typed
   )
   T(
     "gridRowRowAlignment",
     bare_app_kit_grid_row_row_alignment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_row_row_alignment_typed
   )
   T(
     "gridRowHidden",
     bare_app_kit_grid_row_hidden,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_grid_row_hidden_typed
   )
@@ -1285,55 +1278,55 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "gridViewRowSpacing",
     bare_app_kit_grid_view_row_spacing,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_grid_view_row_spacing_typed
   )
   T(
     "gridViewColumnSpacing",
     bare_app_kit_grid_view_column_spacing,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_grid_view_column_spacing_typed
   )
   T(
     "gridViewXPlacement",
     bare_app_kit_grid_view_x_placement,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_view_x_placement_typed
   )
   T(
     "gridViewYPlacement",
     bare_app_kit_grid_view_y_placement,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_view_y_placement_typed
   )
   T(
     "gridViewRowAlignment",
     bare_app_kit_grid_view_row_alignment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_grid_view_row_alignment_typed
   )
@@ -1351,79 +1344,80 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "imageSize",
     bare_app_kit_image_size,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_image_size_typed
   )
   T(
     "imageTemplate",
     bare_app_kit_image_template,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_image_template_typed
   )
   V("imageName", bare_app_kit_image_name)
+  V("imageSetName", bare_app_kit_image_set_name)
   V("imageValid", bare_app_kit_image_valid)
   T(
     "imageCacheMode",
     bare_app_kit_image_cache_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_image_cache_mode_typed
   )
   T(
     "imageResizingMode",
     bare_app_kit_image_resizing_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_image_resizing_mode_typed
   )
   T(
     "imageAlignmentRect",
     bare_app_kit_image_alignment_rect,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 6,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
     }),
     bare_app_kit_image_alignment_rect_typed
   )
   T(
     "imageMatchesOnMultipleResolution",
     bare_app_kit_image_matches_on_multiple_resolution,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_image_matches_on_multiple_resolution_typed
   )
   T(
     "imagePrefersColorMatch",
     bare_app_kit_image_prefers_color_match,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_image_prefers_color_match_typed
   )
@@ -1440,22 +1434,22 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "imageSizeInto",
     bare_app_kit_image_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_image_size_into_typed
   )
   T(
     "imageAlignmentRectInto",
     bare_app_kit_image_alignment_rect_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_image_alignment_rect_into_typed
   )
@@ -1465,55 +1459,55 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "imageViewImageScaling",
     bare_app_kit_image_view_image_scaling,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_image_view_image_scaling_typed
   )
   T(
     "imageViewImageAlignment",
     bare_app_kit_image_view_image_alignment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_image_view_image_alignment_typed
   )
   T(
     "imageViewImageFrameStyle",
     bare_app_kit_image_view_image_frame_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_image_view_image_frame_style_typed
   )
   T(
     "imageViewEditable",
     bare_app_kit_image_view_editable,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_image_view_editable_typed
   )
   T(
     "imageViewAnimates",
     bare_app_kit_image_view_animates,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_image_view_animates_typed
   )
@@ -1522,41 +1516,43 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("layoutAnchorEqualTo", bare_app_kit_layout_anchor_equal_to)
   V("layoutAnchorGreaterThanOrEqualTo", bare_app_kit_layout_anchor_greater_than_or_equal_to)
   V("layoutAnchorLessThanOrEqualTo", bare_app_kit_layout_anchor_less_than_or_equal_to)
-  V("layoutAnchorEqualToConstant", bare_app_kit_layout_anchor_equal_to_constant)
-  V("layoutAnchorGreaterThanOrEqualToConstant", bare_app_kit_layout_anchor_greater_than_or_equal_to_constant)
-  V("layoutAnchorLessThanOrEqualToConstant", bare_app_kit_layout_anchor_less_than_or_equal_to_constant)
-  V("layoutAnchorEqualToMultiple", bare_app_kit_layout_anchor_equal_to_multiple)
+  V("layoutDimensionEqualToConstant", bare_app_kit_layout_dimension_equal_to_constant)
+  V("layoutDimensionGreaterThanOrEqualToConstant", bare_app_kit_layout_dimension_greater_than_or_equal_to_constant)
+  V("layoutDimensionLessThanOrEqualToConstant", bare_app_kit_layout_dimension_less_than_or_equal_to_constant)
+  V("layoutDimensionEqualToAnchorMultiplier", bare_app_kit_layout_dimension_equal_to_anchor_multiplier)
+  V("layoutDimensionGreaterThanOrEqualToAnchorMultiplier", bare_app_kit_layout_dimension_greater_than_or_equal_to_anchor_multiplier)
+  V("layoutDimensionLessThanOrEqualToAnchorMultiplier", bare_app_kit_layout_dimension_less_than_or_equal_to_anchor_multiplier)
 
   T(
     "layoutConstraintActive",
     bare_app_kit_layout_constraint_active,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_layout_constraint_active_typed
   )
   T(
     "layoutConstraintConstant",
     bare_app_kit_layout_constraint_constant,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_layout_constraint_constant_typed
   )
   T(
     "layoutConstraintPriority",
     bare_app_kit_layout_constraint_priority,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_layout_constraint_priority_typed
   )
@@ -1569,102 +1565,104 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("layoutConstraintDeactivate", bare_app_kit_layout_constraint_deactivate)
 
   V("levelIndicatorInit", bare_app_kit_level_indicator_init)
+  V("scrollerInit", bare_app_kit_scroller_init)
+  V("scrollerPreferredScrollerStyle", bare_app_kit_scroller_preferred_scroller_style)
   T(
     "levelIndicatorMinValue",
     bare_app_kit_level_indicator_min_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_level_indicator_min_value_typed
   )
   T(
     "levelIndicatorMaxValue",
     bare_app_kit_level_indicator_max_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_level_indicator_max_value_typed
   )
   T(
     "levelIndicatorWarningValue",
     bare_app_kit_level_indicator_warning_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_level_indicator_warning_value_typed
   )
   T(
     "levelIndicatorCriticalValue",
     bare_app_kit_level_indicator_critical_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_level_indicator_critical_value_typed
   )
   T(
     "levelIndicatorStyle",
     bare_app_kit_level_indicator_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_level_indicator_style_typed
   )
   T(
     "levelIndicatorNumberOfTickMarks",
     bare_app_kit_level_indicator_number_of_tick_marks,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_level_indicator_number_of_tick_marks_typed
   )
   T(
     "levelIndicatorNumberOfMajorTickMarks",
     bare_app_kit_level_indicator_number_of_major_tick_marks,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_level_indicator_number_of_major_tick_marks_typed
   )
   T(
     "levelIndicatorTickMarkPosition",
     bare_app_kit_level_indicator_tick_mark_position,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_level_indicator_tick_mark_position_typed
   )
   T(
     "levelIndicatorEditable",
     bare_app_kit_level_indicator_editable,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_level_indicator_editable_typed
   )
@@ -1675,44 +1673,44 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "menuAutoenablesItems",
     bare_app_kit_menu_autoenables_items,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_menu_autoenables_items_typed
   )
   T(
     "menuMinimumWidth",
     bare_app_kit_menu_minimum_width,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_menu_minimum_width_typed
   )
   T(
     "menuShowsStateColumn",
     bare_app_kit_menu_shows_state_column,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_menu_shows_state_column_typed
   )
   T(
     "menuAllowsContextMenuPlugIns",
     bare_app_kit_menu_allows_context_menu_plug_ins,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_menu_allows_context_menu_plug_ins_typed
   )
@@ -1738,11 +1736,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "menuSizeInto",
     bare_app_kit_menu_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_menu_size_into_typed
   )
@@ -1752,44 +1750,44 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "menuItemEnabled",
     bare_app_kit_menu_item_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_menu_item_enabled_typed
   )
   T(
     "menuItemHidden",
     bare_app_kit_menu_item_hidden,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_menu_item_hidden_typed
   )
   T(
     "menuItemState",
     bare_app_kit_menu_item_state,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_menu_item_state_typed
   )
   T(
     "menuItemTag",
     bare_app_kit_menu_item_tag,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_menu_item_tag_typed
   )
@@ -1797,11 +1795,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "menuItemIndentationLevel",
     bare_app_kit_menu_item_indentation_level,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_menu_item_indentation_level_typed
   )
@@ -1809,11 +1807,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "menuItemKeyEquivalentModifierMask",
     bare_app_kit_menu_item_key_equivalent_modifier_mask,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_menu_item_key_equivalent_modifier_mask_typed
   )
@@ -1824,54 +1822,54 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("menuItemSeparator", bare_app_kit_menu_item_separator)
 
   V("openPanelInit", bare_app_kit_open_panel_init)
+  V("openPanelOpenPanel", bare_app_kit_open_panel_open_panel)
   V("openPanelUrls", bare_app_kit_open_panel_urls)
   T(
     "openPanelCanChooseFiles",
     bare_app_kit_open_panel_can_choose_files,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_open_panel_can_choose_files_typed
   )
   T(
     "openPanelCanChooseDirectories",
     bare_app_kit_open_panel_can_choose_directories,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_open_panel_can_choose_directories_typed
   )
   T(
     "openPanelAllowsMultipleSelection",
     bare_app_kit_open_panel_allows_multiple_selection,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_open_panel_allows_multiple_selection_typed
   )
   T(
     "openPanelResolvesAliases",
     bare_app_kit_open_panel_resolves_aliases,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_open_panel_resolves_aliases_typed
   )
 
   V("outlineViewInit", bare_app_kit_outline_view_init)
-  V("outlineViewNumberOfRows", bare_app_kit_outline_view_number_of_rows)
   V("outlineViewIndentationPerLevel", bare_app_kit_outline_view_indentation_per_level)
   V("outlineViewIndentationMarkerFollowsCell", bare_app_kit_outline_view_indentation_marker_follows_cell)
   V("outlineViewAutoresizesOutlineColumn", bare_app_kit_outline_view_autoresizes_outline_column)
@@ -1895,165 +1893,165 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "paragraphStyleAlignment",
     bare_app_kit_paragraph_style_alignment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_paragraph_style_alignment_typed
   )
   T(
     "paragraphStyleLineSpacing",
     bare_app_kit_paragraph_style_line_spacing,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_line_spacing_typed
   )
   T(
     "paragraphStyleParagraphSpacing",
     bare_app_kit_paragraph_style_paragraph_spacing,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_paragraph_spacing_typed
   )
   T(
     "paragraphStyleParagraphSpacingBefore",
     bare_app_kit_paragraph_style_paragraph_spacing_before,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_paragraph_spacing_before_typed
   )
   T(
     "paragraphStyleFirstLineHeadIndent",
     bare_app_kit_paragraph_style_first_line_head_indent,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_first_line_head_indent_typed
   )
   T(
     "paragraphStyleHeadIndent",
     bare_app_kit_paragraph_style_head_indent,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_head_indent_typed
   )
   T(
     "paragraphStyleTailIndent",
     bare_app_kit_paragraph_style_tail_indent,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_tail_indent_typed
   )
   T(
     "paragraphStyleLineHeightMultiple",
     bare_app_kit_paragraph_style_line_height_multiple,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_line_height_multiple_typed
   )
   T(
     "paragraphStyleMinimumLineHeight",
     bare_app_kit_paragraph_style_minimum_line_height,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_minimum_line_height_typed
   )
   T(
     "paragraphStyleMaximumLineHeight",
     bare_app_kit_paragraph_style_maximum_line_height,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_maximum_line_height_typed
   )
   T(
     "paragraphStyleDefaultTabInterval",
     bare_app_kit_paragraph_style_default_tab_interval,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_default_tab_interval_typed
   )
   T(
     "paragraphStyleHyphenationFactor",
     bare_app_kit_paragraph_style_hyphenation_factor,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_paragraph_style_hyphenation_factor_typed
   )
   T(
     "paragraphStyleLineBreakMode",
     bare_app_kit_paragraph_style_line_break_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_paragraph_style_line_break_mode_typed
   )
   T(
     "paragraphStyleBaseWritingDirection",
     bare_app_kit_paragraph_style_base_writing_direction,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_paragraph_style_base_writing_direction_typed
   )
   T(
     "paragraphStyleAllowsDefaultTighteningForTruncation",
     bare_app_kit_paragraph_style_allows_default_tightening_for_truncation,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_paragraph_style_allows_default_tightening_for_truncation_typed
   )
@@ -2077,22 +2075,22 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "pathControlPathStyle",
     bare_app_kit_path_control_path_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_path_control_path_style_typed
   )
   T(
     "pathControlEditable",
     bare_app_kit_path_control_editable,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_path_control_editable_typed
   )
@@ -2101,8 +2099,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("pathControlAllowedTypes", bare_app_kit_path_control_allowed_types)
   V("pathControlMenu", bare_app_kit_path_control_menu)
   V("pathControlSetPathItems", bare_app_kit_path_control_set_path_items)
-  V("pathControlNumberOfPathItems", bare_app_kit_path_control_number_of_path_items)
-  V("pathControlPathItemAt", bare_app_kit_path_control_path_item_at)
+  V("pathControlPathItems", bare_app_kit_path_control_path_items)
   V("pathControlClickedPathItem", bare_app_kit_path_control_clicked_path_item)
 
   V("pathControlItemInit", bare_app_kit_path_control_item_init)
@@ -2115,33 +2112,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "popUpButtonPullsDown",
     bare_app_kit_pop_up_button_pulls_down,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_pop_up_button_pulls_down_typed
   )
   T(
     "popUpButtonAutoenablesItems",
     bare_app_kit_pop_up_button_autoenables_items,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_pop_up_button_autoenables_items_typed
   )
   T(
     "popUpButtonPreferredEdge",
     bare_app_kit_pop_up_button_preferred_edge,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_pop_up_button_preferred_edge_typed
   )
@@ -2166,88 +2163,88 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "progressIndicatorMinValue",
     bare_app_kit_progress_indicator_min_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_progress_indicator_min_value_typed
   )
   T(
     "progressIndicatorMaxValue",
     bare_app_kit_progress_indicator_max_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_progress_indicator_max_value_typed
   )
   T(
     "progressIndicatorDoubleValue",
     bare_app_kit_progress_indicator_double_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_progress_indicator_double_value_typed
   )
   T(
     "progressIndicatorIndeterminate",
     bare_app_kit_progress_indicator_indeterminate,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_progress_indicator_indeterminate_typed
   )
   T(
     "progressIndicatorStyle",
     bare_app_kit_progress_indicator_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_progress_indicator_style_typed
   )
   T(
     "progressIndicatorControlSize",
     bare_app_kit_progress_indicator_control_size,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_progress_indicator_control_size_typed
   )
   T(
     "progressIndicatorUsesThreadedAnimation",
     bare_app_kit_progress_indicator_uses_threaded_animation,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_progress_indicator_uses_threaded_animation_typed
   )
   T(
     "progressIndicatorDisplayedWhenStopped",
     bare_app_kit_progress_indicator_displayed_when_stopped,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_progress_indicator_displayed_when_stopped_typed
   )
@@ -2264,6 +2261,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("adopt", bare_foundation_adopt)
 
   V("savePanelInit", bare_app_kit_save_panel_init)
+  V("savePanelSavePanel", bare_app_kit_save_panel_save_panel)
   V("savePanelUrl", bare_app_kit_save_panel_url)
   V("savePanelDirectoryURL", bare_app_kit_save_panel_directory_url)
   V("savePanelNameFieldStringValue", bare_app_kit_save_panel_name_field_string_value)
@@ -2273,66 +2271,66 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "savePanelCanCreateDirectories",
     bare_app_kit_save_panel_can_create_directories,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_save_panel_can_create_directories_typed
   )
   T(
     "savePanelCanSelectHiddenExtension",
     bare_app_kit_save_panel_can_select_hidden_extension,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_save_panel_can_select_hidden_extension_typed
   )
   T(
     "savePanelShowsHiddenFiles",
     bare_app_kit_save_panel_shows_hidden_files,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_save_panel_shows_hidden_files_typed
   )
   T(
     "savePanelShowsTagField",
     bare_app_kit_save_panel_shows_tag_field,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_save_panel_shows_tag_field_typed
   )
   T(
     "savePanelExtensionHidden",
     bare_app_kit_save_panel_extension_hidden,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_save_panel_extension_hidden_typed
   )
   T(
     "savePanelTreatsFilePackagesAsDirectories",
     bare_app_kit_save_panel_treats_file_packages_as_directories,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_save_panel_treats_file_packages_as_directories_typed
   )
@@ -2357,60 +2355,59 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("screenMaximumExtendedDynamicRangeColorComponentValue", bare_app_kit_screen_maximum_extended_dynamic_range_color_component_value)
   V("screenMain", bare_app_kit_screen_main)
   V("screenDeepest", bare_app_kit_screen_deepest)
-  V("screenCount", bare_app_kit_screen_count)
-  V("screenAt", bare_app_kit_screen_at)
+  V("screenScreens", bare_app_kit_screen_screens)
   T(
     "screenFrameInto",
     bare_app_kit_screen_frame_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_screen_frame_into_typed
   )
   T(
     "screenVisibleFrameInto",
     bare_app_kit_screen_visible_frame_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_screen_visible_frame_into_typed
   )
   T(
     "screenSafeAreaInsetsInto",
     bare_app_kit_screen_safe_area_insets_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_screen_safe_area_insets_into_typed
   )
   T(
     "screenAuxiliaryTopLeftAreaInto",
     bare_app_kit_screen_auxiliary_top_left_area_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_screen_auxiliary_top_left_area_into_typed
   )
   T(
     "screenAuxiliaryTopRightAreaInto",
     bare_app_kit_screen_auxiliary_top_right_area_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_screen_auxiliary_top_right_area_into_typed
   )
@@ -2422,66 +2419,66 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "scrollViewHasVerticalScroller",
     bare_app_kit_scroll_view_has_vertical_scroller,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_has_vertical_scroller_typed
   )
   T(
     "scrollViewHasHorizontalScroller",
     bare_app_kit_scroll_view_has_horizontal_scroller,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_has_horizontal_scroller_typed
   )
   T(
     "scrollViewAutohidesScrollers",
     bare_app_kit_scroll_view_autohides_scrollers,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_autohides_scrollers_typed
   )
   T(
     "scrollViewBorderType",
     bare_app_kit_scroll_view_border_type,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_scroll_view_border_type_typed
   )
   T(
     "scrollViewScrollerStyle",
     bare_app_kit_scroll_view_scroller_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_scroll_view_scroller_style_typed
   )
   T(
     "scrollViewDrawsBackground",
     bare_app_kit_scroll_view_draws_background,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_draws_background_typed
   )
@@ -2489,44 +2486,44 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "scrollViewAllowsMagnification",
     bare_app_kit_scroll_view_allows_magnification,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_allows_magnification_typed
   )
   T(
     "scrollViewMagnification",
     bare_app_kit_scroll_view_magnification,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_magnification_typed
   )
   T(
     "scrollViewHorizontalScrollElasticity",
     bare_app_kit_scroll_view_horizontal_scroll_elasticity,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_scroll_view_horizontal_scroll_elasticity_typed
   )
   T(
     "scrollViewVerticalScrollElasticity",
     bare_app_kit_scroll_view_vertical_scroll_elasticity,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_scroll_view_vertical_scroll_elasticity_typed
   )
@@ -2535,176 +2532,176 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "scrollViewRulersVisible",
     bare_app_kit_scroll_view_rulers_visible,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_rulers_visible_typed
   )
   T(
     "scrollViewHasHorizontalRuler",
     bare_app_kit_scroll_view_has_horizontal_ruler,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_has_horizontal_ruler_typed
   )
   T(
     "scrollViewHasVerticalRuler",
     bare_app_kit_scroll_view_has_vertical_ruler,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_has_vertical_ruler_typed
   )
   T(
     "scrollViewScrollsDynamically",
     bare_app_kit_scroll_view_scrolls_dynamically,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_scrolls_dynamically_typed
   )
   T(
     "scrollViewLineScroll",
     bare_app_kit_scroll_view_line_scroll,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_line_scroll_typed
   )
   T(
     "scrollViewPageScroll",
     bare_app_kit_scroll_view_page_scroll,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_page_scroll_typed
   )
   T(
     "scrollViewHorizontalLineScroll",
     bare_app_kit_scroll_view_horizontal_line_scroll,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_horizontal_line_scroll_typed
   )
   T(
     "scrollViewVerticalLineScroll",
     bare_app_kit_scroll_view_vertical_line_scroll,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_vertical_line_scroll_typed
   )
   T(
     "scrollViewHorizontalPageScroll",
     bare_app_kit_scroll_view_horizontal_page_scroll,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_horizontal_page_scroll_typed
   )
   T(
     "scrollViewVerticalPageScroll",
     bare_app_kit_scroll_view_vertical_page_scroll,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_vertical_page_scroll_typed
   )
   T(
     "scrollViewAutomaticallyAdjustsContentInsets",
     bare_app_kit_scroll_view_automatically_adjusts_content_insets,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_scroll_view_automatically_adjusts_content_insets_typed
   )
   T(
     "scrollViewContentInsets",
     bare_app_kit_scroll_view_content_insets,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 6,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
     }),
     bare_app_kit_scroll_view_content_insets_typed
   )
   T(
     "scrollViewScrollerInsets",
     bare_app_kit_scroll_view_scroller_insets,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 6,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
     }),
     bare_app_kit_scroll_view_scroller_insets_typed
   )
   T(
     "scrollViewFindBarPosition",
     bare_app_kit_scroll_view_find_bar_position,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_scroll_view_find_bar_position_typed
   )
   T(
     "scrollViewMinMagnification",
     bare_app_kit_scroll_view_min_magnification,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_min_magnification_typed
   )
   T(
     "scrollViewMaxMagnification",
     bare_app_kit_scroll_view_max_magnification,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_scroll_view_max_magnification_typed
   )
@@ -2712,44 +2709,44 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "scrollViewContentSizeInto",
     bare_app_kit_scroll_view_content_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_scroll_view_content_size_into_typed
   )
   T(
     "scrollViewDocumentVisibleRectInto",
     bare_app_kit_scroll_view_document_visible_rect_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_scroll_view_document_visible_rect_into_typed
   )
   T(
     "scrollViewContentInsetsInto",
     bare_app_kit_scroll_view_content_insets_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_scroll_view_content_insets_into_typed
   )
   T(
     "scrollViewScrollerInsetsInto",
     bare_app_kit_scroll_view_scroller_insets_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_scroll_view_scroller_insets_into_typed
   )
@@ -2758,33 +2755,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "searchFieldSendsSearchStringImmediately",
     bare_app_kit_search_field_sends_search_string_immediately,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_search_field_sends_search_string_immediately_typed
   )
   T(
     "searchFieldSendsWholeSearchString",
     bare_app_kit_search_field_sends_whole_search_string,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_search_field_sends_whole_search_string_typed
   )
   T(
     "searchFieldMaximumRecents",
     bare_app_kit_search_field_maximum_recents,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_search_field_maximum_recents_typed
   )
@@ -2797,55 +2794,55 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "segmentedControlSegmentCount",
     bare_app_kit_segmented_control_segment_count,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_segmented_control_segment_count_typed
   )
   T(
     "segmentedControlSelectedSegment",
     bare_app_kit_segmented_control_selected_segment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_segmented_control_selected_segment_typed
   )
   T(
     "segmentedControlSegmentStyle",
     bare_app_kit_segmented_control_segment_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_segmented_control_segment_style_typed
   )
   T(
     "segmentedControlTrackingMode",
     bare_app_kit_segmented_control_tracking_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_segmented_control_tracking_mode_typed
   )
   T(
     "segmentedControlSegmentDistribution",
     bare_app_kit_segmented_control_segment_distribution,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_segmented_control_segment_distribution_typed
   )
@@ -2879,33 +2876,33 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "splitViewVertical",
     bare_app_kit_split_view_vertical,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_split_view_vertical_typed
   )
   T(
     "splitViewDividerStyle",
     bare_app_kit_split_view_divider_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_split_view_divider_style_typed
   )
   T(
     "splitViewArrangesAllSubviews",
     bare_app_kit_split_view_arranges_all_subviews,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_split_view_arranges_all_subviews_typed
   )
@@ -2923,66 +2920,66 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "stackViewOrientation",
     bare_app_kit_stack_view_orientation,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_stack_view_orientation_typed
   )
   T(
     "stackViewAlignment",
     bare_app_kit_stack_view_alignment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_stack_view_alignment_typed
   )
   T(
     "stackViewDistribution",
     bare_app_kit_stack_view_distribution,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_stack_view_distribution_typed
   )
   T(
     "stackViewSpacing",
     bare_app_kit_stack_view_spacing,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_stack_view_spacing_typed
   )
   T(
     "stackViewEdgeInsets",
     bare_app_kit_stack_view_edge_insets,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 6,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
     }),
     bare_app_kit_stack_view_edge_insets_typed
   )
   T(
     "stackViewDetachesHiddenViews",
     bare_app_kit_stack_view_detaches_hidden_views,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_stack_view_detaches_hidden_views_typed
   )
@@ -2996,35 +2993,62 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "stackViewEdgeInsetsInto",
     bare_app_kit_stack_view_edge_insets_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_stack_view_edge_insets_into_typed
   )
 
-  V("statusItemInit", bare_app_kit_status_item_init)
+  V("workspaceOpenURL", bare_app_kit_workspace_open_url)
+  V("workspaceActivateFileViewerSelectingURLs", bare_app_kit_workspace_activate_file_viewer_selecting_urls)
+  V("workspaceIconForFile", bare_app_kit_workspace_icon_for_file)
+  V("workspaceIconForContentType", bare_app_kit_workspace_icon_for_content_type)
+  V("workspaceURLForApplicationWithBundleIdentifier", bare_app_kit_workspace_url_for_application_with_bundle_identifier)
+  V("workspaceURLForApplicationToOpenURL", bare_app_kit_workspace_url_for_application_to_open_url)
+  V("workspaceIsFilePackageAtPath", bare_app_kit_workspace_is_file_package_at_path)
+  V("workspaceHideOtherApplications", bare_app_kit_workspace_hide_other_applications)
+  V("workspaceOpenApplicationAtURL", bare_app_kit_workspace_open_application_at_url)
+  V("workspaceOpenConfigurationConfiguration", bare_app_kit_workspace_open_configuration_configuration)
+  V("workspaceOpenConfigurationInit", bare_app_kit_workspace_open_configuration_init)
+  V("workspaceOpenConfigurationActivates", bare_app_kit_workspace_open_configuration_activates)
+  V("workspaceOpenConfigurationHides", bare_app_kit_workspace_open_configuration_hides)
+  V("workspaceOpenConfigurationPromptsUserIfNeeded", bare_app_kit_workspace_open_configuration_prompts_user_if_needed)
+  V("workspaceOpenConfigurationAddsToRecentItems", bare_app_kit_workspace_open_configuration_adds_to_recent_items)
+  V("workspaceOpenConfigurationCreatesNewApplicationInstance", bare_app_kit_workspace_open_configuration_creates_new_application_instance)
+  V("workspaceOpenConfigurationArguments", bare_app_kit_workspace_open_configuration_arguments)
+  V("runningApplicationProcessIdentifier", bare_app_kit_running_application_process_identifier)
+  V("runningApplicationBundleIdentifier", bare_app_kit_running_application_bundle_identifier)
+  V("runningApplicationLocalizedName", bare_app_kit_running_application_localized_name)
+  V("runningApplicationBundleURL", bare_app_kit_running_application_bundle_url)
+  V("runningApplicationTerminated", bare_app_kit_running_application_terminated)
+  V("runningApplicationActive", bare_app_kit_running_application_active)
+  V("runningApplicationTerminate", bare_app_kit_running_application_terminate)
+  V("statusBarSystemStatusBar", bare_app_kit_status_bar_system_status_bar)
+  V("statusBarStatusItemWithLength", bare_app_kit_status_bar_status_item_with_length)
+  V("statusBarRemoveStatusItem", bare_app_kit_status_bar_remove_status_item)
+  V("statusBarThickness", bare_app_kit_status_bar_thickness)
   T(
     "statusItemLength",
     bare_app_kit_status_item_length,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_status_item_length_typed
   )
   T(
     "statusItemVisible",
     bare_app_kit_status_item_visible,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_status_item_visible_typed
   )
@@ -3035,55 +3059,55 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "stepperMinValue",
     bare_app_kit_stepper_min_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_stepper_min_value_typed
   )
   T(
     "stepperMaxValue",
     bare_app_kit_stepper_max_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_stepper_max_value_typed
   )
   T(
     "stepperIncrement",
     bare_app_kit_stepper_increment,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_stepper_increment_typed
   )
   T(
     "stepperValueWraps",
     bare_app_kit_stepper_value_wraps,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_stepper_value_wraps_typed
   )
   T(
     "stepperAutorepeat",
     bare_app_kit_stepper_autorepeat,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_stepper_autorepeat_typed
   )
@@ -3102,7 +3126,7 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("tabViewTabViewBorderType", bare_app_kit_tab_view_tab_view_border_type)
   V("tabViewContentRect", bare_app_kit_tab_view_content_rect)
   V("tabViewMinimumSize", bare_app_kit_tab_view_minimum_size)
-  V("tabViewIndexOfSelectedTabViewItem", bare_app_kit_tab_view_index_of_selected_tab_view_item)
+  V("tabViewSelectedTabViewItem", bare_app_kit_tab_view_selected_tab_view_item)
   V("tabViewTabViewItems", bare_app_kit_tab_view_tab_view_items)
   V("tabViewAddTabViewItem", bare_app_kit_tab_view_add_tab_view_item)
   V("tabViewInsertTabViewItem", bare_app_kit_tab_view_insert_tab_view_item)
@@ -3122,66 +3146,66 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "tableColumnWidth",
     bare_app_kit_table_column_width,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_table_column_width_typed
   )
   T(
     "tableColumnMinWidth",
     bare_app_kit_table_column_min_width,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_table_column_min_width_typed
   )
   T(
     "tableColumnMaxWidth",
     bare_app_kit_table_column_max_width,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_table_column_max_width_typed
   )
   T(
     "tableColumnResizingMask",
     bare_app_kit_table_column_resizing_mask,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_table_column_resizing_mask_typed
   )
   T(
     "tableColumnEditable",
     bare_app_kit_table_column_editable,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_table_column_editable_typed
   )
   T(
     "tableColumnHidden",
     bare_app_kit_table_column_hidden,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_table_column_hidden_typed
   )
@@ -3223,13 +3247,14 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("tableViewAddTableColumn", bare_app_kit_table_view_add_table_column)
   V("tableViewRemoveTableColumn", bare_app_kit_table_view_remove_table_column)
   V("tableViewMoveColumn", bare_app_kit_table_view_move_column)
-  V("tableViewSelectRow", bare_app_kit_table_view_select_row)
+  V("tableViewSelectRowIndexes", bare_app_kit_table_view_select_row_indexes)
+  V("tableViewSelectedRowIndexes", bare_app_kit_table_view_selected_row_indexes)
   V("tableViewDeselectRow", bare_app_kit_table_view_deselect_row)
   V("tableViewDeselectAll", bare_app_kit_table_view_deselect_all)
   V("tableViewSelectAll", bare_app_kit_table_view_select_all)
   V("tableViewIsRowSelected", bare_app_kit_table_view_is_row_selected)
   V("tableViewScrollRowToVisible", bare_app_kit_table_view_scroll_row_to_visible)
-  V("tableViewReloadRow", bare_app_kit_table_view_reload_row)
+  V("tableViewReloadDataForRowIndexes", bare_app_kit_table_view_reload_data_for_row_indexes)
   V("tableViewSizeToFit", bare_app_kit_table_view_size_to_fit)
   V("tableViewSizeLastColumnToFit", bare_app_kit_table_view_size_last_column_to_fit)
 
@@ -3257,66 +3282,66 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "textVerticallyResizable",
     bare_app_kit_text_vertically_resizable,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_vertically_resizable_typed
   )
   T(
     "textHorizontallyResizable",
     bare_app_kit_text_horizontally_resizable,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_horizontally_resizable_typed
   )
   T(
     "textMinSize",
     bare_app_kit_text_min_size,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_text_min_size_typed
   )
   T(
     "textMaxSize",
     bare_app_kit_text_max_size,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_text_max_size_typed
   )
   T(
     "textMinSizeInto",
     bare_app_kit_text_min_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_text_min_size_into_typed
   )
   T(
     "textMaxSizeInto",
     bare_app_kit_text_max_size_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_text_max_size_into_typed
   )
@@ -3329,106 +3354,101 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "textFieldBordered",
     bare_app_kit_text_field_bordered,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_field_bordered_typed
   )
   T(
     "textFieldBezeled",
     bare_app_kit_text_field_bezeled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_field_bezeled_typed
   )
   T(
     "textFieldEditable",
     bare_app_kit_text_field_editable,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_field_editable_typed
   )
   T(
     "textFieldSelectable",
     bare_app_kit_text_field_selectable,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_field_selectable_typed
   )
   T(
     "textFieldDrawsBackground",
     bare_app_kit_text_field_draws_background,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_field_draws_background_typed
   )
   T(
     "textFieldBezelStyle",
     bare_app_kit_text_field_bezel_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_text_field_bezel_style_typed
   )
-  V("textFieldTruncatesLastVisibleLine", bare_app_kit_text_field_truncates_last_visible_line)
   T(
     "textFieldMaximumNumberOfLines",
     bare_app_kit_text_field_maximum_number_of_lines,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_text_field_maximum_number_of_lines_typed
   )
   T(
     "textFieldPreferredMaxLayoutWidth",
     bare_app_kit_text_field_preferred_max_layout_width,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_text_field_preferred_max_layout_width_typed
   )
   V("textFieldSelectText", bare_app_kit_text_field_select_text)
 
-  V("textMeasurerInit", bare_app_kit_text_measurer_init)
-  V("textMeasurerLineFragmentPadding", bare_app_kit_text_measurer_line_fragment_padding)
-  V("textMeasurerMaximumNumberOfLines", bare_app_kit_text_measurer_maximum_number_of_lines)
-  V("textMeasurerMeasure", bare_app_kit_text_measurer_measure)
-  V("textMeasurerMeasureAttributed", bare_app_kit_text_measurer_measure_attributed)
-
-
   V("cellDrawingRectForBounds", bare_app_kit_cell_drawing_rect_for_bounds)
   V("cellImageRectForBounds", bare_app_kit_cell_image_rect_for_bounds)
   V("cellTitleRectForBounds", bare_app_kit_cell_title_rect_for_bounds)
+  V("cellTruncatesLastVisibleLine", bare_app_kit_cell_truncates_last_visible_line)
   V("controlCell", bare_app_kit_control_cell)
+  V("controlSizeThatFits", bare_app_kit_control_size_that_fits)
 
+  V("textContainerInit", bare_app_kit_text_container_init)
   V("textContainerLineFragmentPadding", bare_app_kit_text_container_line_fragment_padding)
 
   V("textViewInit", bare_app_kit_text_view_init)
@@ -3437,11 +3457,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "textViewTextContainerInset",
     bare_app_kit_text_view_text_container_inset,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64},
     }),
     bare_app_kit_text_view_text_container_inset_typed
   )
@@ -3449,207 +3469,206 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "textViewAllowsUndo",
     bare_app_kit_text_view_allows_undo,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_allows_undo_typed
   )
   T(
     "textViewAllowsImageEditing",
     bare_app_kit_text_view_allows_image_editing,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_allows_image_editing_typed
   )
   T(
     "textViewAllowsDocumentBackgroundColorChange",
     bare_app_kit_text_view_allows_document_background_color_change,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_allows_document_background_color_change_typed
   )
   T(
     "textViewDisplaysLinkToolTips",
     bare_app_kit_text_view_displays_link_tool_tips,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_displays_link_tool_tips_typed
   )
   T(
     "textViewUsesFindBar",
     bare_app_kit_text_view_uses_find_bar,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_uses_find_bar_typed
   )
   T(
     "textViewUsesFindPanel",
     bare_app_kit_text_view_uses_find_panel,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_uses_find_panel_typed
   )
   T(
     "textViewUsesRuler",
     bare_app_kit_text_view_uses_ruler,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_uses_ruler_typed
   )
   T(
     "textViewUsesInspectorBar",
     bare_app_kit_text_view_uses_inspector_bar,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_uses_inspector_bar_typed
   )
   T(
     "textViewIncrementalSearchingEnabled",
     bare_app_kit_text_view_incremental_searching_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_incremental_searching_enabled_typed
   )
   T(
     "textViewContinuousSpellCheckingEnabled",
     bare_app_kit_text_view_continuous_spell_checking_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_continuous_spell_checking_enabled_typed
   )
   T(
     "textViewGrammarCheckingEnabled",
     bare_app_kit_text_view_grammar_checking_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_grammar_checking_enabled_typed
   )
   T(
     "textViewAutomaticSpellingCorrectionEnabled",
     bare_app_kit_text_view_automatic_spelling_correction_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_automatic_spelling_correction_enabled_typed
   )
   T(
     "textViewAutomaticQuoteSubstitutionEnabled",
     bare_app_kit_text_view_automatic_quote_substitution_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_automatic_quote_substitution_enabled_typed
   )
   T(
     "textViewAutomaticDashSubstitutionEnabled",
     bare_app_kit_text_view_automatic_dash_substitution_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_automatic_dash_substitution_enabled_typed
   )
   T(
     "textViewAutomaticTextReplacementEnabled",
     bare_app_kit_text_view_automatic_text_replacement_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_automatic_text_replacement_enabled_typed
   )
   T(
     "textViewAutomaticLinkDetectionEnabled",
     bare_app_kit_text_view_automatic_link_detection_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_automatic_link_detection_enabled_typed
   )
   T(
     "textViewSmartInsertDeleteEnabled",
     bare_app_kit_text_view_smart_insert_delete_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_text_view_smart_insert_delete_enabled_typed
   )
   V("textViewInsertText", bare_app_kit_text_view_insert_text)
+  V("textViewTextStorage", bare_app_kit_text_view_text_storage)
   V("textViewScrollRangeToVisible", bare_app_kit_text_view_scroll_range_to_visible)
   V("textViewDidChangeText", bare_app_kit_text_view_did_change_text)
   V("textViewAlignLeft", bare_app_kit_text_view_align_left)
   V("textViewAlignCenter", bare_app_kit_text_view_align_center)
   V("textViewAlignRight", bare_app_kit_text_view_align_right)
   V("textViewCheckTextInDocument", bare_app_kit_text_view_check_text_in_document)
-  V("textViewAttributedString", bare_app_kit_text_view_attributed_string)
-  V("textViewSetAttributedString", bare_app_kit_text_view_set_attributed_string)
   T(
     "textViewTextContainerInsetInto",
     bare_app_kit_text_view_text_container_inset_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_text_view_text_container_inset_into_typed
   )
@@ -3658,32 +3677,29 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "tokenFieldTokenStyle",
     bare_app_kit_token_field_token_style,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_token_field_token_style_typed
   )
   T(
     "tokenFieldCompletionDelay",
     bare_app_kit_token_field_completion_delay,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_token_field_completion_delay_typed
   )
-  V("tokenFieldTokens", bare_app_kit_token_field_tokens)
+  V("tokenFieldObjectValue", bare_app_kit_token_field_object_value)
 
   V("toolbarInit", bare_app_kit_toolbar_init)
   V("toolbarItems", bare_app_kit_toolbar_items)
-  V("toolbarRegisterItem", bare_app_kit_toolbar_register_item)
-  V("toolbarAllowedItemIdentifiers", bare_app_kit_toolbar_allowed_item_identifiers)
-  V("toolbarDefaultItemIdentifiers", bare_app_kit_toolbar_default_item_identifiers)
   V("toolbarIdentifier", bare_app_kit_toolbar_identifier)
   V("toolbarDisplayMode", bare_app_kit_toolbar_display_mode)
   V("toolbarSelectedItemIdentifier", bare_app_kit_toolbar_selected_item_identifier)
@@ -3708,55 +3724,55 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "toolbarItemTag",
     bare_app_kit_toolbar_item_tag,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_toolbar_item_tag_typed
   )
   T(
     "toolbarItemEnabled",
     bare_app_kit_toolbar_item_enabled,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_toolbar_item_enabled_typed
   )
   T(
     "toolbarItemBordered",
     bare_app_kit_toolbar_item_bordered,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_toolbar_item_bordered_typed
   )
   T(
     "toolbarItemNavigational",
     bare_app_kit_toolbar_item_navigational,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_toolbar_item_navigational_typed
   )
   T(
     "toolbarItemAutovalidates",
     bare_app_kit_toolbar_item_autovalidates,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_toolbar_item_autovalidates_typed
   )
@@ -3764,11 +3780,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "toolbarItemVisibilityPriority",
     bare_app_kit_toolbar_item_visibility_priority,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_toolbar_item_visibility_priority_typed
   )
@@ -3780,120 +3796,84 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "toolbarItemGroupSelectionMode",
     bare_app_kit_toolbar_item_group_selection_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_toolbar_item_group_selection_mode_typed
   )
   T(
     "toolbarItemGroupControlRepresentation",
     bare_app_kit_toolbar_item_group_control_representation,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_toolbar_item_group_control_representation_typed
   )
   T(
     "toolbarItemGroupSelectedIndex",
     bare_app_kit_toolbar_item_group_selected_index,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_toolbar_item_group_selected_index_typed
   )
+  V("toolbarItemGroupSubitems", bare_app_kit_toolbar_item_group_subitems)
   V("toolbarItemGroupSetSubitems", bare_app_kit_toolbar_item_group_set_subitems)
 
   V("trackingAreaInit", bare_app_kit_tracking_area_init)
+  V("trackingAreaUserInfo", bare_app_kit_tracking_area_user_info)
   V("trackingAreaRect", bare_app_kit_tracking_area_rect)
+  V("trackingAreaOwner", bare_app_kit_tracking_area_owner)
   V("trackingAreaOptions", bare_app_kit_tracking_area_options)
 
   V("trackingSeparatorToolbarItemInit", bare_app_kit_tracking_separator_toolbar_item_init)
+  V("trackingSeparatorToolbarItemWithIdentifier", bare_app_kit_tracking_separator_toolbar_item_with_identifier)
+  V("trackingSeparatorToolbarItemSplitView", bare_app_kit_tracking_separator_toolbar_item_split_view)
+  V("trackingSeparatorToolbarItemDividerIndex", bare_app_kit_tracking_separator_toolbar_item_divider_index)
 
-  V("undoManagerInit", bare_app_kit_undo_manager_init)
-  V("undoManagerCanUndo", bare_app_kit_undo_manager_can_undo)
-  V("undoManagerCanRedo", bare_app_kit_undo_manager_can_redo)
-  V("undoManagerUndoing", bare_app_kit_undo_manager_undoing)
-  V("undoManagerRedoing", bare_app_kit_undo_manager_redoing)
-  V("undoManagerUndoRegistrationEnabled", bare_app_kit_undo_manager_undo_registration_enabled)
-  T(
-    "undoManagerGroupsByEvent",
-    bare_app_kit_undo_manager_groups_by_event,
-    &((js_callback_signature_t){
-      .version = 0,
-      .result = js_undefined,
-      .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
-    }),
-    bare_app_kit_undo_manager_groups_by_event_typed
-  )
-  T(
-    "undoManagerLevelsOfUndo",
-    bare_app_kit_undo_manager_levels_of_undo,
-    &((js_callback_signature_t){
-      .version = 0,
-      .result = js_undefined,
-      .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
-    }),
-    bare_app_kit_undo_manager_levels_of_undo_typed
-  )
-  V("undoManagerUndoActionName", bare_app_kit_undo_manager_undo_action_name)
-  V("undoManagerRedoActionName", bare_app_kit_undo_manager_redo_action_name)
-  V("undoManagerUndoMenuItemTitle", bare_app_kit_undo_manager_undo_menu_item_title)
-  V("undoManagerRedoMenuItemTitle", bare_app_kit_undo_manager_redo_menu_item_title)
-  V("undoManagerGroupingLevel", bare_app_kit_undo_manager_grouping_level)
-  V("undoManagerUndo", bare_app_kit_undo_manager_undo)
-  V("undoManagerRedo", bare_app_kit_undo_manager_redo)
-  V("undoManagerUndoNestedGroup", bare_app_kit_undo_manager_undo_nested_group)
-  V("undoManagerBeginUndoGrouping", bare_app_kit_undo_manager_begin_undo_grouping)
-  V("undoManagerEndUndoGrouping", bare_app_kit_undo_manager_end_undo_grouping)
-  V("undoManagerRemoveAllActions", bare_app_kit_undo_manager_remove_all_actions)
-  V("undoManagerDisableUndoRegistration", bare_app_kit_undo_manager_disable_undo_registration)
-  V("undoManagerEnableUndoRegistration", bare_app_kit_undo_manager_enable_undo_registration)
-  V("undoManagerSetActionName", bare_app_kit_undo_manager_set_action_name)
 
   V("viewInit", bare_app_kit_view_init)
-  V("viewAcceptsFirstResponder", bare_app_kit_view_accepts_first_responder)
-  V("viewHitTestable", bare_app_kit_view_hit_testable)
+  V("viewLayer", bare_app_kit_view_layer)
+  V("displayLinkCheck", bare_app_kit_display_link_check)
   T(
     "viewFrame",
     bare_app_kit_view_frame,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 6,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
     }),
     bare_app_kit_view_frame_typed
   )
   T(
     "viewBounds",
     bare_app_kit_view_bounds,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 6,
-      .args = (int[]){js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64, js_float64, js_float64, js_float64},
     }),
     bare_app_kit_view_bounds_typed
   )
   T(
     "viewHidden",
     bare_app_kit_view_hidden,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_hidden_typed
   )
@@ -3901,11 +3881,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "viewAlphaValue",
     bare_app_kit_view_alpha_value,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_float64},
+      .args = (int[]) {js_object, js_int32, js_float64},
     }),
     bare_app_kit_view_alpha_value_typed
   )
@@ -3913,66 +3893,66 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "viewAutoresizingMask",
     bare_app_kit_view_autoresizing_mask,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_view_autoresizing_mask_typed
   )
   T(
     "viewAutoresizesSubviews",
     bare_app_kit_view_autoresizes_subviews,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_autoresizes_subviews_typed
   )
   T(
     "viewTranslatesAutoresizingMaskIntoConstraints",
     bare_app_kit_view_translates_autoresizing_mask_into_constraints,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_translates_autoresizing_mask_into_constraints_typed
   )
   T(
     "viewWantsLayer",
     bare_app_kit_view_wants_layer,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_wants_layer_typed
   )
   T(
     "viewNeedsDisplay",
     bare_app_kit_view_needs_display,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_needs_display_typed
   )
   T(
     "viewNeedsLayout",
     bare_app_kit_view_needs_layout,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_needs_layout_typed
   )
@@ -4002,11 +3982,11 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "viewNeedsUpdateConstraints",
     bare_app_kit_view_needs_update_constraints,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_needs_update_constraints_typed
   )
@@ -4015,44 +3995,44 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "viewClipsToBounds",
     bare_app_kit_view_clips_to_bounds,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_clips_to_bounds_typed
   )
   T(
     "viewCanDrawSubviewsIntoLayer",
     bare_app_kit_view_can_draw_subviews_into_layer,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_view_can_draw_subviews_into_layer_typed
   )
   T(
     "viewLayerContentsRedrawPolicy",
     bare_app_kit_view_layer_contents_redraw_policy,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_view_layer_contents_redraw_policy_typed
   )
   T(
     "viewFocusRingType",
     bare_app_kit_view_focus_ring_type,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_view_focus_ring_type_typed
   )
@@ -4060,16 +4040,18 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("viewAllowsVibrancy", bare_app_kit_view_allows_vibrancy)
   V("viewRotatedFromBase", bare_app_kit_view_rotated_from_base)
   V("viewFlipped", bare_app_kit_view_flipped)
+  V("viewAcceptsFirstResponder", bare_app_kit_view_accepts_first_responder)
+  V("viewHitTest", bare_app_kit_view_hit_test)
   V("viewInLiveResize", bare_app_kit_view_in_live_resize)
   V("viewCanBecomeKeyView", bare_app_kit_view_can_become_key_view)
   T(
     "viewUserInterfaceLayoutDirection",
     bare_app_kit_view_user_interface_layout_direction,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_view_user_interface_layout_direction_typed
   )
@@ -4082,51 +4064,50 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("viewRemoveTrackingArea", bare_app_kit_view_remove_tracking_area)
   V("viewConvertPointFromView", bare_app_kit_view_convert_point_from_view)
   V("viewConvertPointToView", bare_app_kit_view_convert_point_to_view)
-  V("viewHitTest", bare_app_kit_view_hit_test)
   V("viewSetNeedsDisplayInRect", bare_app_kit_view_set_needs_display_in_rect)
-  V("viewScrollPointToVisible", bare_app_kit_view_scroll_point_to_visible)
+  V("viewScrollPoint", bare_app_kit_view_scroll_point)
   V("viewLayoutSubtreeIfNeeded", bare_app_kit_view_layout_subtree_if_needed)
   T(
     "viewVisibleRectInto",
     bare_app_kit_view_visible_rect_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_view_visible_rect_into_typed
   )
   T(
     "viewFrameInto",
     bare_app_kit_view_frame_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_view_frame_into_typed
   )
   T(
     "viewSafeAreaInsetsInto",
     bare_app_kit_view_safe_area_insets_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_view_safe_area_insets_into_typed
   )
   T(
     "viewBoundsInto",
     bare_app_kit_view_bounds_into,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 4,
-      .args = (int[]){js_object, js_int32, js_object, js_uint32},
+      .args = (int[]) {js_object, js_int32, js_object, js_uint32},
     }),
     bare_app_kit_view_bounds_into_typed
   )
@@ -4135,44 +4116,44 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   T(
     "visualEffectViewMaterial",
     bare_app_kit_visual_effect_view_material,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_visual_effect_view_material_typed
   )
   T(
     "visualEffectViewBlendingMode",
     bare_app_kit_visual_effect_view_blending_mode,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_visual_effect_view_blending_mode_typed
   )
   T(
     "visualEffectViewState",
     bare_app_kit_visual_effect_view_state,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_int32},
+      .args = (int[]) {js_object, js_int32, js_int32},
     }),
     bare_app_kit_visual_effect_view_state_typed
   )
   T(
     "visualEffectViewEmphasized",
     bare_app_kit_visual_effect_view_emphasized,
-    &((js_callback_signature_t){
+    &((js_callback_signature_t) {
       .version = 0,
       .result = js_undefined,
       .args_len = 3,
-      .args = (int[]){js_object, js_int32, js_boolean},
+      .args = (int[]) {js_object, js_int32, js_boolean},
     }),
     bare_app_kit_visual_effect_view_emphasized_typed
   )
@@ -4268,16 +4249,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("windowAddChildWindow", bare_app_kit_window_add_child_window)
   V("windowRemoveChildWindow", bare_app_kit_window_remove_child_window)
 
-  V("workspaceOpenURL", bare_app_kit_workspace_open_url)
-  V("workspaceOpenFile", bare_app_kit_workspace_open_file)
-  V("workspaceSelectFile", bare_app_kit_workspace_select_file)
-  V("workspaceIconForFile", bare_app_kit_workspace_icon_for_file)
-  V("workspaceUrlForApplication", bare_app_kit_workspace_url_for_application)
-  V("workspaceIconForContentType", bare_app_kit_workspace_icon_for_content_type)
-  V("workspaceIsFilePackage", bare_app_kit_workspace_is_file_package)
-  V("workspaceOpenApplication", bare_app_kit_workspace_open_application)
-  V("workspaceHideOtherApplications", bare_app_kit_workspace_hide_other_applications)
-  V("workspaceUrlForApplicationToOpenFile", bare_app_kit_workspace_url_for_application_to_open_file)
 #undef V
 #undef T
 
@@ -4380,6 +4351,13 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
 
   V("CLIP_VIEW_EVENT_BOUNDS_DID_CHANGE", bare_app_kit_clip_view_event_bounds_did_change)
 
+  V("COLOR_SPACE_SRGB", bare_app_kit_color_space_srgb)
+  V("COLOR_SPACE_EXTENDED_SRGB", bare_app_kit_color_space_extended_srgb)
+  V("COLOR_SPACE_DISPLAY_P3", bare_app_kit_color_space_display_p3)
+  V("COLOR_SPACE_GENERIC_RGB", bare_app_kit_color_space_generic_rgb)
+  V("COLOR_SPACE_DEVICE_RGB", bare_app_kit_color_space_device_rgb)
+  V("COLOR_SPACE_GENERIC_GRAY", bare_app_kit_color_space_generic_gray)
+  V("COLOR_SPACE_DEVICE_GRAY", bare_app_kit_color_space_device_gray)
   V("COLOR_PANEL_MODE_GRAY", NSColorPanelModeGray)
   V("COLOR_PANEL_MODE_RGB", NSColorPanelModeRGB)
   V("COLOR_PANEL_MODE_CMYK", NSColorPanelModeCMYK)
@@ -4401,14 +4379,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
 
   V("COMBO_BUTTON_STYLE_SPLIT", NSComboButtonStyleSplit)
   V("COMBO_BUTTON_STYLE_UNIFIED", NSComboButtonStyleUnified)
-
-#define V_CONTENT_TYPE(name, constant) V("CONTENT_TYPE_" #name, bare_app_kit_content_type_##name)
-  BARE_APP_KIT_CONTENT_TYPES(V_CONTENT_TYPE)
-#undef V_CONTENT_TYPE
-
-#define V_CONTENT_TYPE(name, constant, macos) V("CONTENT_TYPE_" #name, bare_app_kit_content_type_##name)
-  BARE_APP_KIT_CONTENT_TYPES_AVAILABLE(V_CONTENT_TYPE)
-#undef V_CONTENT_TYPE
 
   V("CONTROL_SIZE_REGULAR", NSControlSizeRegular)
   V("CONTROL_SIZE_SMALL", NSControlSizeSmall)
@@ -4587,14 +4557,9 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("PATH_CONTROL_STYLE_STANDARD", NSPathStyleStandard)
   V("PATH_CONTROL_STYLE_POP_UP", NSPathStylePopUp)
 
-  V("POP_UP_BUTTON_EDGE_MIN_X", NSRectEdgeMinX)
-  V("POP_UP_BUTTON_EDGE_MIN_Y", NSRectEdgeMinY)
-  V("POP_UP_BUTTON_EDGE_MAX_X", NSRectEdgeMaxX)
-  V("POP_UP_BUTTON_EDGE_MAX_Y", NSRectEdgeMaxY)
 
   V("PROGRESS_INDICATOR_STYLE_BAR", NSProgressIndicatorStyleBar)
   V("PROGRESS_INDICATOR_STYLE_SPINNING", NSProgressIndicatorStyleSpinning)
-
 
   V("SCROLL_VIEW_BORDER_TYPE_NONE", NSNoBorder)
   V("SCROLL_VIEW_BORDER_TYPE_LINE", NSLineBorder)
@@ -4655,10 +4620,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("STATUS_ITEM_LENGTH_VARIABLE", (int32_t) NSVariableStatusItemLength)
   V("STATUS_ITEM_LENGTH_SQUARE", (int32_t) NSSquareStatusItemLength)
 
-  V("STRING_DRAWING_USES_LINE_FRAGMENT_ORIGIN", NSStringDrawingUsesLineFragmentOrigin)
-  V("STRING_DRAWING_USES_FONT_LEADING", NSStringDrawingUsesFontLeading)
-  V("STRING_DRAWING_USES_DEVICE_METRICS", NSStringDrawingUsesDeviceMetrics)
-  V("STRING_DRAWING_TRUNCATES_LAST_VISIBLE_LINE", NSStringDrawingTruncatesLastVisibleLine)
 
   V("TABLE_COLUMN_RESIZING_NONE", NSTableColumnNoResizing)
   V("TABLE_COLUMN_RESIZING_AUTORESIZING", NSTableColumnAutoresizingMask)
@@ -4767,8 +4728,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("VIEW_AUTORESIZING_HEIGHT_SIZABLE", NSViewHeightSizable)
   V("VIEW_AUTORESIZING_MAX_Y_MARGIN", NSViewMaxYMargin)
 
-  V("ALERT_EVENT_RESPONSE", bare_app_kit_alert_event_response)
-
   V("BUTTON_EVENT_MOUSE_DOWN", bare_app_kit_button_event_mouse_down)
   V("BUTTON_EVENT_CLICK", bare_app_kit_button_event_click)
 
@@ -4802,6 +4761,8 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("OUTLINE_VIEW_EVENT_SELECTION_DID_CHANGE", bare_app_kit_outline_view_event_selection_did_change)
   V("OUTLINE_VIEW_EVENT_ITEM_DID_EXPAND", bare_app_kit_outline_view_event_item_did_expand)
   V("OUTLINE_VIEW_EVENT_ITEM_DID_COLLAPSE", bare_app_kit_outline_view_event_item_did_collapse)
+  V("OUTLINE_VIEW_EVENT_CLICK", bare_app_kit_outline_view_event_click)
+  V("OUTLINE_VIEW_EVENT_DOUBLE_CLICK", bare_app_kit_outline_view_event_double_click)
 
   V("PANEL_EVENT_DID_RESIZE", bare_app_kit_panel_event_did_resize)
   V("PANEL_EVENT_DID_MOVE", bare_app_kit_panel_event_did_move)
@@ -4886,11 +4847,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("TOOLBAR_EVENT_WILL_ADD_ITEM", bare_app_kit_toolbar_event_will_add_item)
   V("TOOLBAR_EVENT_DID_REMOVE_ITEM", bare_app_kit_toolbar_event_did_remove_item)
 
-  V("TRACKING_AREA_EVENT_MOUSE_ENTERED", bare_app_kit_tracking_area_event_mouse_entered)
-  V("TRACKING_AREA_EVENT_MOUSE_EXITED", bare_app_kit_tracking_area_event_mouse_exited)
-  V("TRACKING_AREA_EVENT_MOUSE_MOVED", bare_app_kit_tracking_area_event_mouse_moved)
-  V("TRACKING_AREA_EVENT_CURSOR_UPDATE", bare_app_kit_tracking_area_event_cursor_update)
-
   V("WINDOW_EVENT_DID_RESIZE", bare_app_kit_window_event_did_resize)
   V("WINDOW_EVENT_DID_MOVE", bare_app_kit_window_event_did_move)
   V("WINDOW_EVENT_WILL_CLOSE", bare_app_kit_window_event_will_close)
@@ -4913,14 +4869,21 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("VIEW_EVENT_MOUSE_MOVED", bare_app_kit_view_event_mouse_moved)
   V("VIEW_EVENT_RIGHT_MOUSE_DOWN", bare_app_kit_view_event_right_mouse_down)
   V("VIEW_EVENT_RIGHT_MOUSE_UP", bare_app_kit_view_event_right_mouse_up)
+  V("VIEW_EVENT_OTHER_MOUSE_DOWN", bare_app_kit_view_event_other_mouse_down)
+  V("VIEW_EVENT_OTHER_MOUSE_UP", bare_app_kit_view_event_other_mouse_up)
+  V("VIEW_EVENT_OTHER_MOUSE_DRAGGED", bare_app_kit_view_event_other_mouse_dragged)
   V("VIEW_EVENT_MOUSE_ENTERED", bare_app_kit_view_event_mouse_entered)
   V("VIEW_EVENT_MOUSE_EXITED", bare_app_kit_view_event_mouse_exited)
+  V("VIEW_EVENT_CURSOR_UPDATE", bare_app_kit_view_event_cursor_update)
   V("VIEW_EVENT_SCROLL_WHEEL", bare_app_kit_view_event_scroll_wheel)
   V("VIEW_EVENT_KEY_DOWN", bare_app_kit_view_event_key_down)
   V("VIEW_EVENT_KEY_UP", bare_app_kit_view_event_key_up)
   V("VIEW_EVENT_FLAGS_CHANGED", bare_app_kit_view_event_flags_changed)
-  V("VIEW_EVENT_WILL_DRAW", bare_app_kit_view_event_will_draw)
-  V("VIEW_EVENT_DID_CHANGE_EFFECTIVE_APPEARANCE", bare_app_kit_view_event_did_change_effective_appearance)
+  V("VIEW_EVENT_VIEW_WILL_DRAW", bare_app_kit_view_event_view_will_draw)
+  V("VIEW_EVENT_VIEW_DID_CHANGE_EFFECTIVE_APPEARANCE", bare_app_kit_view_event_view_did_change_effective_appearance)
+  V("VIEW_ANSWER_IS_FLIPPED", bare_app_kit_view_answer_is_flipped)
+  V("VIEW_ANSWER_ACCEPTS_FIRST_RESPONDER", bare_app_kit_view_answer_accepts_first_responder)
+  V("VIEW_ANSWER_HIT_TEST", bare_app_kit_view_answer_hit_test)
 
   V("VIEW_FOCUS_RING_TYPE_DEFAULT", NSFocusRingTypeDefault)
   V("VIEW_FOCUS_RING_TYPE_NONE", NSFocusRingTypeNone)
@@ -4931,9 +4894,6 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("VIEW_LAYER_REDRAW_POLICY_DURING_VIEW_RESIZE", NSViewLayerContentsRedrawDuringViewResize)
   V("VIEW_LAYER_REDRAW_POLICY_BEFORE_VIEW_RESIZE", NSViewLayerContentsRedrawBeforeViewResize)
   V("VIEW_LAYER_REDRAW_POLICY_CROSSFADE", NSViewLayerContentsRedrawCrossfade)
-
-  V("VIEW_ORDERING_ABOVE", NSWindowAbove)
-  V("VIEW_ORDERING_BELOW", NSWindowBelow)
 
   V("VISUAL_EFFECT_VIEW_BLENDING_MODE_BEHIND_WINDOW", NSVisualEffectBlendingModeBehindWindow)
   V("VISUAL_EFFECT_VIEW_BLENDING_MODE_WITHIN_WINDOW", NSVisualEffectBlendingModeWithinWindow)
@@ -4992,6 +4952,10 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
   V("WINDOW_ORDERING_OUT", NSWindowOut)
 
   V("WINDOW_STYLE_MASK_BORDERLESS", NSWindowStyleMaskBorderless)
+  V("APPLICATION_TERMINATE_CANCEL", NSTerminateCancel)
+  V("APPLICATION_TERMINATE_NOW", NSTerminateNow)
+  V("APPLICATION_TERMINATE_LATER", NSTerminateLater)
+  V("BACKING_STORE_BUFFERED", NSBackingStoreBuffered)
   V("WINDOW_STYLE_MASK_TITLED", NSWindowStyleMaskTitled)
   V("WINDOW_STYLE_MASK_CLOSABLE", NSWindowStyleMaskClosable)
   V("WINDOW_STYLE_MASK_MINIATURIZABLE", NSWindowStyleMaskMiniaturizable)
@@ -5066,12 +5030,13 @@ bare_app_kit_exports(js_env_t *env, js_value_t *exports) {
 
 #define S(name, str) \
   { \
-    js_value_t *val; \
-    err = js_create_string_utf8(env, (const utf8_t *) [str UTF8String], -1, &val); \
-    assert(err == 0); \
-    err = js_set_named_property(env, exports, name, val); \
+    err = js_set_named_property(env, exports, name, bare_app_kit__from_string(env, str)); \
     assert(err == 0); \
   }
+
+#define W(name, constant) S("ATTRIBUTED_STRING_KEY_" #name, constant)
+  BARE_APP_KIT_ATTRIBUTE_KEYS(W)
+#undef W
 
   S("TOOLBAR_ITEM_SPACE", NSToolbarSpaceItemIdentifier)
   S("TOOLBAR_ITEM_FLEXIBLE_SPACE", NSToolbarFlexibleSpaceItemIdentifier)
