@@ -126,6 +126,70 @@ test('converts points in a flipped view', (t) => {
   t.deepStrictEqual(child.convertPointToView(5, 5, parent), { x: 35, y: 85 })
 })
 
+test('a view that is set flipped measures as one that answers so', (t) => {
+  const parent = new View(0, 0, 200, 200)
+  const child = new View(30, 40, 50, 50)
+
+  t.equal(child.flipped, false)
+
+  child.flipped = true
+  parent.addSubview(child)
+
+  t.equal(child.flipped, true)
+  t.deepStrictEqual(child.convertPointToView(5, 5, parent), { x: 35, y: 85 })
+
+  child.flipped = false
+
+  t.deepStrictEqual(child.convertPointToView(5, 5, parent), { x: 35, y: 45 })
+})
+
+test('an override of `flipped` is asked, and may ask for what was set', (t) => {
+  let asked = 0
+
+  class Overriding extends View {
+    get flipped() {
+      asked++
+
+      return super.flipped === false
+    }
+  }
+
+  const parent = new View(0, 0, 200, 200)
+  const child = new Overriding(30, 40, 50, 50)
+
+  parent.addSubview(child)
+  asked = 0
+
+  t.deepStrictEqual(child.convertPointToView(5, 5, parent), { x: 35, y: 85 })
+  t.ok(asked > 0, 'in JavaScript')
+})
+
+test('only a plain view can be set flipped', (t) => {
+  const button = new Button()
+
+  t.throws(() => (button.flipped = true), /plain 'View'/)
+  t.throws(() => (new View().flipped = 1), TypeError)
+})
+
+test('a view with subviews cannot be set flipped', (t) => {
+  const parent = new View(0, 0, 200, 200)
+
+  parent.addSubview(new View(30, 40, 50, 50))
+
+  t.throws(() => (parent.flipped = true), /with subviews/)
+  t.equal(parent.flipped, false)
+})
+
+test('a subclass cannot override the setter of `flipped` alone', (t) => {
+  class Setting extends View {
+    set flipped(flipped) {
+      super.flipped = flipped
+    }
+  }
+
+  t.throws(() => new Setting(30, 40, 50, 50), /without its getter/)
+})
+
 test('hit tests the wrapper of a subview', (t) => {
   const window = open(t, 300, 200)
   const content = window.contentView
