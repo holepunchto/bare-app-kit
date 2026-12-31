@@ -1691,11 +1691,15 @@ bare_app_kit_view_flipped(js_env_t *env, js_callback_info_t *info) {
     bool flipped;
     if (!bare_app_kit__read_bool(env, argv[1], "flipped", &flipped)) return NULL;
 
-    if (own) {
-      ((BareView *) view)->flipped = flipped;
-    } else {
+    if (!own) {
       err = js_throw_type_error(env, NULL, "Only a plain 'View' can be flipped");
       assert(err == 0);
+    } else if (view.subviews.count > 0) {
+      // AppKit does not lay the subviews out again when the answer changes.
+      err = js_throw_error(env, NULL, "A view with subviews cannot be flipped");
+      assert(err == 0);
+    } else {
+      ((BareView *) view)->flipped = flipped;
     }
   }
 

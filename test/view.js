@@ -171,6 +171,25 @@ test('only a plain view can be set flipped', (t) => {
   t.throws(() => (new View().flipped = 1), TypeError)
 })
 
+test('a view with subviews cannot be set flipped', (t) => {
+  const parent = new View(0, 0, 200, 200)
+
+  parent.addSubview(new View(30, 40, 50, 50))
+
+  t.throws(() => (parent.flipped = true), /with subviews/)
+  t.equal(parent.flipped, false)
+})
+
+test('a subclass cannot override the setter of `flipped` alone', (t) => {
+  class Setting extends View {
+    set flipped(flipped) {
+      super.flipped = flipped
+    }
+  }
+
+  t.throws(() => new Setting(30, 40, 50, 50), /without its getter/)
+})
+
 test('hit tests the wrapper of a subview', (t) => {
   const window = open(t, 300, 200)
   const content = window.contentView
