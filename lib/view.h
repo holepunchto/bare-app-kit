@@ -39,6 +39,8 @@ enum {
   bare_foundation_registry_t *registry;
 
   int32_t mask;
+  BOOL asked;
+  BOOL flipped;
 }
 
 @end
@@ -76,10 +78,16 @@ enum {
   mask = value;
 }
 
+// AppKit asks this of every view many times a frame, so an override is asked once.
 - (BOOL)isFlipped {
   if ((mask & bare_app_kit_view_answer_is_flipped) == 0) return [super isFlipped];
 
-  return bare_app_kit__answer_boolean(env, ctx, "_isflipped", [super isFlipped]);
+  if (!asked) {
+    asked = YES;
+    flipped = bare_app_kit__answer_boolean(env, ctx, "_isflipped", [super isFlipped]);
+  }
+
+  return flipped;
 }
 
 - (BOOL)acceptsFirstResponder {
