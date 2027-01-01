@@ -39,7 +39,6 @@ enum {
   bare_foundation_registry_t *registry;
 
   int32_t mask;
-  BOOL flipped;
 }
 
 @end
@@ -61,6 +60,10 @@ enum {
 
 // AppKit's own answers, for a subclass in JavaScript that reaches them through
 // `super`. Sending the message instead would call the override again.
+- (BOOL)bareSuperIsFlipped {
+  return [super isFlipped];
+}
+
 - (BOOL)bareSuperAcceptsFirstResponder {
   return [super acceptsFirstResponder];
 }
@@ -73,11 +76,10 @@ enum {
   mask = value;
 }
 
-// AppKit asks this of every view, many times a frame.
 - (BOOL)isFlipped {
-  if ((mask & bare_app_kit_view_answer_is_flipped) == 0) return flipped;
+  if ((mask & bare_app_kit_view_answer_is_flipped) == 0) return [super isFlipped];
 
-  return bare_app_kit__answer_boolean(env, ctx, "_isflipped", flipped);
+  return bare_app_kit__answer_boolean(env, ctx, "_isflipped", [super isFlipped]);
 }
 
 - (BOOL)acceptsFirstResponder {
@@ -1666,42 +1668,25 @@ static js_value_t *
 bare_app_kit_view_flipped(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+  size_t argc = 1;
+  js_value_t *argv[1];
 
   bare_foundation_registry_t *registry;
   err = js_get_callback_info(env, info, &argc, argv, NULL, (void **) &registry);
   assert(err == 0);
 
-  assert(argc == 1 || argc == 2);
+  assert(argc == 1);
 
   void *handle;
   if (bare_foundation_read_tag(env, registry, argv[0], "handle", &handle) < 0) return NULL;
 
   NSView *view = (__bridge NSView *) handle;
 
-  BOOL own = [view isKindOfClass:BareView.class];
+  BOOL flipped = [view isKindOfClass:BareView.class] ? [(BareView *) view bareSuperIsFlipped] : view.flipped;
 
-  js_value_t *result = NULL;
-
-  if (argc == 1) {
-    err = js_get_boolean(env, own ? ((BareView *) view)->flipped : view.flipped, &result);
-    assert(err == 0);
-  } else {
-    bool flipped;
-    if (!bare_app_kit__read_bool(env, argv[1], "flipped", &flipped)) return NULL;
-
-    if (!own) {
-      err = js_throw_type_error(env, NULL, "Only a plain 'View' can be flipped");
-      assert(err == 0);
-    } else if (view.subviews.count > 0) {
-      // AppKit does not lay the subviews out again when the answer changes.
-      err = js_throw_error(env, NULL, "A view with subviews cannot be flipped");
-      assert(err == 0);
-    } else {
-      ((BareView *) view)->flipped = flipped;
-    }
-  }
+  js_value_t *result;
+  err = js_get_boolean(env, flipped, &result);
+  assert(err == 0);
 
   return result;
 }
