@@ -126,6 +126,29 @@ test('converts points in a flipped view', (t) => {
   t.deepStrictEqual(child.convertPointToView(5, 5, parent), { x: 35, y: 85 })
 })
 
+test('an override of `flipped` is asked once', (t) => {
+  let asked = 0
+
+  class Flipped extends View {
+    get flipped() {
+      asked++
+
+      return true
+    }
+  }
+
+  const parent = new View(0, 0, 200, 200)
+  const child = new Flipped(30, 40, 50, 50)
+
+  parent.addSubview(child)
+
+  for (let i = 0; i < 10; i++) {
+    t.deepStrictEqual(child.convertPointToView(5, 5, parent), { x: 35, y: 85 })
+  }
+
+  t.equal(asked, 1)
+})
+
 test('hit tests the wrapper of a subview', (t) => {
   const window = open(t, 300, 200)
   const content = window.contentView

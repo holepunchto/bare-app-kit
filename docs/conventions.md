@@ -237,7 +237,7 @@ An answer that throws, or that returns a value of the wrong type, cannot throw b
 
 ## Overrides
 
-A subclass of `View` can override `flipped`, `acceptsFirstResponder` and `hitTest:`, as in Objective-C. Each stays callable on every view, and an override reaches AppKit's own version through `super`. AppKit only sees an override of these three, so overriding any other method or property changes only what JavaScript sees. Only `View` allows this, as only the views it makes are this module's own. A subclass of a class that wraps another AppKit class, such as `Button`, throws a `TypeError` when constructed.
+A subclass of `View` can override `flipped`, `acceptsFirstResponder` and `hitTest:`, as in Objective-C. Each stays callable on every view, and an override reaches AppKit's own version through `super`. AppKit asks whether a view is flipped many times a frame, so an override of `flipped` is asked once and its answer kept. AppKit only sees an override of these three, so overriding any other method or property changes only what JavaScript sees. Only `View` allows this, as only the views it makes are this module's own. A subclass of a class that wraps another AppKit class, such as `Button`, throws a `TypeError` when constructed.
 
 ```js
 class Overlay extends View {
