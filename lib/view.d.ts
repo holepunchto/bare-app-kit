@@ -15,7 +15,7 @@ import AppKitWindow = require('./window')
 interface AppKitView<
   M extends Record<keyof M, unknown[]> = AppKitView.Events
 > extends EventEmitter<M> {
-  /** A subclass of `View` may override it, as in AppKit. */
+  /** A subclass of `View` may override it. An override is asked once, and its answer kept. */
   readonly flipped: boolean
 
   /** A subclass of `View` may override it, as in AppKit. */
